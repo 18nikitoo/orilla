@@ -63,6 +63,14 @@
       texto.append(s);
     }
 
+    if (!estado.ejemplo) {
+      texto.setAttribute('role', 'button');
+      texto.tabIndex = 0;
+      const ver = async () => (await window.orilla?.verAviso(a.id)) && window.__isla.cerrar();
+      texto.addEventListener('click', ver);
+      texto.addEventListener('keydown', (e) => e.key === 'Enter' && ver());
+    }
+
     const cerrar = document.createElement('button');
     cerrar.className = 'aviso-cerrar';
     cerrar.setAttribute('aria-label', 'Descartar aviso');
@@ -87,8 +95,13 @@
   if (saltarina) $('#toast-mascota').append(saltarina);
   let toastActual = null;
   let toastTimer = null;
+  let cola = []; // avisos de otros chats: esperan su turno para no cambiar justo antes del clic
 
   function mostrarToast(a, ms = 7000) {
+    if (toastActual && toastActual.sesion !== a.sesion) {
+      cola = [...cola.filter((x) => x.sesion !== a.sesion), a];
+      return;
+    }
     toastActual = a;
     $('#toast-titulo').textContent = TITULOS[a.tipo] ?? a.titulo;
     $('#toast-detalle').textContent = [a.proyecto, a.detalle].filter(Boolean).join(' · '); // texto plano
@@ -106,7 +119,15 @@
       return;
     }
     cerrarToast();
-    window.__isla.ocultar();
+    if (!siguienteToast()) window.__isla.ocultar();
+  }
+  // El próximo de la cola que siga pendiente.
+  function siguienteToast() {
+    if (body.classList.contains('abierto')) cola = []; // el panel ya los muestra todos
+    let a;
+    do a = cola.shift(); while (a?.id && !estado.real.avisos.some((x) => x.id === a.id));
+    if (a) mostrarToast(a);
+    return !!a;
   }
   function cerrarToast() {
     clearTimeout(toastTimer);
@@ -118,8 +139,9 @@
     const a = toastActual;
     cerrarToast();
     // Lleva a la app donde corre Claude; si no se sabe cuál, muestra el panel.
-    if (a?.id && (await window.orilla?.verAviso(a.id))) window.__isla.ocultar();
-    else window.__isla.abrirPanel(a?.pagina ?? 'claude');
+    if (a?.id && (await window.orilla?.verAviso(a.id))) {
+      if (!siguienteToast()) window.__isla.ocultar();
+    } else window.__isla.abrirPanel(a?.pagina ?? 'claude');
   });
 
   function pintar() {
@@ -250,6 +272,11 @@
     estado.real = r;
     if (nuevo || r.trabajando.length) estado.ejemplo = false;
     pintar();
+    // Ya se respondió en Claude: el aviso no hace falta.
+    if (toastActual?.id && !r.avisos.some((x) => x.id === toastActual.id)) {
+      cerrarToast();
+      if (!siguienteToast() && !nuevo) window.__isla.ocultar();
+    }
     if (nuevo && !body.classList.contains('abierto')) mostrarToast(r.avisos[0]);
   });
   const aplicarConfig = (c) => {

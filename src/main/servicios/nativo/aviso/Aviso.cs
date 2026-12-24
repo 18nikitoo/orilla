@@ -36,6 +36,7 @@ public static class OrillaAviso {
     pedido.ContentType = "application/json";
     pedido.Headers["x-orilla-clave"] = Regex.Match(conexion, "\"clave\":\"(\\w+)\"").Groups[1].Value;
     pedido.Headers["x-orilla-origen"] = Environment.GetEnvironmentVariable("CLAUDE_CODE_ENTRYPOINT") ?? ""; // app de escritorio, terminal, VS Code…
+    pedido.Headers["x-orilla-chat"] = Environment.GetEnvironmentVariable("CLAUDE_CODE_HOST_SESSION_ID") ?? ""; // qué chat, en la app de escritorio
     pedido.ContentLength = datos.Length;
     using (var cuerpo = pedido.GetRequestStream()) datos.WriteTo(cuerpo);
     pedido.GetResponse().Close();

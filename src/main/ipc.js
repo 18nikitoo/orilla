@@ -10,6 +10,7 @@ const energia = require('./servicios/energia');
 const claude = require('./servicios/claude');
 const claudeCli = require('./servicios/claude-cli');
 const avisos = require('./servicios/avisos');
+const chats = require('./servicios/chats');
 const hooksClaude = require('./servicios/hooks-claude');
 const arranque = require('./servicios/arranque');
 const fondo = require('./servicios/fondo');
@@ -130,7 +131,7 @@ function registrarIpc({ aplicarConfig, nombrePieza }) {
 
   // Avisos de Claude Code (hooks).
   ipcMain.handle('avisos-estado', () => avisos.estado());
-  ipcMain.handle('aviso-ver', (_e, id) => dock.traerOrigen(avisos.buscar(id)?.origen));
+  ipcMain.handle('aviso-ver', (_e, id) => chats.abrir(avisos.buscar(id)).catch(() => false));
   ipcMain.on('avisos-limpiar', () => avisos.limpiar());
   ipcMain.on('avisos-quitar', (_e, id) => avisos.quitar(id));
   ipcMain.handle('hooks-estado', () => ({

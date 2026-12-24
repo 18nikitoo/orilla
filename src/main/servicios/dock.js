@@ -135,15 +135,20 @@ async function traer(h) {
   if (esConocida(h)) await sistema.ventana('traer', h);
 }
 
-// Trae la app desde donde corre una sesión de Claude Code. false si no está abierta.
-async function traerOrigen(origen) {
-  const ORIGENES = {
-    'claude-desktop': (a) => /^Claude_/.test(a.appId ?? '') || a.nombre === 'Claude',
-    'claude-vscode': (a) => a.id === 'vscode',
-    cli: (a) => a.id === 'terminal'
-  };
+// La app desde donde corre una sesión de Claude Code, si está abierta.
+const ORIGENES = {
+  'claude-desktop': (a) => /^Claude_/.test(a.appId ?? '') || a.nombre === 'Claude',
+  'claude-vscode': (a) => a.id === 'vscode',
+  cli: (a) => a.id === 'terminal'
+};
+async function appDeOrigen(origen) {
   const es = Object.hasOwn(ORIGENES, origen ?? '') && ORIGENES[origen];
-  const a = es && (await estado()).find((x) => es(x) && x.ventanas.length);
+  return es ? (await estado()).find((x) => es(x) && x.ventanas.length) : undefined;
+}
+const origenAlFrente = async (origen) => !!(await appDeOrigen(origen))?.activa;
+
+async function traerOrigen(origen) {
+  const a = await appDeOrigen(origen);
   if (!a) return false;
   return sistema.ventana('traer', (a.ventanas.find((v) => !v.min) ?? a.ventanas[0]).h);
 }
@@ -174,4 +179,4 @@ function ordenar(ids) {
   guardar(lista.sort((a, b) => lugar(a) - lugar(b)));
 }
 
-module.exports = { estado, deFondo, porAppId, icono, abrir, tocar, traer, traerOrigen, cerrar, fijar, fijarDeInicio, quitar, ordenar };
+module.exports = { estado, deFondo, porAppId, icono, abrir, tocar, traer, traerOrigen, origenAlFrente, cerrar, fijar, fijarDeInicio, quitar, ordenar };

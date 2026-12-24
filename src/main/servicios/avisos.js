@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const http = require('http');
 const path = require('path');
+const chats = require('./chats');
 
 const MAX = 30;
 const MAX_CUERPO = 4 * 1024 * 1024; // el último mensaje de Claude viene entero
@@ -17,7 +18,8 @@ const terminadas = []; // cuándo terminó cada tarea (para el temporizador)
 const trabajando = new Map(); // session_id -> { proyecto, desde }
 let notificar = () => {};
 
-const proyecto = (cwd) => (cwd ? path.basename(cwd) : 'Claude Code');
+// Los chats sin carpeta trabajan en una inventada por la app: su nombre no dice nada.
+const proyecto = (cwd) => (cwd && !/^scratch-\d{4}-/.test(path.basename(cwd)) ? path.basename(cwd) : 'Claude Code');
 const corto = (t, n = 120) => {
   const s = String(t ?? '').replace(/\s+/g, ' ').trim();
   return s.length > n ? `${s.slice(0, n - 1)}…` : s;
@@ -29,7 +31,7 @@ const sinFormato = (t) => String(t ?? '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'
 // Convierte un evento de Claude Code en un aviso (o en cambio de estado).
 function procesar(e) {
   const sesion = e.session_id || 'sin-sesion';
-  const nombre = proyecto(e.cwd);
+  const nombre = corto(chats.titulo(e.transcript_path), 60) || proyecto(e.cwd);
   let nuevo = null;
 
   switch (e.evento) {
@@ -46,14 +48,17 @@ function procesar(e) {
       nuevo = { tipo: 'listo', titulo: 'Tarea terminada', detalle: corto(sinFormato(e.ultimo)) || 'Claude terminó de responder' };
       break;
     case 'Notification': {
-      const permiso = e.tipo === 'permission_prompt' || /permis|permission|approv/i.test(e.mensaje || '');
-      const esperando = e.tipo === 'idle_prompt' || /waiting|esperando/i.test(e.mensaje || '');
+      // Para Claude Code, una pregunta con opciones o un plan también son permisos.
+      const pide = /permission to use (\w+)/.exec(e.mensaje || '')?.[1];
+      const consulta = { AskUserQuestion: 'Tiene una pregunta para ti', ExitPlanMode: 'Tiene un plan para que lo revises' }[pide];
+      const permiso = !consulta && (e.tipo === 'permission_prompt' || /permis|permission|approv/i.test(e.mensaje || ''));
+      const esperando = !!consulta || e.tipo === 'idle_prompt' || /waiting|esperando/i.test(e.mensaje || '');
       if (!permiso && !esperando) break;
       avisos = avisos.filter((a) => !(a.sesion === sesion && a.tipo === (permiso ? 'permiso' : 'esperando')));
       nuevo = permiso
-        ? { tipo: 'permiso', titulo: 'Claude necesita tu permiso', detalle: corto(e.mensaje) || 'Revisa Claude Code' }
-        : { tipo: 'esperando', titulo: 'Esperando tu respuesta', detalle: corto(e.mensaje) || 'Claude espera tu mensaje' };
-      if (permiso) trabajando.delete(sesion);
+        ? { tipo: 'permiso', titulo: 'Claude necesita tu permiso', detalle: pide ? `Quiere usar ${pide}` : corto(e.mensaje) || 'Revisa Claude Code' }
+        : { tipo: 'esperando', titulo: 'Esperando tu respuesta', detalle: consulta || corto(e.mensaje) || 'Claude espera tu mensaje' };
+      if (permiso || consulta) trabajando.delete(sesion);
       break;
     }
     case 'SessionEnd':
@@ -63,7 +68,7 @@ function procesar(e) {
       return;
   }
   if (nuevo) {
-    avisos.unshift({ id: crypto.randomUUID(), sesion, origen: corto(e.origen, 40), proyecto: nombre, fecha: Date.now(), ...nuevo });
+    avisos.unshift({ id: crypto.randomUUID(), sesion, origen: corto(e.origen, 40), chat: corto(e.chat, 60), proyecto: nombre, fecha: Date.now(), ...nuevo });
     avisos = avisos.slice(0, MAX);
   }
   notificar(estado(), !!nuevo);
@@ -71,13 +76,15 @@ function procesar(e) {
 
 // Del evento de Claude Code, solo lo que se muestra. Las versiones con script de
 // Node.js ya lo mandan resumido (con `evento`).
-const resumir = (d, origen) => d.evento ? d : {
+const resumir = (d, origen, chat) => d.evento ? d : {
   evento: d.hook_event_name,
   session_id: d.session_id,
   cwd: d.cwd,
+  transcript_path: d.transcript_path,
   mensaje: d.message?.slice(0, 300),
   tipo: d.notification_type,
   origen,
+  chat,
   ultimo: d.last_assistant_message?.slice(0, 300)
 };
 
@@ -102,7 +109,7 @@ function iniciar(alCambiar) {
     });
     req.on('end', () => {
       res.writeHead(204).end();
-      try { procesar(resumir(JSON.parse(cuerpo), req.headers['x-orilla-origen'])); } catch {}
+      try { procesar(resumir(JSON.parse(cuerpo), req.headers['x-orilla-origen'], req.headers['x-orilla-chat'])); } catch {}
     });
   });
   // Puerto libre al azar; el hook lo lee del archivo junto con la clave.

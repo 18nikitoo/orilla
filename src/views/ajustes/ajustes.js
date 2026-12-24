@@ -86,6 +86,7 @@ async function pintarHooks() {
   const h = await window.orilla?.hooksEstado();
   if (!h) return;
   hooksSwitch.checked = h.instalado;
+  $('#hooks-doble').hidden = !h.instalado;
   $('#hooks-texto').textContent = h.instalado
     ? 'Conectado: Orilla recibe los avisos de Claude Code'
     : 'Cuando termine, pida permiso o espere tu respuesta';
