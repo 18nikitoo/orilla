@@ -210,3 +210,5 @@ body.menu .menu-contenido { opacity: 1; transition-delay: .1s; }
 
 /* Botón Inicio activo */
 body.menu #inicio { background: var(--tile-hover); }
+.app-fija img { border-radius: 8px; }
+.app-fija .inicial { width: 34px; height: 34px; border-radius: 9px; background: var(--tile-hover); display: flex; align-items: center; justify-content: center; font: 700 15px var(--fuente); }

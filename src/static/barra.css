@@ -172,3 +172,4 @@ body.visible .marco {
 }
 .con-menu-app .btn::after, .ordenando .btn::after { display: none; }
 .btn[data-nombre]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: .35s; }
+.app[data-id^="web:"] img { border-radius: 22%; }

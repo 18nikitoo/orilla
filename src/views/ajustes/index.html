@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'">
 <title>Configuración de Orilla</title>
 <link rel="stylesheet" href="../../static/tema.css">
 <link rel="stylesheet" href="../../static/ajustes.css">
@@ -21,6 +21,8 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>Apariencia</button>
       <button role="tab" class="tab" data-seccion="piezas" aria-selected="false">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>Piezas</button>
+      <button role="tab" class="tab" data-seccion="paginas" aria-selected="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg>Páginas</button>
       <button role="tab" class="tab" data-seccion="sonidos" aria-selected="false">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="14.5" r="6"/><circle cx="18" cy="6.5" r="3"/><path d="M6 14a3 3 0 0 1 2.5-2.5"/><path d="M19 15.5h.01"/></svg>Sonidos</button>
       <button role="tab" class="tab" data-seccion="claude" aria-selected="false">
@@ -213,6 +215,22 @@
     </section>
 
     <!-- Acerca de -->
+    <section class="seccion" data-seccion="paginas" hidden>
+      <div class="grupo">
+        <h2>Las que más usas, a un clic</h2>
+        <p class="ayuda">Quedan en la barra de abajo y en Inicio. Se abren en tu navegador.</p>
+        <form id="pagina-forma" class="pagina-forma" autocomplete="off">
+          <input id="pagina-direccion" type="text" maxlength="2000" spellcheck="false" placeholder="youtube.com" aria-label="Dirección de la página">
+          <button id="pagina-agregar" class="primario">Agregar</button>
+        </form>
+        <p id="paginas-error" class="error" role="alert" hidden></p>
+      </div>
+      <div id="paginas-guardadas" class="grupo" hidden>
+        <h2>Guardadas</h2>
+        <p class="ayuda">Toca un nombre para cambiarlo. El interruptor la muestra en la barra.</p>
+        <div id="paginas-lista" class="filas"></div>
+      </div>
+    </section>
     <section class="seccion" data-seccion="atajos" hidden>
       <div class="grupo">
         <h2>Funcionan desde cualquier app</h2>
@@ -235,10 +253,12 @@
   </main>
 </div>
 <script src="../../static/aplicar-config.js"></script>
+<script src="../../static/icono-web.js"></script>
 <script src="../../static/sonar.js"></script>
 <script src="../../static/vidrio.js"></script>
 <script src="../../static/mascota.js"></script>
 <script src="./ajustes.js"></script>
 <script src="./atajos.js"></script>
+<script src="./paginas.js"></script>
 </body>
 </html>

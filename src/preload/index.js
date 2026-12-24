@@ -121,6 +121,14 @@ contextBridge.exposeInMainWorld('orilla', {
     quitar: (id) => ipcRenderer.invoke('dock-quitar', id),
     ordenar: (ids) => ipcRenderer.invoke('dock-ordenar', ids)
   },
+  paginas: {
+    lista: () => ipcRenderer.invoke('paginas-lista'),
+    agregar: (texto) => ipcRenderer.invoke('paginas-agregar', texto),
+    enBarra: (id, si) => ipcRenderer.invoke('paginas-en-barra', id, !!si),
+    renombrar: (id, nombre) => ipcRenderer.send('paginas-renombrar', id, nombre),
+    quitar: (id) => ipcRenderer.send('paginas-quitar', id)
+  },
+  alPaginas: (fn) => ipcRenderer.on('paginas', () => fn()),
   todasLasApps: () => ipcRenderer.invoke('apps-todas'),
   abrirPorId: (appId) => ipcRenderer.send('apps-abrir-id', appId),
   energia: (accion) => ipcRenderer.invoke('energia', accion),

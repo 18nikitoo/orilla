@@ -29,6 +29,7 @@
       img.src = src;
       img.alt = '';
       img.draggable = false;
+      if (id.startsWith('web:')) window.IconoWeb.revisar(img);
       inicial.replaceWith(img);
     });
     btn.addEventListener('click', () => tocar(id));

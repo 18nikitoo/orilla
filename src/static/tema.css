@@ -49,3 +49,7 @@ button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Placa detrás de los íconos de páginas que se confunden con el fondo (static/icono-web.js) */
+.oscuro img.tono-oscuro { padding: 3px; box-sizing: border-box; background: #FAF6EF; }
+.claro img.tono-claro { padding: 3px; box-sizing: border-box; background: #262624; }

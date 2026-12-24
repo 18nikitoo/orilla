@@ -4,6 +4,7 @@ const os = require('os');
 const sistema = require('./servicios/sistema');
 const apps = require('./servicios/apps');
 const dock = require('./servicios/dock');
+const paginas = require('./servicios/paginas');
 const config = require('./servicios/config');
 const radios = require('./servicios/radios');
 const energia = require('./servicios/energia');
@@ -253,6 +254,33 @@ function registrarIpc({ aplicarConfig, nombrePieza, sonar }) {
   ipcMain.handle('temporizador-estado', () => temporizador.estado());
   ipcMain.handle('temporizador-hacer', (_e, accion, minutos) => temporizador.hacer(accion, minutos));
 
+  // Páginas web guardadas como acceso directo.
+  const paginasCambiaron = () => {
+    for (const w of BrowserWindow.getAllWindows()) w.webContents.send('paginas');
+  };
+  ipcMain.handle('paginas-lista', () => paginas.todas().map((p) => ({ ...p, enBarra: dock.estaFijada(p.id) })));
+  ipcMain.handle('paginas-agregar', async (_e, texto) => {
+    const r = await paginas.agregar(texto).catch(() => ({ ok: false, texto: 'No se pudo guardar. Inténtalo otra vez.' }));
+    if (!r.ok) return r;
+    const enBarra = dock.fijar(r.id);
+    paginasCambiaron();
+    return { ok: true, enBarra };
+  });
+  ipcMain.handle('paginas-en-barra', (_e, id, si) => {
+    const ok = si ? dock.fijar(id) : (dock.quitar(id), true);
+    paginasCambiaron();
+    return ok;
+  });
+  ipcMain.on('paginas-renombrar', (_e, id, nombre) => {
+    paginas.renombrar(id, nombre);
+    paginasCambiaron();
+  });
+  ipcMain.on('paginas-quitar', (_e, id) => {
+    dock.quitar(id);
+    paginas.quitar(id);
+    paginasCambiaron();
+  });
+
   // Apps de la barra (dock) y del menú de Inicio.
   ipcMain.handle('dock-estado', () => dock.estado());
   ipcMain.handle('dock-fondo', () => dock.deFondo());
@@ -263,7 +291,10 @@ function registrarIpc({ aplicarConfig, nombrePieza, sonar }) {
   ipcMain.handle('dock-cerrar', (_e, id) => dock.cerrar(id));
   ipcMain.handle('dock-fijar', (_e, id) => dock.fijar(id));
   ipcMain.handle('dock-fijar-inicio', (_e, appId) => dock.fijarDeInicio(appId));
-  ipcMain.handle('dock-quitar', (_e, id) => dock.quitar(id));
+  ipcMain.handle('dock-quitar', (_e, id) => {
+    dock.quitar(id);
+    paginasCambiaron();
+  });
   ipcMain.handle('dock-ordenar', (_e, ids) => dock.ordenar(ids));
   ipcMain.handle('apps-todas', () => apps.todas());
   ipcMain.on('apps-abrir-id', (_e, appId) => apps.abrirPorId(appId));

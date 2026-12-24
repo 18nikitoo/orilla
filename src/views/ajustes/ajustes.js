@@ -2,7 +2,7 @@
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 const body = document.body;
-const TITULOS = { apariencia: 'Apariencia', piezas: 'Piezas', sonidos: 'Sonidos', claude: 'Claude', atajos: 'Atajos', acerca: 'Acerca de' };
+const TITULOS = { apariencia: 'Apariencia', piezas: 'Piezas', paginas: 'Páginas', sonidos: 'Sonidos', claude: 'Claude', atajos: 'Atajos', acerca: 'Acerca de' };
 
 // --- Navegación entre secciones ---
 function irA(seccion) {

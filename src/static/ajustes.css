@@ -323,3 +323,17 @@ div.fila { cursor: default; }
 .confirmar pre::-webkit-scrollbar { width: 8px; height: 8px; }
 .confirmar pre::-webkit-scrollbar-thumb { border-radius: 4px; background: var(--tile-hover); }
 .confirmar pre::-webkit-scrollbar-corner { background: none; }
+
+/* Páginas */
+.pagina-forma { display: flex; gap: 8px; }
+.pagina-forma input { flex: 1; min-width: 0; height: 38px; padding: 0 14px; box-sizing: border-box; border: 1px solid var(--borde); border-radius: 11px; background: var(--tile); color: var(--texto); font: 500 13px var(--fuente); outline: none; }
+.pagina-forma input:focus { border-color: var(--acento); }
+.pagina-forma .primario { min-width: 96px; }
+#paginas-guardadas[hidden] { display: none; }
+.pagina { gap: 12px; padding: 8px 16px 8px 12px; }
+.pagina .pagina-icono { flex: none; width: 32px; height: 32px; border-radius: 8px; object-fit: contain; }
+.pagina span.pagina-icono { background: var(--tile-hover); display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.pagina .pagina-textos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; }
+.pagina-textos input { width: 100%; padding: 2px 6px; margin-left: -6px; box-sizing: border-box; border: 0; border-radius: 6px; background: transparent; color: var(--texto); font: 600 13px var(--fuente); text-overflow: ellipsis; outline: none; }
+.pagina-textos input:hover, .pagina-textos input:focus { background: var(--tile-hover); }
+.pagina-textos small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

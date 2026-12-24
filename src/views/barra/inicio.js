@@ -8,6 +8,7 @@
   const btnEnergia = $('#btn-energia');
   const menuEnergia = $('#menu-energia');
   let todas = [];
+  let paginas = []; // sitios guardados en Configuración
 
   // --- Abrir / cerrar ---
   function abrir({ buscar = false } = {}) {
@@ -45,7 +46,17 @@
       b.setAttribute('aria-label', app.nombre);
       const img = document.createElement('img');
       img.alt = '';
-      window.orilla?.dock.icono(app.id).then((src) => (src ? (img.src = src) : img.remove()));
+      window.orilla?.dock.icono(app.id).then((src) => {
+        if (src) {
+          img.src = src;
+          if (app.web) window.IconoWeb.revisar(img);
+          return;
+        }
+        const inicial = document.createElement('i');
+        inicial.className = 'inicial';
+        inicial.textContent = app.nombre[0].toUpperCase();
+        img.replaceWith(inicial);
+      });
       const n = document.createElement('span');
       n.textContent = app.corto;
       b.append(img, n);
@@ -57,6 +68,16 @@
     }));
   }
   window.__barra.alCambiarFijadas(cargarFijadas);
+  async function cargarPaginas() {
+    paginas = (await window.orilla?.paginas.lista()) ?? [];
+    filtrar();
+  }
+  window.orilla?.alPaginas(() => {
+    cargarPaginas();
+    cargarFijadas();
+    window.__barra.actualizarApps();
+  });
+  cargarPaginas();
 
   // --- Todas las apps instaladas ---
   function fila(app) {
@@ -72,9 +93,14 @@
     nombre.textContent = app.nombre;
     b.append(letra, nombre);
     b.addEventListener('click', () => {
-      window.orilla?.abrirPorId(app.appId);
+      if (app.url) window.orilla?.dock.abrir(app.id);
+      else window.orilla?.abrirPorId(app.appId);
       cerrar();
     });
+    if (app.url) {
+      li.append(b); // se fijan desde Configuración
+      return li;
+    }
     const fijar = document.createElement('button');
     fijar.className = 'fijar-app';
     fijar.textContent = 'Fijar';
@@ -93,7 +119,7 @@
 
   function filtrar() {
     const q = normalizar(busqueda.value.trim());
-    const visibles = q ? todas.filter((a) => normalizar(a.nombre).includes(q)) : todas;
+    const visibles = q ? [...paginas.filter((p) => normalizar(p.nombre + p.url).includes(q)), ...todas.filter((a) => normalizar(a.nombre).includes(q))] : [...paginas.filter((p) => !p.enBarra), ...todas];
     listaTodas.replaceChildren(...visibles.map(fila));
     $('#seccion-fijadas').hidden = !!q;
     $('#titulo-todas').textContent = q ? 'Resultados' : 'Todas las apps';

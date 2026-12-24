@@ -1,6 +1,7 @@
 // Dock: junta las apps fijadas con las ventanas abiertas de Windows.
 // Cada app tiene un id estable: el del modelo ('chrome'), 'app:<AppID>' si está
-// en el menú Inicio, o 'exe:<ruta>' si no aparece ahí.
+// en el menú Inicio, 'exe:<ruta>' si no aparece ahí, o 'web:…' si es una página
+// guardada (ver servicios/paginas.js).
 const { app } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -8,6 +9,7 @@ const MODELO = require('../modelos/apps');
 const apps = require('./apps');
 const sistema = require('./sistema');
 const config = require('./config');
+const paginas = require('./paginas');
 
 const MAX_FIJADAS = 14;
 const conocidas = new Map(); // id -> { id, nombre, corto, appId?, ruta? }: lo único que se puede abrir o fijar
@@ -20,6 +22,11 @@ const recordar = (a) => {
   if (!conocidas.has(a.id)) conocidas.set(a.id, a);
   return conocidas.get(a.id);
 };
+
+function conocida(id) {
+  const p = paginas.buscar(id);
+  return p ? { id, nombre: p.nombre, corto: p.nombre, web: true } : conocidas.get(id);
+}
 
 function porAppId(appId, nombre) {
   const m = MODELO.find((a) => (a.appId ?? a.aumid) === appId);
@@ -46,13 +53,13 @@ function fijadas() {
   if (!Array.isArray(guardadas)) return MODELO.map((a) => conocidas.get(a.id));
   return guardadas
     .filter((a) => a && typeof a.id === 'string')
-    .map((a) => (conocidas.has(a.id) ? conocidas.get(a.id) : a.appId || a.ruta ? recordar(a) : null))
+    .map((a) => conocida(a.id) ?? (a.appId || a.ruta ? recordar(a) : null))
     .filter(Boolean);
 }
 
 function guardar(lista) {
-  // Las del modelo se guardan solo con su id; las demás, con lo necesario para abrirlas.
-  config.fijarInterno('fijadas', lista.map((a) => (a.modelo ? { id: a.id } : a)));
+  // Las del modelo y las páginas se guardan solo con su id; las demás, con lo necesario para abrirlas.
+  config.fijarInterno('fijadas', lista.map((a) => (a.modelo || a.web ? { id: a.id } : a)));
 }
 
 // [{ id, nombre, corto, fijada, activa, ventanas: [{ h, titulo, min }] }]
@@ -92,6 +99,7 @@ async function deFondo() {
 }
 
 async function icono(id) {
+  if (paginas.buscar(id)) return paginas.icono(id);
   if (iconos.has(id)) return iconos.get(id);
   const a = conocidas.get(id);
   if (!a) return null;
@@ -104,6 +112,7 @@ async function icono(id) {
 }
 
 function abrir(id) {
+  if (paginas.buscar(id)) return paginas.abrir(id);
   const a = conocidas.get(id);
   if (!a) return;
   if (a.modelo) apps.abrir(id);
@@ -114,7 +123,7 @@ function abrir(id) {
 // Tocar una app: la abre, la trae al frente o, si ya estaba al frente, la minimiza.
 // Devuelve qué hizo, para que la vista anime.
 async function tocar(id, { minimizar = true } = {}) {
-  if (!conocidas.has(id)) return null;
+  if (!conocida(id)) return null;
   const a = (await estado()).find((x) => x.id === id);
   if (!a?.ventanas.length) {
     abrir(id);
@@ -160,8 +169,8 @@ async function cerrar(id) {
 
 function fijar(id) {
   const lista = fijadas();
-  if (!conocidas.has(id) || lista.some((a) => a.id === id) || lista.length >= MAX_FIJADAS) return false;
-  guardar([...lista, conocidas.get(id)]);
+  if (!conocida(id) || lista.some((a) => a.id === id) || lista.length >= MAX_FIJADAS) return false;
+  guardar([...lista, conocida(id)]);
   return true;
 }
 
@@ -170,6 +179,7 @@ async function fijarDeInicio(appId) {
   return a ? fijar(porAppId(a.appId, a.nombre).id) : false;
 }
 
+const estaFijada = (id) => fijadas().some((a) => a.id === id);
 const quitar = (id) => guardar(fijadas().filter((a) => a.id !== id));
 
 function ordenar(ids) {
@@ -179,4 +189,4 @@ function ordenar(ids) {
   guardar(lista.sort((a, b) => lugar(a) - lugar(b)));
 }
 
-module.exports = { estado, deFondo, porAppId, icono, abrir, tocar, traer, traerOrigen, origenAlFrente, cerrar, fijar, fijarDeInicio, quitar, ordenar };
+module.exports = { estado, deFondo, porAppId, icono, abrir, tocar, traer, traerOrigen, origenAlFrente, cerrar, fijar, estaFijada, fijarDeInicio, quitar, ordenar };
