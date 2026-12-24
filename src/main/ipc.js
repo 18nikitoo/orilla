@@ -10,6 +10,7 @@ const radios = require('./servicios/radios');
 const energia = require('./servicios/energia');
 const claude = require('./servicios/claude');
 const claudeCli = require('./servicios/claude-cli');
+const limite = require('./servicios/limite');
 const avisos = require('./servicios/avisos');
 const chats = require('./servicios/chats');
 const conversaciones = require('./servicios/conversaciones');
@@ -72,6 +73,8 @@ function registrarIpc({ aplicarConfig, nombrePieza, sonar, enviarA, abrirIsla })
     app.relaunch();
     app.exit(0);
   });
+  ipcMain.handle('limite-estado', () => limite.estado());
+  ipcMain.handle('limite-mirar', () => limite.mirar());
   // La hora pasa de la isla a la barra y vuelve.
   let hora = null;
   ipcMain.on('hora-pasar', (_e, abajo, animar) => {

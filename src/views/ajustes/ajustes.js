@@ -29,6 +29,7 @@ function pintar(c) {
   $('#ocultar-barra').checked = !!c.ocultarBarraWindows;
 
   $('#vidrio').checked = !!c.vidrio;
+  $('#limite-barra').checked = !!c.limiteBarra;
   $('#hora-viaja').checked = !!c.horaViaja;
   $('#fondo-boton').textContent = c.fondoOrilla ? 'Volver al mío' : 'Usar este';
   $('#fondo-boton').dataset.poner = c.fondoOrilla ? '' : 'si';
@@ -53,6 +54,7 @@ for (const grupo of $$('[data-clave]')) {
 for (const i of $$('[data-pieza]')) {
   i.addEventListener('change', () => fijar({ piezas: { [i.dataset.pieza]: i.checked } }));
 }
+$('#limite-barra').addEventListener('change', (e) => fijar({ limiteBarra: e.target.checked }));
 $('#hora-viaja').addEventListener('change', (e) => fijar({ horaViaja: e.target.checked }));
 $('#vidrio').addEventListener('change', (e) => fijar({ vidrio: e.target.checked }));
 $('#fondo-boton').addEventListener('click', async (e) => {

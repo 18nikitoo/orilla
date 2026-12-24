@@ -13,6 +13,7 @@ const cursor = require('./servicios/cursor');
 const config = require('./servicios/config');
 const barraWindows = require('./servicios/barra-windows');
 const claudeCli = require('./servicios/claude-cli');
+const limite = require('./servicios/limite');
 const avisos = require('./servicios/avisos');
 const hooksClaude = require('./servicios/hooks-claude');
 const conversaciones = require('./servicios/conversaciones');
@@ -76,6 +77,7 @@ function aplicarConfig() {
   }
   if (!modoCaptura) barraWindows.aplicar().catch((e) => console.warn('[orilla] barra de Windows:', e));
   oirTeclas();
+  limite.revisar();
   if (!modoCaptura) fondo.actualizar().catch((e) => console.warn('[orilla] fondo:', e.message));
   const datos = config.paraVistas();
   for (const win of BrowserWindow.getAllWindows()) win.webContents.send('config', datos);
@@ -108,6 +110,7 @@ if (modoRestaurar || modoDesinstalar) {
     // Avisos de Claude Code: se reenvían a todas las vistas.
     avisos.iniciar((estado, nuevo) => {
       for (const win of BrowserWindow.getAllWindows()) win.webContents.send('avisos', estado, nuevo);
+      limite.actividad();
     });
     conversaciones.iniciar((estado) => {
       for (const win of BrowserWindow.getAllWindows()) win.webContents.send('chats', estado);
@@ -137,6 +140,9 @@ if (modoRestaurar || modoDesinstalar) {
       { win: ventanas.brillo, lado: 'der' },
       { win: ventanas.barra, lado: 'abajo', alcance: () => barra.alcance(config.escala()) }
     ]);
+    limite.iniciar((estado) => {
+      if (!ventanas.barra.isDestroyed()) ventanas.barra.webContents.send('limite', estado);
+    });
     temporizador.iniciar((estado, termino) => {
       if (!ventanas.isla.isDestroyed()) ventanas.isla.webContents.send('temporizador', estado, termino);
     });
@@ -183,6 +189,7 @@ if (modoRestaurar || modoDesinstalar) {
     sistema.cerrar();
     ayudante.cerrar();
     claudeCli.cancelar();
+    limite.cerrar();
     avisos.cerrar();
   });
   // Sin ventanas normales: la app vive mientras existan sus paneles.

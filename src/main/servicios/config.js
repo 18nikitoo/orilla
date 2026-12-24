@@ -22,6 +22,7 @@ const PREDETERMINADA = {
   islaModo: 'inteligente',
   barraModo: 'fija',
   horaViaja: true, // la hora baja a la barra si algo tapa la isla (views/barra/reloj.js)
+  limiteBarra: true, // cuánto queda del plan de Claude (servicios/limite.js)
   vidrio: true, // ver servicios/vidrio.js
   // Ver static/sonidos.js y modelos/sonidos.js.
   sonidos: 'todos',
@@ -70,7 +71,7 @@ function fijar(parcial = {}) {
   if (typeof parcial.ocultarBarraWindows === 'boolean') c.ocultarBarraWindows = parcial.ocultarBarraWindows;
   for (const k of ['islaModo', 'barraModo']) if (MODOS.includes(parcial[k])) c[k] = parcial[k];
   for (const [k, valores] of Object.entries(SONIDO)) if (valores.includes(parcial[k])) c[k] = parcial[k];
-  for (const k of ['vidrio', 'horaViaja']) if (typeof parcial[k] === 'boolean') c[k] = parcial[k];
+  for (const k of ['vidrio', 'horaViaja', 'limiteBarra']) if (typeof parcial[k] === 'boolean') c[k] = parcial[k];
   if (typeof parcial.mostrarTrabajando === 'boolean') c.mostrarTrabajando = parcial.mostrarTrabajando;
   if (parcial.piezas) {
     for (const k of Object.keys(c.piezas)) {

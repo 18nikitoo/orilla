@@ -1,0 +1,40 @@
+/* Límite de Claude en la barra (views/barra/limite.js) */
+.limite { flex: none; display: grid; grid-template-columns: 0fr; transition: grid-template-columns .32s var(--curva); }
+.con-limite .limite { grid-template-columns: 1fr; }
+.limite-interior { min-width: 0; overflow: hidden; }
+.limite-boton { height: 42px; margin: 0 4px; padding: 0 14px 0 11px; border: 0; border-radius: 21px; background: var(--tile); display: flex; align-items: center; gap: 10px; white-space: nowrap; cursor: pointer; transition: background .15s; }
+.limite-boton:hover, .limite-boton[aria-expanded="true"] { background: var(--tile-hover); }
+.limite-boton:focus-visible { outline-offset: -3px; }
+.limite-flor { flex: none; color: var(--acento); }
+.limite-lineas { display: grid; gap: 3px; }
+.limite-lineas > span { display: grid; grid-template-columns: 42px 58px 38px; gap: 8px; align-items: center; font-size: 11px; font-weight: 600; line-height: 15px; }
+.limite-lineas > span[hidden], .limite-fila[hidden] { display: none; }
+.limite-lineas em { font-style: normal; text-align: left; color: var(--suave); }
+.limite-lineas b { text-align: right; font-variant-numeric: tabular-nums; }
+
+.via { display: block; height: 5px; border-radius: 3px; background: var(--riel); overflow: hidden; }
+.via i { display: block; height: 100%; border-radius: 3px; background: var(--acento); transition: width .5s var(--curva), background .3s; }
+body.oscuro { --riel: rgba(244, 243, 238, .17); --poco: #E8A33D; --nada: #E5484D; }
+body.claro { --riel: rgba(20, 20, 19, .14); --poco: #C47A12; --nada: #CE3237; }
+.poco .via i { background: var(--poco); }
+.nada .via i { background: var(--nada); }
+
+/* Con muchas apps: solo la flor y la sesión */
+.limite-corto .limite-boton { gap: 7px; padding: 0 12px 0 9px; }
+.limite-corto .limite-lineas > span { grid-template-columns: auto; font-size: 13px; }
+.limite-corto .limite-lineas :is(em, .via), .limite-corto .limite-lineas > [data-cual="sesion"]:not([hidden]) + span { display: none; }
+
+/* Detalle */
+.limite-detalle { position: absolute; bottom: calc(100% + 10px); left: 0; z-index: 3; width: 340px; box-sizing: border-box; padding: 16px; border-radius: 22px; border: 1px solid var(--borde); background: var(--panel); animation: detalle .2s var(--curva); transform-origin: 50% 100%; }
+.limite-detalle[hidden] { display: none; }
+@keyframes detalle { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+.limite-cabeza { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.limite-cabeza h2 { margin: 0; font-size: 15px; font-weight: 700; }
+.limite-cabeza span { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--suave); }
+.limite-fila { padding: 10px 12px; margin-bottom: 8px; border-radius: 13px; background: var(--tile); }
+.limite-fila p { margin: 0 0 7px; display: flex; align-items: baseline; gap: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.limite-fila small { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--suave); }
+.limite-fila b { font-variant-numeric: tabular-nums; }
+.limite-nota { margin: 12px 0 0; font-size: 12px; font-weight: 500; color: var(--suave); }
+.limite-nota.ojo { color: var(--texto); font-weight: 600; }
+.con-detalle .btn::after { display: none; }

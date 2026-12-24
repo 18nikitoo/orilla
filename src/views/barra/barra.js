@@ -4,7 +4,7 @@ const $ = (sel) => document.querySelector(sel);
 const body = document.body;
 const panel = $('#panel');
 
-const estado = { visible: false, menu: false, modo: 'fija', pantalla: { completa: false, tapada: false }, menuApp: false, arrastrando: false, viaje: false };
+const estado = { visible: false, menu: false, modo: 'fija', pantalla: { completa: false, tapada: false }, menuApp: false, detalle: false, arrastrando: false, viaje: false };
 let sondeo = null;
 
 function pintar() {
@@ -24,7 +24,7 @@ function mostrar() {
   pintar();
 }
 function ocultar() {
-  if (estado.menu || estado.menuApp || estado.arrastrando || estado.viaje || seQueda()) return;
+  if (estado.menu || estado.menuApp || estado.detalle || estado.arrastrando || estado.viaje || seQueda()) return;
   estado.visible = false;
   clearInterval(sondeo);
   pintar();

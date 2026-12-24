@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../../static/inicio.css">
 <link rel="stylesheet" href="../../static/bateria.css">
 <link rel="stylesheet" href="../../static/reloj.css">
+<link rel="stylesheet" href="../../static/limite.css">
 <link rel="stylesheet" href="../../static/mascota.css">
 <link rel="stylesheet" href="../../static/vidrio.css">
 </head>
@@ -18,6 +19,14 @@
     <div id="panel">
       <!-- Menú de clic derecho de una app -->
       <div id="menu-app" class="menu-app" role="menu" hidden></div>
+
+      <!-- Límite de Claude: detalle sobre la cápsula -->
+      <section id="limite-detalle" class="limite-detalle" aria-label="Límite de Claude" hidden>
+        <div class="limite-cabeza"><svg class="limite-flor" width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor"><ellipse cx="14" cy="7.5" rx="3.6" ry="6"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(60 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(120 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(180 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(240 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(300 14 14)"/></g></svg><h2>Límite de Claude</h2><span id="limite-leido"></span></div>
+        <div class="limite-fila" data-cual="sesion" hidden><p>Sesión<small></small><b></b></p><span class="via"><i></i></span></div>
+        <div class="limite-fila" data-cual="semana" hidden><p>Semana<small></small><b></b></p><span class="via"><i></i></span></div>
+        <p id="limite-nota" class="limite-nota"></p>
+      </section>
 
       <!-- Menú de Inicio: crece hacia arriba desde la barra -->
       <section id="menu" aria-label="Menú de Inicio">
@@ -86,6 +95,7 @@
             <rect class="carga" x="2.5" y="2.5" width="13" height="9" rx="2.5"/>
             <path class="rayo" d="M13.4 1.2 7.6 7.7h3.700l-.9 5.100 5.900-6.600h-3.700z"/>
           </svg><span class="pct">--%</span></span></button></div></div>
+        <div id="limite" class="limite"><div class="limite-interior"><button id="limite-boton" class="limite-boton" aria-label="Límite de Claude" aria-expanded="false" aria-controls="limite-detalle" disabled><svg class="limite-flor" width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor"><ellipse cx="14" cy="7.5" rx="3.6" ry="6"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(60 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(120 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(180 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(240 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(300 14 14)"/></g></svg><span class="limite-lineas"><span data-cual="sesion" hidden><em>Sesión</em><span class="via"><i></i></span><b></b></span><span data-cual="semana" hidden><em>Semana</em><span class="via"><i></i></span><b></b></span></span></button></div></div>
         <button id="fijar" class="btn" aria-label="Barra siempre visible" aria-pressed="true" data-nombre="Esconder al salir"></button>
       </nav>
     </div>
@@ -101,6 +111,7 @@
 <script src="../../static/bateria.js"></script>
 <script src="./apps.js"></script>
 <script src="./inicio.js"></script>
+<script src="./limite.js"></script>
 <script src="./reloj.js"></script>
 </body>
 </html>

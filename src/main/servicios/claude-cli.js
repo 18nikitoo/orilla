@@ -144,6 +144,28 @@ function preguntar(texto, historial, alAvanzar, copiado = '') {
   });
 }
 
+// Lo que dice `/usage`: lo contesta el propio programa, sin preguntarle a Claude.
+// { ok, texto } o { ok: false, motivo }
+let consultando = null;
+function consumo() {
+  const exe = ejecutable();
+  if (!exe) return Promise.resolve({ ok: false, motivo: 'instalar' });
+  const args = ['-p', '/usage', '--setting-sources', 'project', '--strict-mcp-config', '--no-session-persistence', '--max-turns', '1', '--output-format', 'json'];
+  return new Promise((listo) => {
+    consultando = execFile(exe, args, { cwd: app.getPath('userData'), env: entorno(), windowsHide: true, timeout: 45000 }, (_err, salida) => {
+      consultando = null;
+      let r = null;
+      try { r = JSON.parse(salida); } catch {}
+      // Si lo contestó un modelo, esta versión no lo trae: preguntar gastaría uso.
+      if (r && (r.total_cost_usd > 0 || r.num_turns > 0 || Object.keys(r.modelUsage ?? {}).length)) return listo({ ok: false, motivo: 'gasta' });
+      if (r && !r.is_error) return listo({ ok: true, texto: String(r.result ?? '') });
+      listo({ ok: false, motivo: /log ?in|authenticat|oauth|credential/i.test(String(r?.result ?? '')) ? 'sesion' : 'error' });
+    });
+    consultando.stdin.end();
+  });
+}
+const cancelarConsumo = () => consultando?.kill();
+
 function cancelar() {
   if (!actual) return;
   actual.cancelada = true;
@@ -151,4 +173,4 @@ function cancelar() {
   actual = null;
 }
 
-module.exports = { ejecutable, entornoUsuario, armarTexto, sesion, iniciarSesion, preguntar, cancelar };
+module.exports = { ejecutable, entornoUsuario, armarTexto, sesion, iniciarSesion, preguntar, cancelar, consumo, cancelarConsumo };
