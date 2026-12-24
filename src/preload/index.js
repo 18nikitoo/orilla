@@ -68,6 +68,22 @@ contextBridge.exposeInMainWorld('orilla', {
     limpiar: () => ipcRenderer.invoke('notificaciones-limpiar')
   },
 
+  tareas: {
+    abrir: () => ipcRenderer.send('pendientes-abrir'),
+    estado: () => ipcRenderer.invoke('tareas-estado'),
+    entender: (texto) => ipcRenderer.invoke('tareas-entender', texto),
+    agregar: (texto) => ipcRenderer.invoke('tareas-agregar', texto),
+    cambiar: (id, cambio) => ipcRenderer.invoke('tareas-cambiar', id, cambio),
+    marcar: (id, hecha) => ipcRenderer.invoke('tareas-marcar', id, !!hecha),
+    quitar: (lista, id) => ipcRenderer.invoke('tareas-quitar', lista, id),
+    quitarHechas: () => ipcRenderer.invoke('tareas-quitar-hechas'),
+    deshacer: () => ipcRenderer.invoke('tareas-deshacer'),
+    guardarNota: (id, texto) => ipcRenderer.invoke('nota-guardar', id, texto)
+  },
+  alTareas: (fn) => ipcRenderer.on('tareas', (_e, estado) => fn(estado)),
+  alRecordatorio: (fn) => ipcRenderer.on('recordatorio', (_e, r) => fn(r)),
+  islaLista: () => ipcRenderer.send('isla-lista'),
+
   vidrio: (zona, forzar) => ipcRenderer.invoke('vidrio', zona, !!forzar),
   musica: {
     leer: () => ipcRenderer.invoke('musica-leer'),

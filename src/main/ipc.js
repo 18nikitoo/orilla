@@ -22,8 +22,10 @@ const musica = require('./servicios/musica');
 const vidrio = require('./servicios/vidrio');
 const temporizador = require('./servicios/temporizador');
 const notificaciones = require('./servicios/notificaciones');
+const tareas = require('./servicios/tareas');
 const { abrirAjustes } = require('./ventanas/ajustes');
-const { alternarNotificaciones } = require('./ventanas/notificaciones');
+const costado = require('./ventanas/costado');
+const isla = require('./ventanas/isla');
 
 // Páginas de la Configuración de Windows que abren las vistas.
 const AJUSTES_WINDOWS = { wifi: 'network-wifi', bt: 'bluetooth', notificaciones: 'privacy-notifications' };
@@ -185,11 +187,24 @@ function registrarIpc({ aplicarConfig, nombrePieza }) {
   ipcMain.handle('salidas-elegir', (_e, id) => sistema.elegirSalida(String(id)));
 
   // Notificaciones de Windows.
-  ipcMain.on('notificaciones-abrir', () => alternarNotificaciones(config.escala()));
+  ipcMain.on('notificaciones-abrir', () => costado.alternar('notificaciones', config.escala()));
   ipcMain.handle('notificaciones-leer', () => notificaciones.leer());
   ipcMain.handle('notificaciones-contar', () => notificaciones.contar());
   ipcMain.handle('notificaciones-quitar', (_e, ids) => notificaciones.quitar(ids));
   ipcMain.handle('notificaciones-limpiar', () => notificaciones.limpiar());
+
+  // Tareas y notas.
+  ipcMain.on('pendientes-abrir', () => costado.alternar('pendientes', config.escala()));
+  ipcMain.on('isla-lista', (e) => isla.lista(BrowserWindow.fromWebContents(e.sender)));
+  ipcMain.handle('tareas-estado', () => tareas.estado());
+  ipcMain.handle('tareas-entender', (_e, texto) => tareas.entender(String(texto ?? '').slice(0, 500)));
+  ipcMain.handle('tareas-agregar', (_e, texto) => tareas.agregar(texto));
+  ipcMain.handle('tareas-cambiar', (_e, id, cambio) => tareas.cambiar(id, cambio ?? {}));
+  ipcMain.handle('tareas-marcar', (_e, id, hecha) => tareas.marcar(id, hecha === true));
+  ipcMain.handle('tareas-quitar', (_e, lista, id) => tareas.quitar(lista, id));
+  ipcMain.handle('tareas-quitar-hechas', () => tareas.quitarHechas());
+  ipcMain.handle('tareas-deshacer', () => tareas.deshacer());
+  ipcMain.handle('nota-guardar', (_e, id, texto) => tareas.guardarNota(id, texto));
 
   // Wi-Fi y Bluetooth
   ipcMain.handle('radios-leer', () => radios.leer());

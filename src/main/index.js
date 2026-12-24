@@ -5,7 +5,7 @@ require('./servicios/carpeta').preparar();
 const isla = require('./ventanas/isla');
 const bordes = require('./ventanas/bordes');
 const barra = require('./ventanas/barra');
-const { alternarNotificaciones } = require('./ventanas/notificaciones');
+const costado = require('./ventanas/costado');
 const { registrarIpc } = require('./ipc');
 const { capturarEstados } = require('./servicios/captura');
 const sistema = require('./servicios/sistema');
@@ -22,6 +22,7 @@ const atajos = require('./servicios/atajos');
 const portapapeles = require('./servicios/portapapeles');
 const ayudante = require('./servicios/ayudante');
 const temporizador = require('./servicios/temporizador');
+const tareas = require('./servicios/tareas');
 
 const modoCaptura = process.argv.includes('--captura');
 // `npm run restaurar-barra`: devuelve la barra de Windows si Orilla se cerró de golpe.
@@ -127,8 +128,15 @@ if (modoRestaurar || modoDesinstalar) {
     temporizador.iniciar((estado, termino) => {
       if (!ventanas.isla.isDestroyed()) ventanas.isla.webContents.send('temporizador', estado, termino);
     });
+    tareas.iniciar({
+      alCambiar: (estado) => {
+        for (const win of BrowserWindow.getAllWindows()) win.webContents.send('tareas', estado);
+      },
+      recordar: (tarea, datos) => isla.avisar(ventanas.isla, 'recordatorio', { tarea, ...datos }),
+      resumir: (cuantas) => isla.avisar(ventanas.isla, 'recordatorio', { cuantas })
+    });
     atajos.iniciar(async (accion) => {
-      if (accion === 'notificaciones') return alternarNotificaciones(config.escala());
+      if (accion === 'notificaciones' || accion === 'pendientes') return costado.alternar(accion, config.escala());
       const datos = accion === 'copiado' ? await portapapeles.leer().catch(() => ({ texto: '', total: 0, motivo: 'vacio' })) : undefined;
       await isla.invocar(ventanas.isla, accion, datos);
     });
@@ -159,6 +167,7 @@ if (modoRestaurar || modoDesinstalar) {
     atajos.cerrar();
     cursor.cerrar();
     temporizador.cerrar();
+    tareas.cerrar();
     sistema.cerrar();
     ayudante.cerrar();
     claudeCli.cancelar();

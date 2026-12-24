@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>Pendientes</title>
+<link rel="stylesheet" href="../../static/tema.css">
+<link rel="stylesheet" href="../../static/notificaciones.css">
+<link rel="stylesheet" href="../../static/pendientes.css">
+<link rel="stylesheet" href="../../static/vidrio.css">
+</head>
+<body class="oscuro">
+<div class="marco">
+  <section id="panel" aria-labelledby="titulo">
+    <header>
+      <h1 id="titulo">Pendientes</h1>
+      <span id="cuantas" class="cuantas"></span>
+    </header>
+    <div class="pestanas" role="tablist" aria-label="Pendientes">
+      <button id="ver-tareas" role="tab" data-pestana="tareas" aria-controls="tareas">Tareas</button>
+      <button id="ver-notas" role="tab" data-pestana="notas" aria-controls="notas">Notas</button>
+    </div>
+
+    <div id="tareas" class="pagina" role="tabpanel" aria-labelledby="ver-tareas">
+      <form id="nueva" class="pregunta" autocomplete="off">
+        <input id="nueva-texto" type="text" maxlength="500" placeholder="Anota algo… mañana a las 18:00" aria-label="Nueva tarea" aria-describedby="nueva-pista">
+        <button class="enviar" aria-label="Agregar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </form>
+      <div id="nueva-pista" class="pista" role="status" hidden></div>
+      <div id="tareas-lista" class="lista"></div>
+    </div>
+
+    <div id="notas" class="pagina" role="tabpanel" aria-labelledby="ver-notas" hidden>
+      <button id="nota-nueva" class="boton">Nueva nota</button>
+      <div id="notas-lista" class="lista"></div>
+      <div id="editor" class="editor" hidden>
+        <div class="editor-arriba"><button id="editor-volver" class="enlace">Volver a las notas</button><button id="editor-quitar" class="enlace">Eliminar</button></div>
+        <textarea id="editor-texto" maxlength="100000" placeholder="Escribe aquí. Se guarda solo." aria-label="Nota"></textarea>
+      </div>
+    </div>
+
+    <div id="deshacer" class="deshacer" role="status" hidden><span id="deshacer-texto"></span><button id="deshacer-boton" class="enlace">Deshacer</button></div>
+  </section>
+</div>
+<script src="../../static/aplicar-config.js"></script>
+<script src="../../static/vidrio.js"></script>
+<script src="../../static/cuando.js"></script>
+<script src="./tareas.js"></script>
+<script src="./notas.js"></script>
+<script src="./pendientes.js"></script>
+</body>
+</html>

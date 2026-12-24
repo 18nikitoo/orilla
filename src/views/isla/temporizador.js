@@ -74,6 +74,6 @@
   setInterval(() => t.estado === 'corriendo' && body.classList.contains('visible') && pintar(), 500);
 
   // Para la píldora: la cuenta mientras hay tiempo corriendo, o null.
-  window.__temporizador = { restante: () => (t.estado === 'quieto' ? null : texto(queda())) };
+  window.__temporizador = { campana, restante: () => (t.estado === 'quieto' ? null : texto(queda())) };
   pintar();
 })();

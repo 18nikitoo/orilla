@@ -62,6 +62,8 @@
       tile(id).title = EXPLICA[c[id]];
     }
     const teclas = c.atajos?.notificaciones;
+    const verPendientes = c.atajos?.pendientes;
+    $('#abrir-pendientes').title = verPendientes ? `Pendientes (${verPendientes.replace(/\+/g, ' + ')})` : 'Pendientes';
     $('#abrir-notificaciones').title = teclas ? `Notificaciones (${teclas.replace(/\+/g, ' + ')})` : 'Notificaciones';
   }
   for (const id of ['barraModo', 'islaModo']) {
@@ -83,6 +85,10 @@
   $('#abrir-notificaciones').addEventListener('click', () => {
     window.__isla.volver(); // al cerrar el panel se vuelve a la app, no a la isla
     window.orilla?.notificaciones.abrir();
+  });
+  $('#abrir-pendientes').addEventListener('click', () => {
+    window.__isla.volver();
+    window.orilla?.tareas.abrir();
   });
   $('#ajustes').addEventListener('click', () => {
     window.orilla?.abrirAjustes();

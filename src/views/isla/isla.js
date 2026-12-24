@@ -4,11 +4,12 @@ const body = document.body;
 const isla = $('#isla');
 
 // asomada: nada la tapa y se queda a la vista, chica (ver Modo de la isla).
-const estado = { visible: false, abierto: false, asomada: false, modo: 'oculta', pantalla: { completa: false, tapada: true } };
+// sostenida: se está anotando algo o hay un recordatorio (ver tareas.js).
+const estado = { visible: false, abierto: false, asomada: false, sostenida: false, modo: 'oculta', pantalla: { completa: false, tapada: true } };
 
 function pintar() {
   const estaba = aLaVista();
-  body.classList.toggle('visible', estado.visible || estado.abierto || estado.asomada);
+  body.classList.toggle('visible', estado.visible || estado.abierto || estado.asomada || estado.sostenida);
   body.classList.toggle('abierto', estado.abierto);
   $('#asa').setAttribute('aria-expanded', String(estado.abierto));
   if (!estaba && aLaVista()) window.dispatchEvent(new Event('isla-visible')); // música y calendario se ponen al día
@@ -181,7 +182,11 @@ function abrirPanel(pagina, opciones) {
   if (!estado.abierto) abrir();
   window.__paginas.ir(pagina, opciones);
 }
-window.__isla = { fijarTema, mostrarUnRato, abrirPanel, ocultar, volver, cerrar: cerrarTodo, actualizarReloj };
+const sostener = (si) => {
+  estado.sostenida = si;
+  pintar();
+};
+window.__isla = { fijarTema, sostener, mostrarUnRato, abrirPanel, ocultar, volver, cerrar: cerrarTodo, actualizarReloj };
 
 // --- Al arrancar se muestra 3 s para que se note dónde vive ---
 mostrar();

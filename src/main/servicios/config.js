@@ -24,7 +24,7 @@ const PREDETERMINADA = {
   vidrio: true, // ver servicios/vidrio.js
   claudeConectado: false,
   fijadas: null, // apps de la barra; null = las de modelos/apps.js (ver servicios/dock.js)
-  atajos: { preguntar: 'Alt+Q', copiado: 'Alt+C', proyecto: 'Alt+J', notificaciones: 'Alt+N' }, // '' = sin atajo
+  atajos: { preguntar: 'Alt+Q', copiado: 'Alt+C', proyecto: 'Alt+J', notificaciones: 'Alt+N', anotar: 'Alt+T', pendientes: 'Alt+P' }, // '' = sin atajo
   temporizador: null, // ver servicios/temporizador.js
   // Estado de la barra de Windows antes de que Orilla la escondiera (para devolverlo igual).
   barraWindowsOriginal: null,

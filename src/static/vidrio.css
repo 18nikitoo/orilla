@@ -83,13 +83,13 @@ body.con-vidrio .marco > #panel, body.con-vidrio #ventana { border-color: transp
 /* Botones y tarjetas: gotas de vidrio encima del vidrio */
 body.con-vidrio.oscuro { --tile: rgba(255, 255, 255, .10); --tile-hover: rgba(255, 255, 255, .18); --borde: rgba(255, 255, 255, .14); --suave: #D2CEC5; }
 body.con-vidrio.claro { --tile: rgba(255, 255, 255, .42); --tile-hover: rgba(255, 255, 255, .72); --borde: rgba(20, 20, 19, .12); --suave: #4A4843; }
-body.con-vidrio :is(.tile, .redondos .redondo, .reinicio, #panel .aviso, .pregunta, .buscador, .vacio-claude, .toast-boton, .contexto, .respuesta, .aviso, .musica-nada, .claude-flor, #pista, .filas, .fondo, .segmentado, .tarjeta-claude, .contexto-acciones button) {
+body.con-vidrio :is(.tile, .redondos .redondo, .reinicio, #panel .aviso, .pregunta, .buscador, .vacio-claude, .toast-boton, .tarea, .nota-fila, .pestanas, .contexto, .respuesta, .aviso, .musica-nada, .claude-flor, #pista, .filas, .fondo, .segmentado, .tarjeta-claude, .contexto-acciones button) {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 .5px rgba(255, 255, 255, .10);
 }
-body.con-vidrio.claro :is(.tile, .redondos .redondo, .reinicio, #panel .aviso, .pregunta, .buscador, .vacio-claude, .toast-boton, .contexto, .respuesta, .aviso, .musica-nada, .claude-flor, #pista, .filas, .fondo, .segmentado, .tarjeta-claude, .contexto-acciones button) {
+body.con-vidrio.claro :is(.tile, .redondos .redondo, .reinicio, #panel .aviso, .pregunta, .buscador, .vacio-claude, .toast-boton, .tarea, .nota-fila, .pestanas, .contexto, .respuesta, .aviso, .musica-nada, .claude-flor, #pista, .filas, .fondo, .segmentado, .tarjeta-claude, .contexto-acciones button) {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 .5px rgba(20, 20, 19, .10);
 }
-body.con-vidrio :is(.tile[aria-pressed="true"], #tiempo-boton, .boton-fuerte, .enviar, .toast-ver, #relleno, .primario, #cal-dias .hoy) {
+body.con-vidrio :is(.tile[aria-pressed="true"], #tiempo-boton, .boton-fuerte, .enviar, .toast-ver, .pestanas [aria-selected="true"], #relleno, .primario, #cal-dias .hoy) {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 55%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
 }

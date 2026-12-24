@@ -1,0 +1,64 @@
+/* Panel de tareas y notas. El marco y los botones vienen de notificaciones.css. */
+#panel { min-height: 420px; }
+.cuantas { font-size: 12px; font-weight: 600; color: var(--acento-texto); }
+[hidden] { display: none !important; }
+
+.pestanas { margin-right: 8px; padding: 4px; border-radius: 12px; background: var(--tile); display: flex; gap: 4px; }
+.pestanas button { flex: 1; height: 30px; border: 0; border-radius: 9px; background: transparent; color: var(--suave); font-size: 13px; font-weight: 600; cursor: pointer; }
+.pestanas button:hover { color: var(--texto); }
+.pestanas [aria-selected="true"], .pestanas [aria-selected="true"]:hover { background: var(--acento); color: var(--sobre-acento); }
+
+.pagina { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.pagina > :not(.lista) { margin-right: 8px; }
+.pagina .lista { gap: 6px; padding-right: 2px; scrollbar-gutter: stable; } /* 2 + 6 de la barra = los 8 px del resto */
+
+.pregunta { flex: none; height: 40px; padding: 0 4px 0 12px; border-radius: 12px; background: var(--tile); border: 1px solid var(--borde); display: flex; align-items: center; gap: 6px; }
+.pregunta:focus-within { border-color: var(--acento); }
+.pregunta input, .tarea-editar input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--texto); font: 500 13px var(--fuente); user-select: text; }
+.pregunta input::placeholder { color: var(--suave); }
+.enviar { width: 32px; height: 32px; border: 0; border-radius: 9px; background: var(--acento); color: var(--sobre-acento); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.enviar:hover { background: var(--acento-fuerte); }
+.pista { min-height: 16px; margin-top: -4px; padding-left: 12px; font-size: 12px; color: var(--suave); }
+
+.titulo-grupo { margin-top: 8px; min-height: 22px; display: flex; align-items: center; justify-content: space-between; }
+.titulo-grupo:first-child { margin-top: 0; }
+.titulo-grupo h2 { font-size: 12px; color: var(--suave); }
+
+.tarea { flex: none; position: relative; border-radius: 14px; background: var(--tile); display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; transition: background .2s; }
+.tarea:hover, .nota-fila:hover { background: var(--tile-hover); }
+.casilla { align-self: stretch; padding: 0 0 0 12px; border: 0; background: none; display: flex; align-items: center; cursor: pointer; }
+.casilla i { width: 18px; height: 18px; border-radius: 6px; border: 2px solid var(--suave); box-sizing: border-box; display: flex; align-items: center; justify-content: center; transition: background .15s, border-color .15s; }
+.casilla:hover i { border-color: var(--acento); }
+.casilla svg { opacity: 0; }
+.casilla[aria-checked="true"] i { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
+.casilla[aria-checked="true"] svg { opacity: 1; }
+.tarea-texto { min-height: 42px; padding: 11px 6px 11px 0; border: 0; background: none; text-align: left; font-size: 13px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; cursor: text; }
+.tarea-fecha { padding-right: 14px; font-size: 12px; color: var(--acento-texto); white-space: nowrap; }
+.tarea-fecha.tarde { font-weight: 700; }
+.tarea.hecha .tarea-texto { font-weight: 500; color: var(--suave); text-decoration: line-through; cursor: default; }
+
+/* Editando: el texto pasa a ser un cuadro, con lo que se puede hacer debajo */
+.tarea-editar { grid-column: 1 / -1; padding: 10px 12px 10px; display: flex; flex-direction: column; gap: 10px; }
+.tarea-editar input { height: 24px; }
+.tarea.editando { outline: 1.5px solid var(--acento); outline-offset: -1.5px; }
+.fichas { display: flex; gap: 6px; }
+.fichas button { height: 28px; padding: 0 11px; border: 0; border-radius: 14px; background: var(--tile-hover); font-size: 12px; font-weight: 600; cursor: pointer; }
+.fichas .aparte { margin-left: auto; background: none; color: var(--acento-texto); }
+.fichas button:hover { text-decoration: underline; }
+
+.nota-fila { flex: none; padding: 11px 14px; border: 0; border-radius: 14px; background: var(--tile); text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; cursor: pointer; }
+.nota-fila b, .nota-fila span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nota-fila b { font-size: 13px; }
+.nota-fila small { font-size: 11px; color: var(--suave); }
+.nota-fila span { grid-column: 1 / -1; font-size: 12px; color: var(--suave); }
+
+.editor { flex: 1; min-height: 340px; display: flex; flex-direction: column; gap: 8px; }
+.editor-arriba { display: flex; align-items: center; justify-content: space-between; }
+.editor textarea { flex: 1; min-height: 0; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--borde); border-radius: 14px; outline: 0; resize: none; background: var(--tile); color: var(--texto); font: 500 13px/1.6 var(--fuente); user-select: text; }
+.editor textarea:focus { border-color: var(--acento); }
+.editor textarea::-webkit-scrollbar { width: 6px; }
+.editor textarea::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--tile-hover); }
+
+.vacio { margin: auto 0; padding: 24px; text-align: center; font-size: 13px; }
+.vacio p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--suave); }
+.deshacer { flex: none; margin-right: 8px; min-height: 36px; padding: 0 6px 0 14px; border-radius: 12px; background: var(--tile-hover); display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
