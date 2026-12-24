@@ -80,7 +80,10 @@
       el.append(edicion(t));
       return el;
     }
-    const casilla = boton('casilla', '', () => window.orilla?.tareas.marcar(t.id, !t.hecha), `casilla-${t.id}`);
+    const casilla = boton('casilla', '', () => {
+      window.orilla?.sonar(t.hecha ? 'deshacer' : 'hecha');
+      window.orilla?.tareas.marcar(t.id, !t.hecha);
+    }, `casilla-${t.id}`);
     casilla.innerHTML = CHECK;
     casilla.setAttribute('role', 'checkbox');
     casilla.setAttribute('aria-checked', String(!!t.hecha));
@@ -164,7 +167,8 @@
     campo.value = '';
     entender();
     campo.focus();
-    if (!(await window.orilla?.tareas.agregar(texto))) campo.value ||= texto;
+    if (await window.orilla?.tareas.agregar(texto)) window.orilla?.sonar('anotado');
+    else campo.value ||= texto;
     lista.scrollTop = 0;
   });
   campo.value = localStorage.getItem('borrador') ?? '';

@@ -45,7 +45,10 @@ function tarjeta(g, a) {
   const x = crear('button', 'redondo chico');
   x.setAttribute('aria-label', 'Descartar');
   x.innerHTML = X;
-  x.addEventListener('click', () => quitar([a]));
+  x.addEventListener('click', () => {
+    window.orilla?.sonar('borrar');
+    quitar([a]);
+  });
   t.append(abrir, x);
   return t;
 }
@@ -67,7 +70,10 @@ function grupo(g) {
   }
   const x = crear('button', 'enlace', 'Borrar');
   x.setAttribute('aria-label', `Borrar las de ${g.nombre}`);
-  x.addEventListener('click', () => quitar(g.avisos));
+  x.addEventListener('click', () => {
+    window.orilla?.sonar('borrar');
+    quitar(g.avisos);
+  });
   cab.append(icono, crear('h2', '', g.nombre), x);
   s.append(cab);
   const todas = desplegados.has(g.app);
@@ -113,11 +119,13 @@ async function leer() {
 function cerrar() {
   if (cerrando) return;
   cerrando = true;
+  window.orilla?.sonar('cerrar');
   body.classList.remove('visible');
   setTimeout(() => window.orilla?.cerrarVentana(), 300);
 }
 
 $('#limpiar').addEventListener('click', () => {
+  window.orilla?.sonar('borrar');
   datos.grupos = [];
   pintar();
   window.orilla?.notificaciones.limpiar();
@@ -155,5 +163,8 @@ window.orilla?.alConfig(medir);
 medir();
 
 window.Vidrio.iniciar({ host: $('.marco'), forma: 'der', visible: () => body.classList.contains('visible'), zona: window.Vidrio.toda });
-leer().finally(() => requestAnimationFrame(() => body.classList.add('visible')));
+leer().finally(() => {
+  window.orilla?.sonar('abrir');
+  requestAnimationFrame(() => body.classList.add('visible'));
+});
 setInterval(leer, 3000);

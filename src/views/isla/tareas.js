@@ -23,6 +23,7 @@
   // --- Anotar ---
   function abrirCaptura() {
     if (body.classList.contains('abierto')) window.__isla.cerrar();
+    window.orilla?.sonar('abrir');
     capturando = true;
     guardando = false;
     body.classList.add('con-captura');
@@ -35,6 +36,7 @@
   }
   function cerrarCaptura() {
     if (!capturando) return;
+    if (!guardando) window.orilla?.sonar('cerrar');
     capturando = guardando = false;
     body.classList.remove('con-captura');
     $('#captura').inert = true;
@@ -58,6 +60,7 @@
       pista.textContent = 'No se pudo guardar. Inténtalo de nuevo.';
       return;
     }
+    window.orilla?.sonar('anotado');
     campo.value = '';
     pista.textContent = ['Anotado', window.Cuando.completa(t)].filter(Boolean).join(' · ');
     $('.captura-pie').classList.add('lista');
@@ -96,7 +99,7 @@
     body.classList.add('con-recordatorio');
     $('#recordatorio').inert = false;
     window.__isla.sostener(true);
-    if (t) window.__temporizador.campana();
+    window.orilla?.sonar(t ? 'recordatorio' : 'pregunta');
     clearTimeout(reloj);
     reloj = setTimeout(retirar, DURA);
   }
@@ -115,7 +118,10 @@
     else siguiente();
   }
   const HACER = {
-    hecha: (t) => window.orilla?.tareas.marcar(t.id, true),
+    hecha: (t) => {
+      window.orilla?.sonar('hecha');
+      window.orilla?.tareas.marcar(t.id, true);
+    },
     diez: (t) => window.orilla?.tareas.cambiar(t.id, { fecha: { minutos: 10 } }),
     manana: (t) => window.orilla?.tareas.cambiar(t.id, { fecha: 'manana' }),
     ver: () => window.orilla?.tareas.abrir(),

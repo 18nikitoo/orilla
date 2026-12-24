@@ -56,6 +56,7 @@ function cambiar(valor) {
   estado.valor = v;
   if (v > 0) estado.silencio = false;
   window.orilla?.fijar(tipo, v);
+  window.orilla?.sonar('nivel', v);
   pintar();
 }
 

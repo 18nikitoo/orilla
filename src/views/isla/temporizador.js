@@ -37,27 +37,9 @@
   $('#tiempo-reiniciar').addEventListener('click', () => mandar('reiniciar'));
   for (const b of document.querySelectorAll('[data-minutos]')) b.addEventListener('click', () => mandar('elegir', Number(b.dataset.minutos)));
 
-  // Dos notas suaves.
-  function campana() {
-    const audio = new AudioContext();
-    [[659, 0], [880, .18]].forEach(([nota, cuando]) => {
-      const o = audio.createOscillator();
-      const g = audio.createGain();
-      const i = audio.currentTime + cuando;
-      o.frequency.value = nota;
-      g.gain.setValueAtTime(0, i);
-      g.gain.linearRampToValueAtTime(.12, i + .02);
-      g.gain.exponentialRampToValueAtTime(.001, i + .9);
-      o.connect(g).connect(audio.destination);
-      o.start(i);
-      o.stop(i + 1);
-    });
-    setTimeout(() => audio.close(), 1500);
-  }
-
   function alTerminar({ minutos, tareas }) {
     const claude = tareas ? ` Mientras tanto, Claude terminó ${tareas === 1 ? 'una tarea' : `${tareas} tareas`}.` : '';
-    campana();
+    window.orilla?.sonar('recordatorio');
     if (body.classList.contains('abierto')) window.__paginas.ir('calendario', { sentido: 1 });
     else window.__claude.toast({ tipo: 'tiempo', detalle: `Pasaron ${minutos} minutos.${claude}`, pagina: tareas ? 'claude' : 'calendario' }, 10000);
   }
@@ -74,6 +56,6 @@
   setInterval(() => t.estado === 'corriendo' && body.classList.contains('visible') && pintar(), 500);
 
   // Para la píldora: la cuenta mientras hay tiempo corriendo, o null.
-  window.__temporizador = { campana, restante: () => (t.estado === 'quieto' ? null : texto(queda())) };
+  window.__temporizador = { restante: () => (t.estado === 'quieto' ? null : texto(queda())) };
   pintar();
 })();

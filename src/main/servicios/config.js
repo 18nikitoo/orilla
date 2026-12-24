@@ -22,6 +22,10 @@ const PREDETERMINADA = {
   islaModo: 'inteligente',
   barraModo: 'fija',
   vidrio: true, // ver servicios/vidrio.js
+  // Ver static/sonidos.js y modelos/sonidos.js.
+  sonidos: 'todos',
+  sonidoEstilo: 'burbujas',
+  sonidoVolumen: 'medio',
   claudeConectado: false,
   fijadas: null, // apps de la barra; null = las de modelos/apps.js (ver servicios/dock.js)
   atajos: { preguntar: 'Alt+Q', copiado: 'Alt+C', proyecto: 'Alt+J', notificaciones: 'Alt+N', anotar: 'Alt+T', pendientes: 'Alt+P' }, // '' = sin atajo
@@ -34,6 +38,7 @@ const PREDETERMINADA = {
 };
 
 const MODOS = ['fija', 'inteligente', 'oculta'];
+const SONIDO = { sonidos: ['todos', 'avisos', 'no'], sonidoEstilo: ['burbujas', 'madera', 'cristal'], sonidoVolumen: ['bajo', 'medio', 'alto'] };
 // Lo que no se toca al volver al diseño original.
 const PERSONAL = ['claudeConectado', 'fijadas', 'atajos', 'temporizador', 'barraWindowsOriginal', 'fondoOrilla', 'fondoAnterior'];
 
@@ -62,6 +67,7 @@ function fijar(parcial = {}) {
   if (parcial.acento in ACENTOS) c.acento = parcial.acento;
   if (typeof parcial.ocultarBarraWindows === 'boolean') c.ocultarBarraWindows = parcial.ocultarBarraWindows;
   for (const k of ['islaModo', 'barraModo']) if (MODOS.includes(parcial[k])) c[k] = parcial[k];
+  for (const [k, valores] of Object.entries(SONIDO)) if (valores.includes(parcial[k])) c[k] = parcial[k];
   if (typeof parcial.vidrio === 'boolean') c.vidrio = parcial.vidrio;
   if (typeof parcial.mostrarTrabajando === 'boolean') c.mostrarTrabajando = parcial.mostrarTrabajando;
   if (parcial.piezas) {

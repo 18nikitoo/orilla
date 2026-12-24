@@ -2,7 +2,7 @@
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 const body = document.body;
-const TITULOS = { apariencia: 'Apariencia', piezas: 'Piezas', claude: 'Claude', atajos: 'Atajos', acerca: 'Acerca de' };
+const TITULOS = { apariencia: 'Apariencia', piezas: 'Piezas', sonidos: 'Sonidos', claude: 'Claude', atajos: 'Atajos', acerca: 'Acerca de' };
 
 // --- Navegación entre secciones ---
 function irA(seccion) {
@@ -43,7 +43,10 @@ const fijar = (parcial) => window.orilla?.fijarConfig(parcial).then(pintar);
 for (const grupo of $$('[data-clave]')) {
   grupo.addEventListener('click', (e) => {
     const b = e.target.closest('[data-valor]');
-    if (b) fijar({ [grupo.dataset.clave]: b.dataset.valor });
+    if (!b) return;
+    // Al elegir un sonido se escucha cómo queda.
+    const muestra = { sonidos: 'pregunta', sonidoEstilo: 'hecha', sonidoVolumen: 'hecha' }[grupo.dataset.clave];
+    fijar({ [grupo.dataset.clave]: b.dataset.valor })?.then(() => muestra && window.orilla.sonar(muestra));
   });
 }
 for (const i of $$('[data-pieza]')) {

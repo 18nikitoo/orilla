@@ -123,6 +123,7 @@
   }
   for (const p of pistas) {
     p.addEventListener('input', () => {
+      window.orilla?.sonar('nivel', p.value);
       const tipo = p.dataset.nivel;
       tocado[tipo] = Date.now();
       window.orilla?.fijar(tipo, Number(p.value));

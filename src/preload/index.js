@@ -68,6 +68,8 @@ contextBridge.exposeInMainWorld('orilla', {
     limpiar: () => ipcRenderer.invoke('notificaciones-limpiar')
   },
 
+  sonar: (nombre, valor) => ipcRenderer.send('sonar', nombre, valor),
+  alSonar: (fn) => ipcRenderer.on('sonar', (_e, nombre, valor) => fn(nombre, valor)),
   tareas: {
     abrir: () => ipcRenderer.send('pendientes-abrir'),
     estado: () => ipcRenderer.invoke('tareas-estado'),

@@ -96,7 +96,11 @@ if (modoRestaurar || modoDesinstalar) {
   // Al volver a abrirla se muestra Configuración: sus piezas ya están en pantalla.
   turno.escuchar(() => app.whenReady().then(() => require('./ventanas/ajustes').abrirAjustes()));
   app.whenReady().then(async () => {
-    registrarIpc({ aplicarConfig, nombrePieza });
+    registrarIpc({
+      aplicarConfig,
+      nombrePieza,
+      sonar: (nombre, valor) => ventanas.isla?.isDestroyed() === false && ventanas.isla.webContents.send('sonar', nombre, valor)
+    });
     ayudante.iniciar({ alListo: oirTeclas, alCambio: mostrarNivel });
     // Avisos de Claude Code: se reenvían a todas las vistas.
     avisos.iniciar((estado, nuevo) => {

@@ -12,6 +12,7 @@
   // --- Abrir / cerrar ---
   function abrir({ buscar = false } = {}) {
     window.__barra.cerrarMenuApp();
+    window.orilla?.sonar('abrir');
     estado.menu = true;
     pintar();
     window.orilla?.enfocar();
@@ -19,6 +20,7 @@
   }
   function cerrar() {
     if (!estado.menu) return;
+    window.orilla?.sonar('cerrar');
     estado.menu = false;
     busqueda.value = '';
     filtrar();

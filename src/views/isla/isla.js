@@ -32,6 +32,7 @@ function ocultar() {
   pintar();
 }
 function cerrarTodo() {
+  if (estado.abierto) window.orilla?.sonar('cerrar');
   estado.abierto = false;
   estado.visible = false;
   pintar();
@@ -98,6 +99,7 @@ window.Vidrio.iniciar({
 window.orilla?.alSalir(cerrarTodo);
 
 function abrir() {
+  if (!estado.abierto) window.orilla?.sonar('abrir');
   estado.abierto = true;
   estado.visible = true;
   window.__paginas.alAbrir();

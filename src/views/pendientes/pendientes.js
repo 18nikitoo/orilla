@@ -18,6 +18,7 @@
   }
   for (const p of pestanas) {
     p.addEventListener('click', () => {
+      window.orilla?.sonar('pagina');
       ir(p.dataset.pestana);
       PAGINAS[actual].enfocar();
     });
@@ -32,6 +33,7 @@
   function cerrar() {
     if (cerrando) return;
     cerrando = true;
+    window.orilla?.sonar('cerrar');
     window.Tareas.guardar(); // lo que se estaba editando no se pierde
     body.classList.remove('visible');
     setTimeout(() => window.orilla?.cerrarVentana(), 300);
@@ -53,6 +55,7 @@
   let espera = null;
   window.Pendientes = {
     ofrecerDeshacer(texto) {
+      window.orilla?.sonar('borrar');
       $('#deshacer-texto').textContent = texto;
       $('#deshacer').hidden = false;
       clearTimeout(espera);
@@ -60,6 +63,7 @@
     }
   };
   $('#deshacer-boton').addEventListener('click', () => {
+    window.orilla?.sonar('deshacer');
     window.orilla?.tareas.deshacer();
     $('#deshacer').hidden = true;
     PAGINAS[actual].enfocar();
@@ -93,6 +97,7 @@
   ir(localStorage.getItem('pestana'));
   window.Vidrio.iniciar({ host: $('.marco'), forma: 'der', visible: () => body.classList.contains('visible'), zona: window.Vidrio.toda });
   window.orilla?.tareas.estado().then(fijar).finally(() => {
+    window.orilla?.sonar('abrir');
     requestAnimationFrame(() => body.classList.add('visible'));
     PAGINAS[actual].enfocar();
   });

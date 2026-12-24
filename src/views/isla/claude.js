@@ -103,6 +103,7 @@
       return;
     }
     toastActual = a;
+    if (a.tipo !== 'tiempo') window.orilla?.sonar(a.tipo === 'listo' ? 'listo' : 'pregunta'); // el temporizador trae el suyo
     $('#toast-titulo').textContent = TITULOS[a.tipo] ?? a.titulo;
     $('#toast-detalle').textContent = [a.proyecto, a.detalle].filter(Boolean).join(' · '); // texto plano
     window.Mascota?.fijar(saltarina, MASCOTA[a.tipo]);

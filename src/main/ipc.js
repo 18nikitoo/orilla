@@ -24,13 +24,14 @@ const temporizador = require('./servicios/temporizador');
 const notificaciones = require('./servicios/notificaciones');
 const tareas = require('./servicios/tareas');
 const { abrirAjustes } = require('./ventanas/ajustes');
+const SONIDOS = require('./modelos/sonidos');
 const costado = require('./ventanas/costado');
 const isla = require('./ventanas/isla');
 
 // Páginas de la Configuración de Windows que abren las vistas.
 const AJUSTES_WINDOWS = { wifi: 'network-wifi', bt: 'bluetooth', notificaciones: 'privacy-notifications' };
 
-function registrarIpc({ aplicarConfig, nombrePieza }) {
+function registrarIpc({ aplicarConfig, nombrePieza, sonar }) {
   // true: la ventana recibe clics. false: los deja pasar al escritorio.
   ipcMain.on('capturar-raton', (e, capturar) => {
     const win = BrowserWindow.fromWebContents(e.sender);
@@ -192,6 +193,13 @@ function registrarIpc({ aplicarConfig, nombrePieza }) {
   ipcMain.handle('notificaciones-contar', () => notificaciones.contar());
   ipcMain.handle('notificaciones-quitar', (_e, ids) => notificaciones.quitar(ids));
   ipcMain.handle('notificaciones-limpiar', () => notificaciones.limpiar());
+
+  // Sonidos: los pide cualquier vista y los toca la isla.
+  ipcMain.on('sonar', (_e, nombre, valor) => {
+    const tipo = Object.hasOwn(SONIDOS, nombre) && SONIDOS[nombre];
+    const elegido = config.cargar().sonidos;
+    if (tipo && (elegido === 'todos' || (elegido === 'avisos' && tipo === 'aviso'))) sonar(nombre, Math.max(0, Math.min(100, Number(valor) || 0)));
+  });
 
   // Tareas y notas.
   ipcMain.on('pendientes-abrir', () => costado.alternar('pendientes', config.escala()));

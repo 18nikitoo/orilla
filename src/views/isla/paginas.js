@@ -39,6 +39,7 @@
   // Cambio hecho por la persona: se recuerda para la próxima vez.
   function elegir(pagina, sentido) {
     if (pagina === actual()) return;
+    window.orilla?.sonar('pagina');
     recordada = pagina;
     localStorage.setItem('pagina', pagina);
     ir(pagina, { sentido });

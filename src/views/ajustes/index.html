@@ -21,6 +21,8 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>Apariencia</button>
       <button role="tab" class="tab" data-seccion="piezas" aria-selected="false">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>Piezas</button>
+      <button role="tab" class="tab" data-seccion="sonidos" aria-selected="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="14.5" r="6"/><circle cx="18" cy="6.5" r="3"/><path d="M6 14a3 3 0 0 1 2.5-2.5"/><path d="M19 15.5h.01"/></svg>Sonidos</button>
       <button role="tab" class="tab" data-seccion="claude" aria-selected="false">
         <svg width="18" height="18" viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor"><ellipse cx="14" cy="7.5" rx="3.6" ry="6"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(60 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(120 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(180 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(240 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(300 14 14)"/></g></svg>Claude</button>
       <button role="tab" class="tab" data-seccion="atajos" aria-selected="false">
@@ -130,6 +132,39 @@
       </div>
     </section>
 
+    <!-- Sonidos -->
+    <section class="seccion" data-seccion="sonidos" hidden>
+      <div class="grupo">
+        <h2>Cuándo suenan</h2>
+        <p class="ayuda">“Solo avisos” deja los de Claude, los recordatorios y el temporizador.</p>
+        <div class="segmentado" role="radiogroup" aria-label="Cuándo suenan" data-clave="sonidos">
+          <button role="radio" data-valor="todos">Siempre</button>
+          <button role="radio" data-valor="avisos">Solo avisos</button>
+          <button role="radio" data-valor="no">Nunca</button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <h2>Estilo</h2>
+        <p class="ayuda">Toca uno para escucharlo.</p>
+        <div class="segmentado" role="radiogroup" aria-label="Estilo" data-clave="sonidoEstilo">
+          <button role="radio" data-valor="burbujas">Burbujas</button>
+          <button role="radio" data-valor="madera">Madera</button>
+          <button role="radio" data-valor="cristal">Cristal</button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <h2>Volumen</h2>
+        <p class="ayuda">También depende del volumen de Windows.</p>
+        <div class="segmentado" role="radiogroup" aria-label="Volumen" data-clave="sonidoVolumen">
+          <button role="radio" data-valor="bajo">Bajo</button>
+          <button role="radio" data-valor="medio">Medio</button>
+          <button role="radio" data-valor="alto">Alto</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Claude -->
     <section class="seccion" data-seccion="claude" hidden>
       <div class="tarjeta-claude">
@@ -190,6 +225,7 @@
   </main>
 </div>
 <script src="../../static/aplicar-config.js"></script>
+<script src="../../static/sonar.js"></script>
 <script src="../../static/vidrio.js"></script>
 <script src="../../static/mascota.js"></script>
 <script src="./ajustes.js"></script>
