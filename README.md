@@ -8,7 +8,7 @@
 ## Qué trae
 
 - **Menú superior:** hora, batería, Wi-Fi, Bluetooth, música, calendario y temporizador.
-- **Claude a mano:** pregúntale desde cualquier app y recibe un aviso cuando Claude Code termina, pide permiso o espera tu respuesta.
+- **Claude a mano:** pregúntale desde cualquier app y recibe un aviso cuando Claude Code termina, pide permiso o espera tu respuesta. Cada aviso te lleva a su chat.
 - **Volumen y brillo** en los bordes izquierdo y derecho.
 - **Barra de apps** flotante con menú de Inicio y buscador.
 - **Fondo de pantalla** de píxeles que cambia entre noche y día según el tema.
@@ -25,9 +25,11 @@
 
 Se cambian en Configuración, Atajos.
 
+**¿Te llegan dos avisos?** Los de abajo a la derecha son de la app de Claude. Apágalos ahí, en Configuración, Notificaciones.
+
 ## Cómo instalarla
 
-1. Descarga `Orilla-Instalador-0.1.2.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
+1. Descarga `Orilla-Instalador-0.1.3.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
 2. Ábrelo. Windows mostrará el aviso **"Windows protegió su PC"**.
 3. Toca **Más información** y luego **Ejecutar de todas formas**.
 
@@ -44,13 +46,13 @@ No tienes que confiar a ciegas:
 - **Comprueba que el archivo es el original.** En PowerShell, dentro de la carpeta Descargas:
 
   ```powershell
-  Get-FileHash .\Orilla-Instalador-0.1.2.exe
+  Get-FileHash .\Orilla-Instalador-0.1.3.exe
   ```
 
   El resultado debe ser:
 
   ```
-  AC2D1F5B4D7EC860F401E288DD83305E4DB84E99FACAA3D917180CE94DA93B9A
+  571BA520E99CCEC0EBD9B5C6C3CC62155503E1ECA52F7202405E515613C9F13A
   ```
 
 - Si tu antivirus dice que encontró una amenaza concreta, no lo desactives: [avísame aquí](https://github.com/18nikitoo/orilla/issues).
