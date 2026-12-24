@@ -29,6 +29,7 @@ function pintar(c) {
   $('#ocultar-barra').checked = !!c.ocultarBarraWindows;
 
   $('#vidrio').checked = !!c.vidrio;
+  $('#hora-viaja').checked = !!c.horaViaja;
   $('#fondo-boton').textContent = c.fondoOrilla ? 'Volver al mío' : 'Usar este';
   $('#fondo-boton').dataset.poner = c.fondoOrilla ? '' : 'si';
   $('#fondo-texto').textContent = c.fondoOrilla ? 'De noche con el tema oscuro, de día con el claro.' : 'De noche con el tema oscuro, de día con el claro. Guardamos tu fondo actual.';
@@ -52,6 +53,7 @@ for (const grupo of $$('[data-clave]')) {
 for (const i of $$('[data-pieza]')) {
   i.addEventListener('change', () => fijar({ piezas: { [i.dataset.pieza]: i.checked } }));
 }
+$('#hora-viaja').addEventListener('change', (e) => fijar({ horaViaja: e.target.checked }));
 $('#vidrio').addEventListener('change', (e) => fijar({ vidrio: e.target.checked }));
 $('#fondo-boton').addEventListener('click', async (e) => {
   const b = e.currentTarget;

@@ -113,12 +113,49 @@ $('#mini-caratula').addEventListener('click', () => abrirPanel('musica'));
 // --- Asomada: según el modo y lo que haya en la pantalla ---
 function revisarAsomada() {
   const { completa, tapada } = estado.pantalla;
-  estado.asomada = estado.modo !== 'oculta' && !completa && (estado.modo === 'fija' || !tapada);
+  const asoma = estado.modo !== 'oculta' && !completa && (estado.modo === 'fija' || !tapada);
+  pasarHora(asoma, completa);
+  estado.asomada = asoma && !llegando;
   pintar();
 }
+
+// --- La hora pasa a la barra cuando la isla no está, y vuelve (views/barra/reloj.js) ---
+let abajo = null;
+let llegando = null; // viene subiendo: la isla la espera
+function pasarHora(asoma, completa) {
+  const { horaViaja, piezas } = estado.config ?? {};
+  if (!piezas) return;
+  const baja = !!horaViaja && !(asoma && piezas.isla);
+  if (baja === abajo) return;
+  // Solo se anima si la píldora está quieta arriba, y no al arrancar.
+  const quieta = !estado.abierto && !estado.visible && !estado.sostenida;
+  const animar = abajo !== null && horaViaja && piezas.isla && piezas.barra && estado.modo === 'inteligente' && !completa && quieta && performance.now() > 4000;
+  abajo = baja;
+  clearTimeout(llegando);
+  llegando = null;
+  if (animar) {
+    if (baja) deGolpe();
+    else llegando = setTimeout(llegoHora, 1500); // por si la barra no contesta
+  }
+  window.orilla?.pasarHora(baja, animar);
+}
+// Aparece o desaparece sin deslizarse: el movimiento lo hace la hora.
+function deGolpe() {
+  body.classList.add('de-golpe');
+  setTimeout(() => body.classList.remove('de-golpe'), 80);
+}
+function llegoHora() {
+  if (!llegando) return;
+  clearTimeout(llegando);
+  llegando = null;
+  deGolpe();
+  revisarAsomada();
+}
+window.orilla?.alHoraLlego(llegoHora);
 const aplicarModo = (c) => {
   if (!c) return;
   estado.modo = c.islaModo;
+  estado.config = c;
   revisarAsomada();
 };
 window.orilla?.config().then(aplicarModo);
@@ -150,21 +187,6 @@ function actualizarReloj() {
 }
 actualizarReloj();
 setInterval(actualizarReloj, 1000);
-
-// --- Batería real del notebook ---
-function pintarBateria(b) {
-  const pct = Math.round(b.level * 100);
-  $('#pct').textContent = `${pct}%`;
-  $('#nivel').setAttribute('width', String(Math.max(2, (19 * pct) / 100)));
-  $('#bateria').classList.toggle('enchufada', b.charging);
-  $('#bateria').classList.toggle('baja', pct <= 20 && !b.charging);
-  $('#bateria').title = b.charging ? 'Enchufado' : 'Con batería';
-}
-navigator.getBattery?.().then((b) => {
-  pintarBateria(b);
-  b.addEventListener('levelchange', () => pintarBateria(b));
-  b.addEventListener('chargingchange', () => pintarBateria(b));
-});
 
 // --- Tema inicial según Windows ---
 window.orilla?.temaSistema().then(fijarTema);

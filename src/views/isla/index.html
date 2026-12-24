@@ -6,6 +6,7 @@
 <title>Menú superior</title>
 <link rel="stylesheet" href="../../static/tema.css">
 <link rel="stylesheet" href="../../static/isla.css">
+<link rel="stylesheet" href="../../static/bateria.css">
 <link rel="stylesheet" href="../../static/claude.css">
 <link rel="stylesheet" href="../../static/mascota.css">
 <link rel="stylesheet" href="../../static/paginas.css">
@@ -38,10 +39,10 @@
           <svg class="pila" width="27" height="14" viewBox="0 0 27 14" role="img" aria-labelledby="pct">
             <rect x="0.75" y="0.75" width="22.5" height="12.5" rx="4" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/>
             <path d="M24.7 4.8c1 .3 1.6 1.2 1.6 2.2s-.6 1.9-1.6 2.2z" fill="currentColor" opacity=".6"/>
-            <rect id="nivel" x="2.5" y="2.5" width="13" height="9" rx="2.5"/>
+            <rect id="nivel" class="carga" x="2.5" y="2.5" width="13" height="9" rx="2.5"/>
             <path class="rayo" d="M13.4 1.2 7.6 7.7h3.700l-.9 5.100 5.900-6.600h-3.700z"/>
           </svg>
-          <span id="pct">--%</span>
+          <span id="pct" class="pct">--%</span>
         </span>
         <button id="mini-caratula" class="mini-caratula" aria-label="Abrir la música"><img alt="" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
       </div>
@@ -296,6 +297,7 @@
 <script src="../../static/sonidos.js"></script>
 <script src="../../static/vidrio.js"></script>
 <script src="../../static/raton.js"></script>
+<script src="../../static/bateria.js"></script>
 <script src="./isla.js"></script>
 <script src="./paginas.js"></script>
 <script src="./controles.js"></script>

@@ -20,6 +20,12 @@ contextBridge.exposeInMainWorld('orilla', {
   alCursor: (fn) => ipcRenderer.on('cursor', (_e, p) => fn(p)),
   // { completa, tapada }: qué hay sobre el lugar de esta pieza.
   pantalla: () => ipcRenderer.invoke('pantalla-estado'),
+  pasarHora: (abajo, animar) => ipcRenderer.send('hora-pasar', !!abajo, !!animar),
+  horaEstado: () => ipcRenderer.invoke('hora-estado'),
+  alHora: (fn) => ipcRenderer.on('hora', (_e, h) => fn(h)),
+  horaLlego: () => ipcRenderer.send('hora-llego'),
+  alHoraLlego: (fn) => ipcRenderer.on('hora-llego', () => fn()),
+  abrirCalendario: () => ipcRenderer.send('abrir-calendario'),
   alPantalla: (fn) => ipcRenderer.on('pantalla', (_e, p) => fn(p)),
   alConfig: (fn) => ipcRenderer.on('config', (_e, c) => fn(c)),
   conectarClaude: () => ipcRenderer.send('claude-conectar'),

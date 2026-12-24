@@ -1,0 +1,20 @@
+/* Reloj de la barra y su viaje desde el menú superior (views/barra/reloj.js) */
+.reloj-caja { flex: none; display: grid; grid-template-columns: 0fr; transition: grid-template-columns .32s var(--curva); }
+body.con-hora .reloj-caja { grid-template-columns: 1fr; }
+.reloj-interior { min-width: 0; overflow: hidden; display: flex; align-items: center; }
+.reloj, .viajero-abajo { height: 42px; padding: 0 12px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.reloj { border: 0; border-radius: 21px; background: transparent; cursor: pointer; opacity: 0; }
+body.hora-lista .reloj { opacity: 1; }
+.reloj:hover { background: var(--tile-hover); }
+.reloj:focus-visible { outline-offset: -3px; }
+.reloj-textos { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.reloj-textos b { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.reloj-textos small { font-size: 11px; font-weight: 600; color: var(--suave); text-transform: capitalize; }
+
+.viajero { position: absolute; z-index: 5; overflow: hidden; pointer-events: none; background: var(--panel); will-change: top, left, width, height; }
+.viajero > div { position: absolute; inset: 0; margin: auto; }
+.viajero-arriba { width: 244px; height: 36px; left: 50% !important; translate: -50% 0; padding: 0 14px 0 16px; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; white-space: nowrap; }
+.viajero-arriba span:first-child { font-size: 12px; font-weight: 600; color: var(--suave); text-transform: capitalize; }
+.viajero-arriba b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.viajero-arriba .bateria { justify-self: end; }
+.viajero-abajo { justify-content: center; }

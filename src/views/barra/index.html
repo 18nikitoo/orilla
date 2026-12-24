@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="../../static/tema.css">
 <link rel="stylesheet" href="../../static/barra.css">
 <link rel="stylesheet" href="../../static/inicio.css">
+<link rel="stylesheet" href="../../static/bateria.css">
+<link rel="stylesheet" href="../../static/reloj.css">
 <link rel="stylesheet" href="../../static/mascota.css">
 <link rel="stylesheet" href="../../static/vidrio.css">
 </head>
@@ -78,6 +80,12 @@
         <span id="sep-sueltas" class="sep" aria-hidden="true" hidden></span>
         <div id="sueltas" class="apps" aria-label="Otras apps abiertas"></div>
         <span class="sep" aria-hidden="true"></span>
+        <div class="reloj-caja"><div class="reloj-interior"><button id="reloj" class="reloj" aria-label="Hora y batería. Abrir calendario" inert><span class="reloj-textos"><b id="reloj-hora"></b><small id="reloj-fecha"></small></span><span class="bateria"><svg class="pila" width="27" height="14" viewBox="0 0 27 14" aria-hidden="true">
+            <rect x="0.75" y="0.75" width="22.5" height="12.5" rx="4" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".6"/>
+            <path d="M24.7 4.8c1 .3 1.6 1.2 1.6 2.2s-.6 1.9-1.6 2.2z" fill="currentColor" opacity=".6"/>
+            <rect class="carga" x="2.5" y="2.5" width="13" height="9" rx="2.5"/>
+            <path class="rayo" d="M13.4 1.2 7.6 7.7h3.700l-.9 5.100 5.900-6.600h-3.700z"/>
+          </svg><span class="pct">--%</span></span></button></div></div>
         <button id="fijar" class="btn" aria-label="Barra siempre visible" aria-pressed="true" data-nombre="Esconder al salir"></button>
       </nav>
     </div>
@@ -90,7 +98,9 @@
 <script src="../../static/raton.js"></script>
 <script src="../../static/mascota.js"></script>
 <script src="./barra.js"></script>
+<script src="../../static/bateria.js"></script>
 <script src="./apps.js"></script>
 <script src="./inicio.js"></script>
+<script src="./reloj.js"></script>
 </body>
 </html>

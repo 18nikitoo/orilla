@@ -1,0 +1,7 @@
+/* Batería: verde según la carga, con rayo solo si está enchufado */
+.bateria { --carga: #34C759; display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--suave); font-variant-numeric: tabular-nums; }
+.pila { overflow: visible; }
+.bateria .carga { fill: var(--carga); transition: width .4s; }
+.bateria.baja { --carga: #E5484D; }
+.rayo { display: none; fill: #fff; stroke: #1B5E2C; stroke-width: 1.1; paint-order: stroke; stroke-linejoin: round; }
+.bateria.enchufada .rayo { display: block; }

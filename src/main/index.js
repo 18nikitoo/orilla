@@ -100,6 +100,8 @@ if (modoRestaurar || modoDesinstalar) {
     registrarIpc({
       aplicarConfig,
       nombrePieza,
+      enviarA: (nombre, canal, datos) => ventanas[nombre]?.isDestroyed() === false && ventanas[nombre].webContents.send(canal, datos),
+      abrirIsla: (accion) => isla.invocar(ventanas.isla, accion),
       sonar: (nombre, valor) => ventanas.isla?.isDestroyed() === false && ventanas.isla.webContents.send('sonar', nombre, valor)
     });
     ayudante.iniciar({ alListo: oirTeclas, alCambio: mostrarNivel });
@@ -133,7 +135,7 @@ if (modoRestaurar || modoDesinstalar) {
       { win: ventanas.isla, lado: 'arriba' },
       { win: ventanas.volumen, lado: 'izq' },
       { win: ventanas.brillo, lado: 'der' },
-      { win: ventanas.barra, lado: 'abajo' }
+      { win: ventanas.barra, lado: 'abajo', alcance: () => barra.alcance(config.escala()) }
     ]);
     temporizador.iniciar((estado, termino) => {
       if (!ventanas.isla.isDestroyed()) ventanas.isla.webContents.send('temporizador', estado, termino);

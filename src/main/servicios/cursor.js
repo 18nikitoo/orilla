@@ -28,7 +28,8 @@ function tocaBorde(p, b, lado) {
   return Math.abs(desvio) <= ((vertical ? b.height : b.width) * LARGO[lado]) / 2;
 }
 
-// piezas: [{ win, lado: 'arriba' | 'abajo' | 'izq' | 'der' }]
+// piezas: [{ win, lado: 'arriba' | 'abajo' | 'izq' | 'der', alcance? }]
+// alcance(): px desde el borde de abajo que importan, si la ventana es más alta.
 function vigilar(piezas) {
   const estados = piezas.map((p) => ({ ...p, dentro: false, b: p.win.getBounds() }));
   // Las medidas se guardan: pedirlas en cada vuelta sale caro.
@@ -51,7 +52,7 @@ function vigilar(piezas) {
     for (const e of estados) {
       if (pausados.has(e.lado)) continue;
       const { b } = e;
-      const dentro = p.x >= b.x && p.x < b.x + b.width && p.y >= b.y && p.y < b.y + b.height;
+      const dentro = p.x >= b.x && p.x < b.x + b.width && p.y >= (e.alcance ? Math.max(b.y, b.y + b.height - e.alcance()) : b.y) && p.y < b.y + b.height;
       if (!dentro && !e.dentro) continue; // lejos: no hay nada que avisar
       if (e.win.isDestroyed() || !e.win.isVisible()) continue;
       e.dentro = dentro;

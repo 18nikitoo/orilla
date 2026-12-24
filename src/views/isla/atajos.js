@@ -53,6 +53,10 @@
     proyecto() {
       window.__isla.abrirPanel('proyectos');
       window.__proyectos.abrir();
+    },
+    // Tocando la hora en la barra de abajo
+    calendario() {
+      window.__isla.abrirPanel('calendario');
     }
   };
 

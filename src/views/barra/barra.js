@@ -4,7 +4,7 @@ const $ = (sel) => document.querySelector(sel);
 const body = document.body;
 const panel = $('#panel');
 
-const estado = { visible: false, menu: false, modo: 'fija', pantalla: { completa: false, tapada: false }, menuApp: false, arrastrando: false };
+const estado = { visible: false, menu: false, modo: 'fija', pantalla: { completa: false, tapada: false }, menuApp: false, arrastrando: false, viaje: false };
 let sondeo = null;
 
 function pintar() {
@@ -24,7 +24,7 @@ function mostrar() {
   pintar();
 }
 function ocultar() {
-  if (estado.menu || estado.menuApp || estado.arrastrando || seQueda()) return;
+  if (estado.menu || estado.menuApp || estado.arrastrando || estado.viaje || seQueda()) return;
   estado.visible = false;
   clearInterval(sondeo);
   pintar();
@@ -42,11 +42,10 @@ window.Vidrio.iniciar({
   host: panel,
   forma: 'barra',
   visible: () => body.classList.contains('visible'),
-  // Cerrada basta la franja de la píldora; con el menú, toda la ventana.
+  // Cerrada basta la franja de la píldora; con el menú, hasta donde crece.
   zona() {
-    if (estado.menu) return window.Vidrio.toda();
     const zoom = Number(getComputedStyle(document.documentElement).zoom) || 1;
-    const h = Math.ceil(84 * zoom); 
+    const h = Math.min(innerHeight, Math.ceil((estado.menu ? 720 : 84) * zoom));
     return { x: 0, y: innerHeight - h, w: innerWidth, h };
   }
 });

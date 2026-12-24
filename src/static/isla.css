@@ -69,14 +69,7 @@ body.abierto .fecha { font-size: 14px; font-weight: 500; }
 body.abierto .hora { font-size: 17px; }
 .derecha { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 
-/* Batería: verde según la carga, con rayo solo si está enchufado */
-.bateria { --carga: #34C759; display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--suave); font-variant-numeric: tabular-nums; }
 body.abierto .bateria { font-size: 14px; font-weight: 500; }
-.pila { overflow: visible; }
-#nivel { fill: var(--carga); transition: width .4s; }
-.bateria.baja { --carga: #E5484D; }
-.rayo { display: none; fill: #fff; stroke: #1B5E2C; stroke-width: 1.1; paint-order: stroke; stroke-linejoin: round; }
-.bateria.enchufada .rayo { display: block; }
 
 /* Panel desplegable (anima la altura con grid 0fr -> 1fr) */
 .panel {
@@ -96,3 +89,6 @@ body.abierto .panel { grid-template-rows: 1fr; }
 }
 body.abierto .panel-contenido { opacity: 1; transition-delay: .08s; }
 .separador { height: 1px; background: var(--borde); }
+
+/* La hora se va o llega por su cuenta (views/barra/reloj.js) */
+body.de-golpe .marco { transition: none; }
