@@ -34,7 +34,7 @@ const isla = require('./ventanas/isla');
 // Páginas de la Configuración de Windows que abren las vistas.
 const AJUSTES_WINDOWS = { wifi: 'network-wifi', bt: 'bluetooth', notificaciones: 'privacy-notifications' };
 
-function registrarIpc({ aplicarConfig, nombrePieza, sonar, enviarA, abrirIsla }) {
+function registrarIpc({ aplicarConfig, nombrePieza, sonar, enviarA }) {
   // true: la ventana recibe clics. false: los deja pasar al escritorio.
   ipcMain.on('capturar-raton', (e, capturar) => {
     const win = BrowserWindow.fromWebContents(e.sender);
@@ -83,7 +83,7 @@ function registrarIpc({ aplicarConfig, nombrePieza, sonar, enviarA, abrirIsla })
   });
   ipcMain.handle('hora-estado', () => hora);
   ipcMain.on('hora-llego', () => enviarA('isla', 'hora-llego'));
-  ipcMain.on('abrir-calendario', () => abrirIsla('calendario'));
+  ipcMain.on('abrir-calendario', () => costado.alternar('calendario', config.escala()));
   ipcMain.handle('pantalla-estado', (e) => sistema.pantalla(nombrePieza(e.sender)));
 
   // Cuenta de Claude: el usuario inicia sesión él mismo en claude.ai.
@@ -240,8 +240,8 @@ function registrarIpc({ aplicarConfig, nombrePieza, sonar, enviarA, abrirIsla })
   ipcMain.on('pendientes-abrir', () => costado.alternar('pendientes', config.escala()));
   ipcMain.on('isla-lista', (e) => isla.lista(BrowserWindow.fromWebContents(e.sender)));
   ipcMain.handle('tareas-estado', () => tareas.estado());
-  ipcMain.handle('tareas-entender', (_e, texto) => tareas.entender(String(texto ?? '').slice(0, 500)));
-  ipcMain.handle('tareas-agregar', (_e, texto) => tareas.agregar(texto));
+  ipcMain.handle('tareas-entender', (_e, texto, dia) => tareas.entender(texto, dia));
+  ipcMain.handle('tareas-agregar', (_e, texto, dia) => tareas.agregar(texto, dia));
   ipcMain.handle('tareas-cambiar', (_e, id, cambio) => tareas.cambiar(id, cambio ?? {}));
   ipcMain.handle('tareas-marcar', (_e, id, hecha) => tareas.marcar(id, hecha === true));
   ipcMain.handle('tareas-quitar', (_e, lista, id) => tareas.quitar(lista, id));

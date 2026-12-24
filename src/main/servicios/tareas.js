@@ -4,7 +4,7 @@ const { app, powerMonitor } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { entender } = require('../modelos/fechas');
+const fechas = require('../modelos/fechas');
 
 const MAX_TAREA = 500;
 const MAX_NOTA = 100000;
@@ -76,8 +76,11 @@ const estado = () => {
 const buscar = (id) => cargar().tareas.find((t) => t.id === id);
 
 // --- Tareas ---
-function agregar(texto) {
-  const r = entender(String(texto ?? '').slice(0, MAX_TAREA));
+// dia: a cuál va si el texto no dice ninguno (el elegido en el calendario).
+const entender = (texto, dia) => fechas.entender(String(texto ?? '').slice(0, MAX_TAREA), new Date(), numero(dia) == null ? null : new Date(dia));
+
+function agregar(texto, dia) {
+  const r = entender(texto, dia);
   if (!r.texto) return null;
   const t = { id: crypto.randomUUID(), ...r, avisada: false, hecha: null, creada: Date.now() };
   cargar().tareas.push(t);
@@ -86,19 +89,19 @@ function agregar(texto) {
 }
 
 // Cambia el texto (si trae una fecha nueva, también la fecha) o solo la fecha:
-// 'hoy', 'manana', 'sin', o { minutos } para posponer.
+// 'hoy', 'manana', 'sin', { dia } para moverla o { minutos } para posponer.
 function cambiar(id, { texto, fecha } = {}) {
   const t = buscar(id);
   if (!t) return null;
   if (typeof texto === 'string') {
-    const r = entender(texto.slice(0, MAX_TAREA));
+    const r = entender(texto);
     if (r.texto) t.texto = r.texto;
     if (r.fecha != null) Object.assign(t, { fecha: r.fecha, conHora: r.conHora, avisada: false });
   }
   if (fecha === 'sin') Object.assign(t, { fecha: null, conHora: false, avisada: false });
-  if (fecha === 'hoy' || fecha === 'manana') {
-    const f = new Date();
-    f.setDate(f.getDate() + (fecha === 'hoy' ? 0 : 1));
+  if (fecha === 'hoy' || fecha === 'manana' || Number.isFinite(fecha?.dia)) {
+    const f = new Date(fecha.dia ?? Date.now());
+    f.setDate(f.getDate() + (fecha === 'manana' ? 1 : 0));
     const antes = t.conHora ? new Date(t.fecha) : null; // conserva la hora que tenía
     f.setHours(antes?.getHours() ?? 0, antes?.getMinutes() ?? 0, 0, 0);
     Object.assign(t, { fecha: f.getTime(), avisada: t.conHora && f <= Date.now() });

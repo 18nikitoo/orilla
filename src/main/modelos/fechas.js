@@ -109,7 +109,8 @@ function recortar(original, trozos) {
   return t.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').replace(/^[\s,.;:-]+|[\s,;:-]+$/g, '');
 }
 
-function entender(original, ahora = new Date()) {
+// elDia: a qué día va si el texto no dice ninguno (el elegido en el calendario).
+function entender(original, ahora = new Date(), elDia = null) {
   const crudo = String(original ?? '').replace(/\s+/g, ' ').trim();
   const nada = { texto: crudo, fecha: null, conHora: false };
   const t = plano(crudo);
@@ -122,7 +123,7 @@ function entender(original, ahora = new Date()) {
   if (hora?.vaga && !d) hora = null;
   let h = hora && hora24(d?.parte && !hora.parte && !hora.exacta ? { ...hora, parte: PARTE[d.parte] } : hora);
   if (h == null) hora = null;
-  if (!d && !hora) return nada;
+  if (!d && !hora) return elDia ? { ...nada, fecha: +dia(elDia) } : nada;
 
   let fecha;
   let conHora = true;
@@ -131,7 +132,7 @@ function entender(original, ahora = new Date()) {
     fecha.setSeconds(0, 0);
     if (fecha <= ahora) fecha = new Date(fecha.getTime() + 60e3);
   } else {
-    fecha = d?.dia ?? dia(ahora);
+    fecha = d?.dia ?? dia(elDia ?? ahora);
     if (hora) {
       fecha.setHours(h, hora.min, 0, 0);
       const esHoy = +dia(fecha) === +dia(ahora);

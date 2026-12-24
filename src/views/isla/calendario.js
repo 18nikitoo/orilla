@@ -40,6 +40,10 @@
   };
   $('#cal-antes').addEventListener('click', () => mover(-1));
   $('#cal-despues').addEventListener('click', () => mover(1));
+  $('#cal-grande').addEventListener('click', () => {
+    window.__isla.cerrar();
+    window.orilla?.abrirCalendario();
+  });
   $('#cal-mes').addEventListener('click', volverAHoy);
   // Al llegar a la página se parte siempre en hoy (también tras medianoche).
   window.addEventListener('pagina', (e) => e.detail === 'calendario' && volverAHoy());

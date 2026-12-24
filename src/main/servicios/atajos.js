@@ -2,7 +2,7 @@
 const { globalShortcut } = require('electron');
 const config = require('./config');
 
-const ACCIONES = ['preguntar', 'copiado', 'proyecto', 'notificaciones', 'anotar', 'pendientes'];
+const ACCIONES = ['preguntar', 'copiado', 'proyecto', 'notificaciones', 'anotar', 'pendientes', 'calendario'];
 const TECLA = /^([A-Z0-9]|F([1-9]|1\d|2[0-4])|Space|Up|Down|Left|Right|Home|End|PageUp|PageDown|Insert)$/;
 const MODIFICADORES = ['Ctrl', 'Alt', 'Shift', 'Super'];
 

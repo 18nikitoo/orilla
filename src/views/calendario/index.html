@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>Calendario</title>
+<link rel="stylesheet" href="../../static/tema.css">
+<link rel="stylesheet" href="../../static/vidrio.css">
+<link rel="stylesheet" href="../../static/calendario.css">
+</head>
+<body class="oscuro">
+<div class="marco">
+  <main id="panel" aria-label="Calendario">
+    <section class="mes" aria-labelledby="mes-nombre">
+      <header>
+        <h1 id="mes-nombre" aria-live="polite"></h1>
+        <button id="ir-hoy" class="ficha" hidden>Hoy</button>
+        <button id="mes-antes" class="flecha" aria-label="Mes anterior"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2.5 4.5 7 9 11.5"/></svg></button>
+        <button id="mes-despues" class="flecha" aria-label="Mes siguiente"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5"/></svg></button>
+      </header>
+      <div class="semana" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+      <div id="dias" class="dias"></div>
+    </section>
+
+    <section class="agenda" aria-labelledby="agenda-titulo">
+      <header>
+        <h2 id="agenda-titulo"></h2>
+        <span id="agenda-cuantas" class="cuantas" hidden></span>
+      </header>
+      <div id="agenda-lista" class="agenda-lista"></div>
+      <div id="deshacer" class="deshacer" role="status" hidden><span id="deshacer-texto"></span><button id="deshacer-boton" class="enlace">Deshacer</button></div>
+      <button id="sin-fecha" class="enlace" hidden></button>
+      <form id="nueva" autocomplete="off">
+        <p id="nueva-pista" class="pista" role="status" hidden></p>
+        <div class="pregunta">
+          <input id="nueva-texto" type="text" maxlength="500" placeholder="Anota algo… a las 18:00" aria-describedby="nueva-pista">
+          <button class="enviar" aria-label="Agregar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+<script src="../../static/aplicar-config.js"></script>
+<script src="../../static/sonar.js"></script>
+<script src="../../static/vidrio.js"></script>
+<script src="../../static/cuando.js"></script>
+<script src="./agenda.js"></script>
+<script src="./mes.js"></script>
+<script src="./calendario.js"></script>
+</body>
+</html>

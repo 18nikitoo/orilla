@@ -103,7 +103,6 @@ if (modoRestaurar || modoDesinstalar) {
       aplicarConfig,
       nombrePieza,
       enviarA: (nombre, canal, datos) => ventanas[nombre]?.isDestroyed() === false && ventanas[nombre].webContents.send(canal, datos),
-      abrirIsla: (accion) => isla.invocar(ventanas.isla, accion),
       sonar: (nombre, valor) => ventanas.isla?.isDestroyed() === false && ventanas.isla.webContents.send('sonar', nombre, valor)
     });
     ayudante.iniciar({ alListo: oirTeclas, alCambio: mostrarNivel });
@@ -154,7 +153,7 @@ if (modoRestaurar || modoDesinstalar) {
       resumir: (cuantas) => isla.avisar(ventanas.isla, 'recordatorio', { cuantas })
     });
     atajos.iniciar(async (accion) => {
-      if (accion === 'notificaciones' || accion === 'pendientes') return costado.alternar(accion, config.escala());
+      if (['notificaciones', 'pendientes', 'calendario'].includes(accion)) return costado.alternar(accion, config.escala());
       const datos = accion === 'copiado' ? await portapapeles.leer().catch(() => ({ texto: '', total: 0, motivo: 'vacio' })) : undefined;
       await isla.invocar(ventanas.isla, accion, datos);
     });

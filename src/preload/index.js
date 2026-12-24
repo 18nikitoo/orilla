@@ -92,8 +92,8 @@ contextBridge.exposeInMainWorld('orilla', {
   tareas: {
     abrir: () => ipcRenderer.send('pendientes-abrir'),
     estado: () => ipcRenderer.invoke('tareas-estado'),
-    entender: (texto) => ipcRenderer.invoke('tareas-entender', texto),
-    agregar: (texto) => ipcRenderer.invoke('tareas-agregar', texto),
+    entender: (texto, dia) => ipcRenderer.invoke('tareas-entender', texto, dia),
+    agregar: (texto, dia) => ipcRenderer.invoke('tareas-agregar', texto, dia),
     cambiar: (id, cambio) => ipcRenderer.invoke('tareas-cambiar', id, cambio),
     marcar: (id, hecha) => ipcRenderer.invoke('tareas-marcar', id, !!hecha),
     quitar: (lista, id) => ipcRenderer.invoke('tareas-quitar', lista, id),
