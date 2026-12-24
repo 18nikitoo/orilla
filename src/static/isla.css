@@ -1,0 +1,98 @@
+/* Menú superior (isla). */
+#raiz {
+  position: relative;
+  width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Marco: baja desde el borde de la pantalla, con esquinas cóncavas
+   donde se une al borde (como si saliera del marco del monitor). */
+.marco {
+  position: relative;
+  transform: translateY(-110%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .34s var(--curva), opacity 0s linear .34s;
+}
+body.visible .marco {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition: transform .2s var(--curva), opacity 0s;
+}
+.marco::before, .marco::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.marco::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--panel) 18px); }
+.marco::after  { left: 100%;  background: radial-gradient(circle at 100% 100%, transparent 17.5px, var(--panel) 18px); }
+/* Píldora: chica y siempre a la vista si nada la tapa; crece al abrirse */
+#isla {
+  position: relative;
+  isolation: isolate;
+  width: 244px;
+  border-radius: 0 0 18px 18px;
+  background: var(--panel);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  transition: width .32s var(--curva), border-radius .32s;
+}
+body.abierto #isla { width: 440px; border-radius: 0 0 26px 26px; }
+
+.cabecera {
+  position: relative;
+  height: 36px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 0 16px;
+  transition: height .32s var(--curva);
+}
+body.abierto .cabecera { height: 48px; padding: 0 20px; gap: 12px; }
+/* Chica, toda la píldora es un botón */
+.asa { position: absolute; inset: 0; z-index: 1; border: 0; background: transparent; cursor: pointer; }
+.asa:hover { background: var(--tile); }
+.asa:focus-visible { outline-offset: -3px; border-radius: 0 0 18px 18px; }
+body.abierto .asa { display: none; }
+
+.fecha { font-size: 12px; font-weight: 600; color: var(--suave); text-transform: capitalize; white-space: nowrap; }
+.hora { font-size: 15px; font-weight: 700; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+body.abierto .fecha { font-size: 14px; font-weight: 500; }
+body.abierto .hora { font-size: 17px; }
+.derecha { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+
+/* Batería: verde según la carga, con rayo solo si está enchufado */
+.bateria { --carga: #34C759; display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--suave); font-variant-numeric: tabular-nums; }
+body.abierto .bateria { font-size: 14px; font-weight: 500; }
+.pila { overflow: visible; }
+#nivel { fill: var(--carga); transition: width .4s; }
+.bateria.baja { --carga: #E5484D; }
+.rayo { display: none; fill: #fff; stroke: #1B5E2C; stroke-width: 1.1; paint-order: stroke; stroke-linejoin: round; }
+.bateria.enchufada .rayo { display: block; }
+
+/* Panel desplegable (anima la altura con grid 0fr -> 1fr) */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .32s var(--curva);
+}
+body.abierto .panel { grid-template-rows: 1fr; }
+.panel-interior { overflow: hidden; }
+.panel-contenido {
+  padding: 6px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0;
+  transition: opacity .2s;
+}
+body.abierto .panel-contenido { opacity: 1; transition-delay: .08s; }
+.separador { height: 1px; background: var(--borde); }

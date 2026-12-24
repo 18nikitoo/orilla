@@ -1,0 +1,100 @@
+// Puente seguro entre las vistas y el proceso principal.
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('orilla', {
+  capturarRaton: (si) => ipcRenderer.send('capturar-raton', !!si),
+  enfocar: () => ipcRenderer.send('enfocar'),
+  devolverFoco: () => ipcRenderer.send('devolver-foco'),
+  cerrarVentana: () => ipcRenderer.send('cerrar-ventana'),
+  alSalir: (fn) => ipcRenderer.on('fuera', () => fn()),
+
+  abrirAjustes: (seccion) => ipcRenderer.send('abrir-ajustes', seccion),
+  alIrAjustes: (fn) => ipcRenderer.on('ajustes-ir', (_e, s) => fn(s)),
+  abrirAjustesWindows: (cual) => ipcRenderer.send('abrir-ajustes-windows', cual),
+  reiniciar: () => ipcRenderer.send('reiniciar'),
+  restablecer: () => ipcRenderer.send('restablecer'),
+  config: () => ipcRenderer.invoke('config-obtener'),
+  fijarConfig: (parcial) => ipcRenderer.invoke('config-fijar', parcial),
+  // Volumen o brillo cambiados con las teclas: { valor, silencio }
+  alNivel: (fn) => ipcRenderer.on('nivel', (_e, n) => fn(n)),
+  alCursor: (fn) => ipcRenderer.on('cursor', (_e, p) => fn(p)),
+  // { completa, tapada }: qué hay sobre el lugar de esta pieza.
+  pantalla: () => ipcRenderer.invoke('pantalla-estado'),
+  alPantalla: (fn) => ipcRenderer.on('pantalla', (_e, p) => fn(p)),
+  alConfig: (fn) => ipcRenderer.on('config', (_e, c) => fn(c)),
+  conectarClaude: () => ipcRenderer.send('claude-conectar'),
+  desconectarClaude: () => ipcRenderer.invoke('claude-desconectar'),
+  claudeCode: () => ipcRenderer.invoke('claude-code'),
+  fijarFondo: (poner) => ipcRenderer.invoke('fondo-fijar', !!poner),
+  arranque: () => ipcRenderer.invoke('arranque-estado'),
+  fijarArranque: (activo) => ipcRenderer.invoke('arranque-fijar', !!activo),
+  salir: () => ipcRenderer.send('salir'),
+  sesion: () => ipcRenderer.invoke('sesion-estado'),
+  iniciarSesion: () => ipcRenderer.invoke('sesion-iniciar'),
+  preguntar: (texto, historial, copiado) => ipcRenderer.invoke('preguntar', texto, historial, copiado),
+  alResponder: (fn) => ipcRenderer.on('respuesta-parcial', (_e, texto) => fn(texto)),
+  cancelarPregunta: () => ipcRenderer.send('preguntar-cancelar'),
+  avisos: () => ipcRenderer.invoke('avisos-estado'),
+  alAvisos: (fn) => ipcRenderer.on('avisos', (_e, estado, nuevo) => fn(estado, nuevo)),
+  limpiarAvisos: () => ipcRenderer.send('avisos-limpiar'),
+  quitarAviso: (id) => ipcRenderer.send('avisos-quitar', id),
+  hooksEstado: () => ipcRenderer.invoke('hooks-estado'),
+  fijarHooks: (activar) => ipcRenderer.invoke('hooks-fijar', !!activar),
+
+  alAtajo: (fn) => ipcRenderer.on('atajo', (_e, accion, datos) => fn(accion, datos)),
+  atajos: () => ipcRenderer.invoke('atajos-estado'),
+  fijarAtajo: (id, teclas) => ipcRenderer.invoke('atajos-fijar', id, teclas),
+  restablecerAtajos: () => ipcRenderer.invoke('atajos-restablecer'),
+  pausarAtajos: (si) => ipcRenderer.invoke('atajos-pausar', !!si),
+  proyectos: () => ipcRenderer.invoke('proyectos-recientes'),
+  abrirProyecto: (ruta) => ipcRenderer.invoke('proyectos-abrir', ruta),
+
+  temaSistema: () => ipcRenderer.invoke('tema-sistema'),
+  fijarTema: (tema) => ipcRenderer.send('tema-fijar', tema),
+  alCambiarTema: (fn) => ipcRenderer.on('config', (_e, c) => fn(c.temaEfectivo)),
+
+  obtener: (tipo) => ipcRenderer.invoke('sistema-obtener', tipo),
+  fijar: (tipo, valor) => ipcRenderer.send('sistema-fijar', tipo, valor),
+  radios: () => ipcRenderer.invoke('radios-leer'),
+  fijarRadio: (tipo, encender) => ipcRenderer.invoke('radios-fijar', tipo, encender),
+  alternarSilencio: () => ipcRenderer.invoke('sistema-silencio'),
+  salidas: () => ipcRenderer.invoke('salidas-leer'),
+  elegirSalida: (id) => ipcRenderer.invoke('salidas-elegir', id),
+  notificaciones: {
+    abrir: () => ipcRenderer.send('notificaciones-abrir'),
+    leer: () => ipcRenderer.invoke('notificaciones-leer'),
+    contar: () => ipcRenderer.invoke('notificaciones-contar'),
+    quitar: (ids) => ipcRenderer.invoke('notificaciones-quitar', ids),
+    limpiar: () => ipcRenderer.invoke('notificaciones-limpiar')
+  },
+
+  vidrio: (zona, forzar) => ipcRenderer.invoke('vidrio', zona, !!forzar),
+  musica: {
+    leer: () => ipcRenderer.invoke('musica-leer'),
+    hacer: (accion, valor) => ipcRenderer.invoke('musica-hacer', accion, valor)
+  },
+  temporizador: {
+    estado: () => ipcRenderer.invoke('temporizador-estado'),
+    hacer: (accion, minutos) => ipcRenderer.invoke('temporizador-hacer', accion, minutos)
+  },
+  alTemporizador: (fn) => ipcRenderer.on('temporizador', (_e, estado, termino) => fn(estado, termino)),
+
+  verAviso: (id) => ipcRenderer.invoke('aviso-ver', id),
+  dock: {
+    estado: () => ipcRenderer.invoke('dock-estado'),
+    deFondo: () => ipcRenderer.invoke('dock-fondo'),
+    icono: (id) => ipcRenderer.invoke('dock-icono', id),
+    tocar: (id, opciones) => ipcRenderer.invoke('dock-tocar', id, opciones),
+    abrir: (id) => ipcRenderer.send('dock-abrir', id),
+    traer: (h) => ipcRenderer.send('dock-traer', h),
+    cerrar: (id) => ipcRenderer.invoke('dock-cerrar', id),
+    fijar: (id) => ipcRenderer.invoke('dock-fijar', id),
+    fijarDeInicio: (appId) => ipcRenderer.invoke('dock-fijar-inicio', appId),
+    quitar: (id) => ipcRenderer.invoke('dock-quitar', id),
+    ordenar: (ids) => ipcRenderer.invoke('dock-ordenar', ids)
+  },
+  todasLasApps: () => ipcRenderer.invoke('apps-todas'),
+  abrirPorId: (appId) => ipcRenderer.send('apps-abrir-id', appId),
+  energia: (accion) => ipcRenderer.invoke('energia', accion),
+  usuario: () => ipcRenderer.invoke('usuario')
+});

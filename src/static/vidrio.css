@@ -1,0 +1,98 @@
+/* Efecto vidrio (static/vidrio.js). Capas, de atrás hacia adelante:
+   lente (borde que desplaza lo de atrás), centro desenfocado, tinte y brillo. */
+.host-vidrio { isolation: isolate; }
+.vidrio { display: none; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+body.con-vidrio .vidrio { display: block; }
+.vidrio-forma, .vidrio-centro, .vidrio-tinte, .vidrio-brillo { position: absolute; inset: 0; }
+.vidrio-forma { overflow: hidden; }
+.vidrio-lienzo { position: absolute; }
+
+.vidrio-lente { filter: blur(3px) saturate(1.6) brightness(1.1); }
+body.claro .vidrio-lente { filter: blur(3px) saturate(1.6) brightness(.93); }
+.vidrio-fondo { filter: blur(9px) saturate(1.7); }
+/* El centro se funde hacia los bordes y deja ver la lente */
+.vidrio-centro {
+  --b: 11px;
+  mask-image:
+    linear-gradient(90deg, transparent var(--bi, 0px), #000 calc(var(--bi, 0px) + var(--b)), #000 calc(100% - var(--bd, 0px) - var(--b)), transparent calc(100% - var(--bd, 0px))),
+    linear-gradient(180deg, transparent var(--ba, 0px), #000 calc(var(--ba, 0px) + var(--b)), #000 calc(100% - var(--bb, 0px) - var(--b)), transparent calc(100% - var(--bb, 0px)));
+  mask-composite: intersect;
+}
+.vidrio-tinte { opacity: .7; transition: opacity .35s; }
+body.oscuro .vidrio-tinte { background: #191816; }
+body.claro .vidrio-tinte { background: #FBFAF6; }
+
+/* Luz: entra por arriba y rebota un poco abajo */
+.vidrio-brillo { background: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .02) 34%, transparent 70%, rgba(255, 255, 255, .06)); }
+body.claro .vidrio-brillo { background: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .08) 40%, transparent 70%, rgba(255, 255, 255, .35)); }
+/* Canto iluminado que sigue la silueta, curvas incluidas */
+.vidrio { filter: drop-shadow(0 0 .5px rgba(255, 255, 255, .55)) drop-shadow(0 .6px 0 rgba(255, 255, 255, .28)); }
+body.claro .vidrio { filter: drop-shadow(0 0 .5px rgba(20, 20, 19, .75)); }
+
+/* La curva de abajo de la isla crece junto con ella */
+@property --r { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.vidrio.arriba { transition: --r .32s; }
+
+/* --- Siluetas. f: curva que la une al borde de la pantalla; r: esquinas --- */
+.vidrio.arriba { --f: 18px; --r: 18px; --bi: var(--f); --bd: var(--f); --ba: -20px; inset: 0 calc(-1 * var(--f)); }
+body.abierto .vidrio.arriba { --r: 26px; }
+.arriba .vidrio-forma {
+  clip-path: shape(from 0 0, line to 100% 0,
+    arc to calc(100% - var(--f)) var(--f) of var(--f) ccw,
+    line to calc(100% - var(--f)) calc(100% - var(--r)), arc to calc(100% - var(--f) - var(--r)) 100% of var(--r) cw,
+    line to calc(var(--f) + var(--r)) 100%, arc to var(--f) calc(100% - var(--r)) of var(--r) cw,
+    line to var(--f) var(--f), arc to 0 0 of var(--f) ccw, close);
+}
+.arriba .vidrio-lienzo { left: 50%; top: 0; translate: -50% 0; transform-origin: 50% 0; }
+
+.vidrio.izq, .vidrio.der { --f: 14px; --r: 18px; --ba: var(--f); --bb: var(--f); inset: calc(-1 * var(--f)) 0; }
+.vidrio.izq { --bi: -20px; }
+.vidrio.der { --bd: -20px; }
+.izq .vidrio-forma {
+  clip-path: shape(from 0 0, arc to var(--f) var(--f) of var(--f) ccw,
+    line to calc(100% - var(--r)) var(--f), arc to 100% calc(var(--f) + var(--r)) of var(--r) cw,
+    line to 100% calc(100% - var(--f) - var(--r)), arc to calc(100% - var(--r)) calc(100% - var(--f)) of var(--r) cw,
+    line to var(--f) calc(100% - var(--f)), arc to 0 100% of var(--f) ccw, close);
+}
+.der .vidrio-forma {
+  clip-path: shape(from 100% 0, arc to calc(100% - var(--f)) var(--f) of var(--f) cw,
+    line to var(--r) var(--f), arc to 0 calc(var(--f) + var(--r)) of var(--r) ccw,
+    line to 0 calc(100% - var(--f) - var(--r)), arc to var(--r) calc(100% - var(--f)) of var(--r) ccw,
+    line to calc(100% - var(--f)) calc(100% - var(--f)), arc to 100% 100% of var(--f) cw, close);
+}
+.izq .vidrio-lienzo { left: 0; top: 50%; translate: 0 -50%; transform-origin: 0 50%; }
+.der .vidrio-lienzo { right: 0; top: 50%; translate: 0 -50%; transform-origin: 100% 50%; }
+
+.vidrio.barra { inset: -1px; }
+.barra .vidrio-forma, .ventana .vidrio-forma { border-radius: inherit; }
+.vidrio.barra, .vidrio.ventana { border-radius: inherit; }
+/* La barra flota a 8 px del borde de la ventana */
+.barra .vidrio-lienzo { left: 50%; bottom: -8px; translate: -50% 0; transform-origin: 50% calc(100% - 37px); }
+
+.vidrio.ventana { inset: -1px; }
+.ventana .vidrio-lienzo { left: 0; top: 0; transform-origin: 50% 50%; }
+
+/* Lente: lo de atrás se ve algo más grande cerca del canto */
+.vidrio-lente { transform: scale(1.07); }
+
+/* --- Con vidrio, las piezas dejan de tener fondo propio --- */
+body.con-vidrio .marco::before, body.con-vidrio .marco::after { display: none; }
+body.con-vidrio #isla, body.con-vidrio .marco > #panel, body.con-vidrio #ventana { background: transparent; }
+body.con-vidrio .marco > #panel, body.con-vidrio #ventana { border-color: transparent; }
+
+/* Botones y tarjetas: gotas de vidrio encima del vidrio */
+body.con-vidrio.oscuro { --tile: rgba(255, 255, 255, .10); --tile-hover: rgba(255, 255, 255, .18); --borde: rgba(255, 255, 255, .14); --suave: #D2CEC5; }
+body.con-vidrio.claro { --tile: rgba(255, 255, 255, .42); --tile-hover: rgba(255, 255, 255, .72); --borde: rgba(20, 20, 19, .12); --suave: #4A4843; }
+body.con-vidrio :is(.tile, .redondos .redondo, .reinicio, #panel .aviso, .pregunta, .buscador, .vacio-claude, .toast-boton, .contexto, .respuesta, .aviso, .musica-nada, .claude-flor, #pista, .filas, .fondo, .segmentado, .tarjeta-claude, .contexto-acciones button) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 .5px rgba(255, 255, 255, .10);
+}
+body.con-vidrio.claro :is(.tile, .redondos .redondo, .reinicio, #panel .aviso, .pregunta, .buscador, .vacio-claude, .toast-boton, .contexto, .respuesta, .aviso, .musica-nada, .claude-flor, #pista, .filas, .fondo, .segmentado, .tarjeta-claude, .contexto-acciones button) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 0 .5px rgba(20, 20, 19, .10);
+}
+body.con-vidrio :is(.tile[aria-pressed="true"], #tiempo-boton, .boton-fuerte, .enviar, .toast-ver, #relleno, .primario, #cal-dias .hoy) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 55%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+/* Menús y etiquetas que salen fuera de la pieza no tienen vidrio detrás: van casi sólidos */
+body.con-vidrio.oscuro { --panel: rgba(38, 37, 34, .97); }
+body.con-vidrio.claro { --panel: rgba(250, 249, 245, .97); }

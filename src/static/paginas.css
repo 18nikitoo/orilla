@@ -1,0 +1,66 @@
+/* Páginas de la isla: navegación, música, calendario y temporizador. */
+[data-pag] { display: none; }
+body[data-pagina="claude"] [data-pag="claude"],
+body[data-pagina="controles"] [data-pag="controles"],
+body[data-pagina="fondo"] [data-pag="fondo"],
+body[data-pagina="musica"] [data-pag="musica"],
+body[data-pagina="proyectos"] [data-pag="proyectos"] { display: flex; flex-direction: column; }
+body[data-pagina="calendario"] [data-pag="calendario"] { display: grid; }
+
+/* Flechas a los lados de la hora, solo con el panel abierto */
+.centro { display: flex; align-items: center; gap: 2px; }
+.flecha {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--suave);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+body.abierto .flecha { display: flex; }
+.flecha:hover { background: var(--tile-hover); color: var(--texto); }
+
+.puntos { display: flex; justify-content: center; margin: -6px 0 -10px; }
+.punto-pagina { width: 20px; height: 20px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.punto-pagina::before { content: ""; width: 6px; height: 6px; border-radius: 3px; background: var(--suave); opacity: .4; transition: width .2s, opacity .2s, background .2s; }
+.punto-pagina:hover::before { opacity: .8; }
+.punto-pagina[aria-current="true"]::before { width: 14px; background: var(--acento); opacity: 1; }
+body.rapido .puntos { display: none; }
+
+/* Aviso de página vacía */
+.musica-nada { margin: 0; padding: 22px 16px; border-radius: 14px; background: var(--tile); text-align: center; font-size: 12px; line-height: 1.5; color: var(--suave); }
+.musica-nada[hidden] { display: none; }
+.musica-nada b { display: block; margin-bottom: 2px; font-size: 13px; color: var(--texto); }
+
+/* Calendario y temporizador, lado a lado */
+.calendario { grid-template-columns: minmax(0, 1fr) 164px; }
+.mes { padding-right: 14px; border-right: 1px solid var(--borde); }
+.cal-cabecera { display: flex; align-items: center; margin-bottom: 4px; }
+#cal-mes { flex: 1; padding: 4px 6px; border: 0; background: none; text-align: left; font-size: 13px; font-weight: 700; cursor: pointer; }
+.cal-semana, #cal-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; font-size: 12px; font-variant-numeric: tabular-nums; }
+.cal-semana { color: var(--suave); font-size: 11px; font-weight: 600; margin-bottom: 2px; }
+#cal-dias span { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-weight: 500; }
+#cal-dias .finde { color: var(--suave); }
+#cal-dias .hoy { background: var(--acento); color: var(--sobre-acento); font-weight: 700; }
+
+.tiempo { padding-left: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+#tiempo-fin { font-size: 11px; color: var(--suave); }
+#tiempo-cuenta { font-size: 38px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tiempo-pausado #tiempo-cuenta { opacity: .55; }
+.tiempo-acciones { display: flex; align-items: center; gap: 6px; }
+#tiempo-boton { height: 36px; padding: 0 20px; border: 0; border-radius: 18px; background: var(--acento); color: var(--sobre-acento); font-size: 13px; font-weight: 700; cursor: pointer; }
+#tiempo-boton:hover { background: var(--acento-fuerte); }
+#tiempo-reiniciar { width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--tile); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#tiempo-reiniciar[hidden] { display: none; }
+#tiempo-reiniciar:hover { background: var(--tile-hover); }
+.minutos { display: flex; gap: 3px; margin-top: 2px; }
+.minutos button { height: 26px; padding: 0 7px; border: 0; border-radius: 9px; background: transparent; color: var(--suave); font-size: 12px; font-weight: 600; cursor: pointer; }
+.minutos button:hover:enabled { background: var(--tile); }
+.minutos button[aria-pressed="true"] { background: var(--tile-hover); color: var(--texto); }
+.minutos button:disabled { opacity: .45; cursor: default; }
+body.con-tiempo .hora { color: var(--acento-texto); }
+body.con-tiempo.tiempo-pausado .hora { opacity: .6; }

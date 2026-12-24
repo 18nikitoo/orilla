@@ -1,0 +1,108 @@
+// Configuración de Orilla guardada en disco (userData/config.json).
+const { app, nativeTheme } = require('electron');
+const fs = require('fs');
+const path = require('path');
+
+const ESCALAS = { pequeno: 0.85, mediano: 1, grande: 1.15 };
+const ACENTOS = {
+  '#D97757': '#C96442', // Terracota
+  '#C96442': '#A9502F', // Arcilla
+  '#8BA888': '#6F8C6C', // Salvia
+  '#9C8FD9': '#7F72BF'  // Lavanda
+};
+
+const PREDETERMINADA = {
+  tamano: 'mediano',
+  tema: 'sistema',
+  acento: '#D97757',
+  piezas: { isla: true, volumen: true, brillo: true, barra: true },
+  ocultarBarraWindows: true,
+  mostrarTrabajando: true,
+  // Cuándo se ven: 'fija' siempre, 'inteligente' si nada las tapa, 'oculta' al tocar el borde.
+  islaModo: 'inteligente',
+  barraModo: 'fija',
+  vidrio: true, // ver servicios/vidrio.js
+  claudeConectado: false,
+  fijadas: null, // apps de la barra; null = las de modelos/apps.js (ver servicios/dock.js)
+  atajos: { preguntar: 'Alt+Q', copiado: 'Alt+C', proyecto: 'Alt+J', notificaciones: 'Alt+N' }, // '' = sin atajo
+  temporizador: null, // ver servicios/temporizador.js
+  // Estado de la barra de Windows antes de que Orilla la escondiera (para devolverlo igual).
+  barraWindowsOriginal: null,
+  // Ver servicios/fondo.js.
+  fondoOrilla: false,
+  fondoAnterior: null
+};
+
+const MODOS = ['fija', 'inteligente', 'oculta'];
+// Lo que no se toca al volver al diseño original.
+const PERSONAL = ['claudeConectado', 'fijadas', 'atajos', 'temporizador', 'barraWindowsOriginal', 'fondoOrilla', 'fondoAnterior'];
+
+const ARCHIVO = () => path.join(app.getPath('userData'), 'config.json');
+let actual = null;
+
+function cargar() {
+  if (actual) return actual;
+  try {
+    const leida = JSON.parse(fs.readFileSync(ARCHIVO(), 'utf8'));
+    // Antes era un sí o no.
+    if (leida.barraFija === false) leida.barraModo ??= 'oculta';
+    delete leida.barraFija;
+    actual = { ...PREDETERMINADA, ...leida, piezas: { ...PREDETERMINADA.piezas, ...leida.piezas }, atajos: { ...PREDETERMINADA.atajos, ...leida.atajos } };
+  } catch {
+    actual = structuredClone(PREDETERMINADA);
+  }
+  return actual;
+}
+
+// Valida y mezcla solo claves conocidas.
+function fijar(parcial = {}) {
+  const c = cargar();
+  if (parcial.tamano in ESCALAS) c.tamano = parcial.tamano;
+  if (['sistema', 'oscuro', 'claro'].includes(parcial.tema)) c.tema = parcial.tema;
+  if (parcial.acento in ACENTOS) c.acento = parcial.acento;
+  if (typeof parcial.ocultarBarraWindows === 'boolean') c.ocultarBarraWindows = parcial.ocultarBarraWindows;
+  for (const k of ['islaModo', 'barraModo']) if (MODOS.includes(parcial[k])) c[k] = parcial[k];
+  if (typeof parcial.vidrio === 'boolean') c.vidrio = parcial.vidrio;
+  if (typeof parcial.mostrarTrabajando === 'boolean') c.mostrarTrabajando = parcial.mostrarTrabajando;
+  if (parcial.piezas) {
+    for (const k of Object.keys(c.piezas)) {
+      if (typeof parcial.piezas[k] === 'boolean') c.piezas[k] = parcial.piezas[k];
+    }
+  }
+  guardar();
+  return c;
+}
+
+// Vuelve al diseño original. Se conservan la cuenta, las apps fijadas y los atajos.
+function restablecer() {
+  const c = cargar();
+  for (const [k, v] of Object.entries(structuredClone(PREDETERMINADA))) if (!PERSONAL.includes(k)) c[k] = v;
+  guardar();
+}
+
+function guardar() {
+  fs.mkdirSync(path.dirname(ARCHIVO()), { recursive: true });
+  fs.writeFileSync(ARCHIVO(), JSON.stringify(cargar(), null, 2));
+}
+
+// Claves que maneja Orilla por dentro (no vienen de las vistas).
+function fijarInterno(clave, valor) {
+  cargar()[clave] = valor;
+  guardar();
+}
+
+const escala = () => ESCALAS[cargar().tamano];
+const temaEfectivo = () => {
+  const t = cargar().tema;
+  if (t !== 'sistema') return t;
+  return nativeTheme.shouldUseDarkColors ? 'oscuro' : 'claro';
+};
+
+// Lo que necesitan las vistas para pintarse.
+function paraVistas() {
+  const c = cargar();
+  const { barraWindowsOriginal, fondoAnterior, fijadas, temporizador, ...resto } = c;
+  return { ...resto, escala: escala(), temaEfectivo: temaEfectivo(), acentoFuerte: ACENTOS[c.acento] };
+}
+
+module.exports = { PREDETERMINADA, cargar, fijar, restablecer, fijarInterno, escala, temaEfectivo, paraVistas };

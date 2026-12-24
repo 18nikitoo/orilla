@@ -1,0 +1,27 @@
+# Instalador de Windows: `npm run instalador` deja el .exe en dist/.
+appId: app.orilla.escritorio
+productName: Orilla
+copyright: Orilla
+directories: { output: dist, buildResources: build }
+files: [src/**/*, package.json, '!src/main/servicios/recarga.js']
+# Lo que leen otros programas no puede ir dentro del .asar (ver servicios/rutas.js).
+asarUnpack: [src/main/servicios/nativo/**, src/main/servicios/ps/**]
+electronLanguages: [es, es-419, en-US]
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  icon: src/static/icono/orilla.ico
+nsis:
+  oneClick: true
+  perMachine: false
+  installerLanguages: [es_ES]
+  language: '3082'
+  artifactName: Orilla-Instalador-${version}.${ext}
+  shortcutName: Orilla
+  include: build/instalador.nsh
+publish: null

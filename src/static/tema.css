@@ -1,0 +1,51 @@
+/* Tokens compartidos por todas las piezas del escritorio Orilla. */
+:root {
+  --acento: #D97757;
+  --acento-fuerte: #C96442;
+  --sobre-acento: #141413;
+  --radio-isla: 24px;
+  --radio-tile: 16px;
+  --sombra: none;
+  --curva: cubic-bezier(.2, .8, .2, 1);
+  --fuente: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+body.oscuro {
+  --panel: rgba(30, 29, 27, 0.94);
+  --borde: rgba(244, 243, 238, 0.10);
+  --texto: #F4F3EE;
+  --suave: #C2BEB5;
+  --tile: rgba(244, 243, 238, 0.07);
+  --tile-hover: rgba(244, 243, 238, 0.12);
+}
+
+body.claro {
+  --panel: rgba(250, 249, 245, 0.95);
+  --borde: rgba(20, 20, 19, 0.10);
+  --texto: #141413;
+  --suave: #57554F;
+  --tile: rgba(20, 20, 19, 0.05);
+  --tile-hover: rgba(20, 20, 19, 0.09);
+}
+
+html, body {
+  margin: 0;
+  background: transparent;
+  font-family: var(--fuente);
+  color: var(--texto);
+  user-select: none;
+  overflow: hidden;
+}
+
+button { font-family: inherit; color: inherit; }
+button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+/* Marca de Orilla: la isla que mira. Parpadea al pasar el mouse. */
+.marca-orilla { flex: none; display: block; }
+.marca-ojos { transform-box: fill-box; transform-origin: center; }
+:is(button, .marca):hover > .marca-orilla .marca-ojos { animation: marca-parpadeo .9s ease-in-out .1s; }
+@keyframes marca-parpadeo { 0%, 22%, 44%, 66%, 100% { transform: none; } 11%, 55% { transform: scaleY(.1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

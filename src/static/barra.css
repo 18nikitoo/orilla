@@ -1,0 +1,174 @@
+/* Barra de abajo: píldora tipo dock. */
+html, body { height: 100%; }
+
+#raiz {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* Marco: píldora flotante, separada del borde de abajo */
+.marco {
+  position: relative;
+  margin-bottom: 8px;
+  transform: translateY(calc(100% + 16px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .34s var(--curva), opacity 0s linear .34s;
+}
+body.visible .marco {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition: transform .2s var(--curva), opacity 0s;
+}
+
+/* Panel: fondo común de la barra y del menú de Inicio */
+#panel {
+  position: relative;
+  min-width: 0;
+  max-width: 1060px;
+  border-radius: 29px;
+  border: 1px solid var(--borde);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: min-width .34s var(--curva), border-radius .34s;
+}
+
+/* Barra */
+#barra {
+  max-width: 100%;
+  height: 58px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.apps { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.apps:empty { display: none; }
+.sep[hidden] { display: none; }
+.sep { flex: none; width: 1px; height: 28px; margin: 0 6px; background: var(--borde); }
+
+.btn {
+  position: relative;
+  flex: 0 1 46px;
+  min-width: 34px;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 23px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s, transform .15s;
+}
+.btn:hover { background: var(--tile-hover); }
+.btn:active { transform: scale(.92); }
+.btn img { width: 30px; height: 30px; pointer-events: none; transform-origin: 50% 100%; transition: transform .18s var(--curva); }
+/* El ícono crece bajo el mouse y arrastra un poco a sus vecinos */
+.apps .btn:hover { background: transparent; }
+.apps .btn:hover img { transform: translateY(-3px) scale(1.32); }
+.apps .btn:hover + .btn img, .apps .btn:has(+ .btn:hover) img { transform: translateY(-1px) scale(1.12); }
+/* Rebote mientras se abre una app */
+.btn.abriendo img { animation: rebote .6s ease-in-out 3; }
+@keyframes rebote { 0%, 100% { transform: none; } 45% { transform: translateY(-9px); } }
+.btn .inicial {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--tile); color: var(--texto);
+  font-size: 14px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+#inicio { color: var(--acento); }
+/* Mascota: interruptor entre barra fija y barra que se esconde */
+#fijar .mascota { width: 32px; height: 34px; pointer-events: none; }
+
+/* Indicador: punto si está abierta, dos si tiene varias ventanas, raya si es la activa */
+.punto {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--suave);
+  opacity: 0;
+  transition: opacity .2s, width .2s, background .2s;
+}
+.btn.abierta .punto { opacity: 1; }
+.btn.varias .punto { width: 13px; background: linear-gradient(90deg, var(--suave) 5px, transparent 5px 8px, var(--suave) 8px); }
+.btn.activa .punto { width: 16px; background: var(--acento); }
+
+/* Una app suelta aparece creciendo */
+#sueltas .btn { animation: aparece .25s var(--curva); }
+@keyframes aparece { from { transform: scale(.4); opacity: 0; } }
+
+/* Ordenar arrastrando */
+.btn.moviendo img { transform: translateY(-8px) scale(1.2); }
+#panel.ordenando .btn:not(.moviendo) img { transform: none; }
+#panel.ordenando { cursor: grabbing; }
+
+/* Menú de clic derecho */
+.menu-app {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  z-index: 3;
+  width: 240px;
+  box-sizing: border-box;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid var(--borde);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+}
+.menu-app[hidden] { display: none; }
+.menu-app button {
+  position: relative;
+  flex: none;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.menu-app button:hover, .menu-app button:focus-visible { background: var(--tile-hover); }
+.menu-app .ventana { font-weight: 600; }
+.menu-app .min { color: var(--suave); font-weight: 500; }
+.menu-app hr { width: calc(100% - 20px); margin: 5px auto; border: 0; border-top: 1px solid var(--borde); }
+
+/* Etiqueta con el nombre, arriba del botón */
+.btn[data-nombre]::after {
+  content: attr(data-nombre);
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 50%;
+  transform: translate(-50%, 4px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--texto);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s, transform .15s;
+}
+.con-menu-app .btn::after, .ordenando .btn::after { display: none; }
+.btn[data-nombre]:hover::after { opacity: 1; transform: translate(-50%, 0); transition-delay: .35s; }

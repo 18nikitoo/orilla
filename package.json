@@ -1,0 +1,18 @@
+{
+  "name": "orilla",
+  "version": "0.1.2",
+  "private": true,
+  "description": "Orilla, escritorio para Windows centrado en Claude: menú superior, volumen, brillo y barra de tareas",
+  "main": "src/main/index.js",
+  "scripts": {
+    "start": "electron .",
+    "captura": "electron . --captura",
+    "restaurar-barra": "electron . --restaurar-barra",
+    "instalador": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Orilla"
+}

@@ -1,0 +1,111 @@
+/* Controles laterales (volumen a la izquierda, brillo a la derecha). */
+html, body { height: 100%; }
+
+#raiz {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+body.der #raiz { justify-content: flex-end; }
+
+/* Marco: sale desde el borde, con esquinas cóncavas arriba y abajo */
+.marco {
+  position: relative;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .34s var(--curva), opacity 0s linear .34s;
+}
+body.izq .marco { transform: translateX(-110%); }
+body.der .marco { transform: translateX(110%); }
+body.visible .marco {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
+  transition: transform .2s var(--curva), opacity 0s;
+}
+.marco::before, .marco::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+.marco::before { bottom: 100%; }
+.marco::after  { top: 100%; }
+body.izq .marco::before, body.izq .marco::after { left: 0; }
+body.der .marco::before, body.der .marco::after { right: 0; }
+body.izq .marco::before { background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--panel) 14px); }
+body.izq .marco::after  { background: radial-gradient(circle at 100% 100%, transparent 13.5px, var(--panel) 14px); }
+body.der .marco::before { background: radial-gradient(circle at 0 0, transparent 13.5px, var(--panel) 14px); }
+body.der .marco::after  { background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--panel) 14px); }
+
+/* Panel */
+#panel {
+  width: 56px;
+  padding: 12px 0 6px;
+  box-sizing: border-box;
+  background: var(--panel);
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+body.izq #panel { border-radius: 0 18px 18px 0; }
+body.der #panel { border-radius: 18px 0 0 18px; }
+
+#pct {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Deslizador vertical: toda la pista es la barra, se llena desde abajo */
+#pista {
+  position: relative;
+  width: 32px;
+  height: 136px;
+  border-radius: 11px;
+  background: var(--tile);
+  overflow: hidden;
+  cursor: ns-resize;
+  touch-action: none;
+}
+#pista:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+#relleno {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 50%;
+  background: var(--acento);
+  border-radius: 0 0 11px 11px;
+  transition: height .08s linear;
+}
+body.arrastrando #relleno { transition: none; }
+#relleno::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(20, 20, 19, 0.35);
+}
+body.silencio #relleno { background: var(--suave); opacity: .5; }
+
+#icono {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+button#icono { cursor: pointer; transition: background .2s; }
+button#icono:hover { background: var(--tile); }
+#icono svg { display: none; width: 18px; height: 18px; }
+#icono svg.activo { display: block; }

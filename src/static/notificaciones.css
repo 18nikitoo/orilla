@@ -1,0 +1,44 @@
+/* Panel de notificaciones, pegado al borde derecho. */
+html, body { height: 100%; }
+body { display: flex; justify-content: flex-end; align-items: center; }
+body.oscuro { --acento-texto: #E8A58C; }
+body.claro  { --acento-texto: #9C4A2B; }
+
+.marco { position: relative; width: 372px; max-width: 100%; transform: translateX(105%); transition: transform .28s var(--curva); }
+body.visible .marco { transform: none; }
+.marco::before, .marco::after { content: ""; position: absolute; right: 0; width: 14px; height: 14px; }
+.marco::before { bottom: 100%; background: radial-gradient(circle at 0 0, transparent 13.5px, var(--panel) 14px); }
+.marco::after { top: 100%; background: radial-gradient(circle at 0 100%, transparent 13.5px, var(--panel) 14px); }
+
+#panel { box-sizing: border-box; min-height: 300px; max-height: calc(var(--alto, 700px) - 28px); padding: 16px 8px 14px 16px; border-radius: 18px 0 0 18px; background: var(--panel); display: flex; flex-direction: column; gap: 12px; }
+header { min-height: 32px; display: flex; align-items: center; gap: 8px; padding-right: 8px; }
+h1 { flex: 1; margin: 0; font-size: 17px; font-weight: 700; }
+.boton { height: 32px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--tile); font-size: 12px; font-weight: 600; cursor: pointer; }
+.boton:hover, .redondo:hover { background: var(--tile-hover); }
+.boton[hidden], .lista[hidden], .nada[hidden] { display: none; }
+.redondo { flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--tile); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+.lista { flex: 1; min-height: 0; overflow-y: auto; padding-right: 8px; display: flex; flex-direction: column; gap: 16px; }
+.lista::-webkit-scrollbar { width: 6px; }
+.lista::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--tile-hover); }
+.grupo { display: flex; flex-direction: column; gap: 6px; }
+.grupo-app { display: flex; align-items: center; gap: 8px; }
+.grupo-icono { width: 20px; height: 20px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--acento-texto); }
+.grupo-icono img { width: 20px; height: 20px; object-fit: contain; }
+h2 { flex: 1; min-width: 0; margin: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.enlace { padding: 4px 6px; border: 0; background: none; color: var(--acento-texto); font-size: 12px; font-weight: 600; cursor: pointer; }
+.enlace:hover { text-decoration: underline; }
+.mas { align-self: flex-start; }
+
+.aviso { position: relative; border-radius: 16px; background: var(--tile); transition: background .2s; }
+.aviso:hover { background: var(--tile-hover); }
+.aviso-abrir { width: 100%; padding: 11px 40px 12px 14px; border: 0; border-radius: 16px; background: none; text-align: left; display: flex; flex-direction: column; gap: 3px; cursor: pointer; }
+.aviso-hora { font-size: 11px; color: var(--suave); }
+.aviso-abrir b { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.aviso-texto { font-size: 12px; line-height: 1.4; color: var(--suave); white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.chico { position: absolute; top: 7px; right: 7px; width: 26px; height: 26px; background: transparent; opacity: 0; }
+.aviso:hover .chico, .chico:focus-visible { opacity: 1; }
+
+.nada { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 28px; text-align: center; font-size: 13px; }
+.nada p { margin: 0 0 6px; font-size: 12px; line-height: 1.5; color: var(--suave); }
+#mascota svg { width: 64px; height: auto; }

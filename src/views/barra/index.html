@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>Barra de tareas</title>
+<link rel="stylesheet" href="../../static/tema.css">
+<link rel="stylesheet" href="../../static/barra.css">
+<link rel="stylesheet" href="../../static/inicio.css">
+<link rel="stylesheet" href="../../static/mascota.css">
+<link rel="stylesheet" href="../../static/vidrio.css">
+</head>
+<body class="oscuro">
+<div id="raiz">
+  <div class="marco">
+    <div id="panel">
+      <!-- Menú de clic derecho de una app -->
+      <div id="menu-app" class="menu-app" role="menu" hidden></div>
+
+      <!-- Menú de Inicio: crece hacia arriba desde la barra -->
+      <section id="menu" aria-label="Menú de Inicio">
+        <div class="menu-interior">
+          <div class="menu-contenido">
+            <label class="buscador">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="busqueda" type="search" placeholder="Buscar apps" aria-label="Buscar apps" autocomplete="off" spellcheck="false">
+            </label>
+
+            <div id="seccion-fijadas" class="seccion">
+              <h2 class="titulo-seccion">Fijadas</h2>
+              <div id="fijadas" class="rejilla"></div>
+            </div>
+
+            <div class="seccion">
+              <h2 id="titulo-todas" class="titulo-seccion">Todas las apps</h2>
+              <ul id="todas" class="lista" role="list"></ul>
+              <p id="vacio" class="vacio" hidden>Sin resultados</p>
+            </div>
+
+            <div class="pie-menu">
+              <div class="usuario">
+                <span id="avatar" class="avatar" aria-hidden="true"></span>
+                <span id="nombre-usuario" class="nombre-usuario"></span>
+              </div>
+              <div class="energia">
+                <button id="btn-energia" class="btn-redondo" aria-label="Opciones de energía" aria-expanded="false" aria-controls="menu-energia">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+                </button>
+                <div id="menu-energia" class="menu-energia" role="menu" hidden>
+                  <button role="menuitem" data-energia="bloquear">Bloquear</button>
+                  <button role="menuitem" data-energia="suspender">Suspender</button>
+                  <button role="menuitem" data-energia="reiniciar">Reiniciar</button>
+                  <button role="menuitem" data-energia="apagar">Apagar</button>
+                </div>
+                <div id="confirmar-energia" class="menu-energia confirmar" role="alertdialog" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto" hidden>
+                  <b id="confirmar-titulo"></b>
+                  <p id="confirmar-texto">Guarda tu trabajo antes de seguir.</p>
+                  <div class="confirmar-botones">
+                    <button id="confirmar-no">Cancelar</button>
+                    <button id="confirmar-si"></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <nav id="barra" aria-label="Barra de tareas">
+        <button id="inicio" class="btn" aria-label="Inicio" aria-expanded="false" aria-controls="menu" data-nombre="Inicio">
+          <svg class="marca-orilla" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.4" fill="currentColor"/><path d="M3.9 1.5A2.6 2.6 0 0 1 6.5 4.1V12.1A8.4 8.4 0 0 0 14.9 20.5H17.1A8.4 8.4 0 0 0 25.5 12.1V4.1A2.6 2.6 0 0 1 28.1 1.5Z" fill="#FAF6EF"/><g class="marca-ojos" fill="#1E1D1B"><rect x="10.5" y="8" width="3.5" height="7" rx="1.6"/><rect x="18" y="8" width="3.5" height="7" rx="1.6"/></g></svg>
+        </button>
+        <button id="buscar" class="btn" aria-label="Buscar" data-nombre="Buscar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </button>
+        <span class="sep" aria-hidden="true"></span>
+        <div id="apps" class="apps"></div>
+        <span id="sep-sueltas" class="sep" aria-hidden="true" hidden></span>
+        <div id="sueltas" class="apps" aria-label="Otras apps abiertas"></div>
+        <span class="sep" aria-hidden="true"></span>
+        <button id="fijar" class="btn" aria-label="Barra siempre visible" aria-pressed="true" data-nombre="Esconder al salir"></button>
+      </nav>
+    </div>
+  </div>
+</div>
+<script src="../../static/aplicar-config.js"></script>
+<script src="../../static/vidrio.js"></script>
+<script src="../../static/raton.js"></script>
+<script src="../../static/mascota.js"></script>
+<script src="./barra.js"></script>
+<script src="./apps.js"></script>
+<script src="./inicio.js"></script>
+</body>
+</html>

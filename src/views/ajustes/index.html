@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'">
+<title>Configuración de Orilla</title>
+<link rel="stylesheet" href="../../static/tema.css">
+<link rel="stylesheet" href="../../static/ajustes.css">
+<link rel="stylesheet" href="../../static/mascota.css">
+<link rel="stylesheet" href="../../static/vidrio.css">
+</head>
+<body class="oscuro" data-sin-zoom="1">
+<div id="ventana">
+  <aside class="lateral">
+    <div class="marca">
+      <svg class="marca-orilla" width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.4" fill="currentColor"/><path d="M3.9 1.5A2.6 2.6 0 0 1 6.5 4.1V12.1A8.4 8.4 0 0 0 14.9 20.5H17.1A8.4 8.4 0 0 0 25.5 12.1V4.1A2.6 2.6 0 0 1 28.1 1.5Z" fill="#FAF6EF"/><g class="marca-ojos" fill="#1E1D1B"><rect x="10.5" y="8" width="3.5" height="7" rx="1.6"/><rect x="18" y="8" width="3.5" height="7" rx="1.6"/></g></svg>
+      <span>Orilla</span>
+    </div>
+    <nav class="secciones" role="tablist" aria-label="Secciones">
+      <button role="tab" class="tab" data-seccion="apariencia" aria-selected="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>Apariencia</button>
+      <button role="tab" class="tab" data-seccion="piezas" aria-selected="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>Piezas</button>
+      <button role="tab" class="tab" data-seccion="claude" aria-selected="false">
+        <svg width="18" height="18" viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor"><ellipse cx="14" cy="7.5" rx="3.6" ry="6"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(60 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(120 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(180 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(240 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(300 14 14)"/></g></svg>Claude</button>
+      <button role="tab" class="tab" data-seccion="atajos" aria-selected="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14h8"/></svg>Atajos</button>
+      <button role="tab" class="tab" data-seccion="acerca" aria-selected="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Acerca de</button>
+    </nav>
+    <button id="salir" class="salir">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>Salir de Orilla</button>
+  </aside>
+
+  <main class="contenido">
+    <header class="barra-titulo">
+      <h1 id="titulo">Apariencia</h1>
+      <button id="cerrar" class="cerrar" aria-label="Cerrar">
+        <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 4l10 10M14 4 4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+
+    <!-- Apariencia -->
+    <section class="seccion" data-seccion="apariencia">
+      <div class="grupo">
+        <h2>Tamaño</h2>
+        <p class="ayuda">Cambia el tamaño de la barra, el menú y los controles laterales.</p>
+        <div class="segmentado" role="radiogroup" aria-label="Tamaño" data-clave="tamano">
+          <button role="radio" data-valor="pequeno"><span class="muestra m-chica"></span>Pequeño</button>
+          <button role="radio" data-valor="mediano"><span class="muestra m-media"></span>Mediano</button>
+          <button role="radio" data-valor="grande"><span class="muestra m-grande"></span>Grande</button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <h2>Tema</h2>
+        <div class="segmentado" role="radiogroup" aria-label="Tema" data-clave="tema">
+          <button role="radio" data-valor="sistema">Sistema</button>
+          <button role="radio" data-valor="oscuro">Oscuro</button>
+          <button role="radio" data-valor="claro">Claro</button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <h2>Fondo de pantalla</h2>
+        <div class="fondo">
+          <span class="fondo-muestra"><img src="../../static/fondos/orilla-noche-chico.png" alt="Fondo de Orilla, de noche"><img src="../../static/fondos/orilla-dia-chico.png" alt="Fondo de Orilla, de día"></span>
+          <span class="fondo-texto"><b>La mascota en la orilla</b><small id="fondo-texto"></small></span>
+          <button id="fondo-boton" class="secundario"></button>
+        </div>
+        <p id="fondo-error" class="error" role="alert" hidden>No se pudo cambiar el fondo. Inténtalo otra vez.</p>
+      </div>
+
+      <div class="grupo">
+        <h2>Efectos</h2>
+        <div class="filas">
+          <label class="fila"><span><b>Efecto vidrio</b><small>Desenfoca lo que hay detrás. La imagen no se guarda ni sale de tu equipo. Apágalo para gastar menos batería.</small></span><input type="checkbox" class="interruptor" id="vidrio"></label>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <h2>Color de acento</h2>
+        <div class="acentos" role="radiogroup" aria-label="Color de acento" data-clave="acento">
+          <button role="radio" data-valor="#D97757" aria-label="Terracota"><span class="c-terracota"></span>Terracota</button>
+          <button role="radio" data-valor="#C96442" aria-label="Arcilla"><span class="c-arcilla"></span>Arcilla</button>
+          <button role="radio" data-valor="#8BA888" aria-label="Salvia"><span class="c-salvia"></span>Salvia</button>
+          <button role="radio" data-valor="#9C8FD9" aria-label="Lavanda"><span class="c-lavanda"></span>Lavanda</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Piezas -->
+    <section class="seccion" data-seccion="piezas" hidden>
+      <div class="grupo">
+        <h2>Piezas de Orilla</h2>
+        <p class="ayuda">Elige qué aparece en los bordes de tu pantalla.</p>
+        <div class="filas">
+          <label class="fila"><span><b>Menú superior</b><small>Hora, batería, Wi-Fi y Claude</small></span><input type="checkbox" class="interruptor" data-pieza="isla"></label>
+          <label class="fila"><span><b>Volumen</b><small>Borde izquierdo</small></span><input type="checkbox" class="interruptor" data-pieza="volumen"></label>
+          <label class="fila"><span><b>Brillo</b><small>Borde derecho</small></span><input type="checkbox" class="interruptor" data-pieza="brillo"></label>
+          <label class="fila"><span><b>Barra de abajo</b><small>Tus apps y el menú de Inicio</small></span><input type="checkbox" class="interruptor" data-pieza="barra"></label>
+        </div>
+      </div>
+      <div class="grupo">
+        <h2>Modo de la isla</h2>
+        <p class="ayuda">Inteligente: se asoma arriba y se esconde cuando una ventana la tapa.</p>
+        <div class="segmentado" role="radiogroup" aria-label="Modo de la isla" data-clave="islaModo">
+          <button role="radio" data-valor="fija">Siempre visible</button>
+          <button role="radio" data-valor="inteligente">Inteligente</button>
+          <button role="radio" data-valor="oculta">Escondida</button>
+        </div>
+      </div>
+      <div class="grupo">
+        <h2>Modo de la barra</h2>
+        <p class="ayuda">También se cambia tocando la mascota de la barra.</p>
+        <div class="segmentado" role="radiogroup" aria-label="Modo de la barra" data-clave="barraModo">
+          <button role="radio" data-valor="fija">Siempre visible</button>
+          <button role="radio" data-valor="inteligente">Inteligente</button>
+          <button role="radio" data-valor="oculta">Escondida</button>
+        </div>
+      </div>
+      <div class="grupo">
+        <h2>Windows</h2>
+        <div class="filas">
+          <label class="fila" id="fila-arranque" hidden><span><b>Abrir al iniciar Windows</b><small>Orilla aparece sola al prender el equipo</small></span><input type="checkbox" class="interruptor" id="arranque"></label>
+          <label class="fila"><span><b>Ocultar la barra de Windows</b><small>Vuelve sola al cerrar Orilla</small></span><input type="checkbox" class="interruptor" id="ocultar-barra"></label>
+          <button id="ajustes-windows" class="fila fila-boton"><span><b>Configuración de Windows</b><small>Wi-Fi, pantalla, cuentas y más</small></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Claude -->
+    <section class="seccion" data-seccion="claude" hidden>
+      <div class="tarjeta-claude">
+        <div class="logo-claude" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 28 28"><g fill="currentColor"><ellipse cx="14" cy="7.5" rx="3.6" ry="6"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(60 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(120 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(180 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(240 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(300 14 14)"/></g></svg>
+        </div>
+        <div class="texto-claude">
+          <h2>Tu cuenta de Claude</h2>
+          <p id="claude-texto">Inicia sesión con tu cuenta en la página oficial de Claude, sin clave de API. Orilla nunca ve tu contraseña.</p>
+        </div>
+        <div class="acciones-claude">
+          <span id="claude-chip" class="chip">Sin conectar</span>
+          <button id="sesion-iniciar" class="primario">Iniciar sesión</button>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <h2>En tu escritorio</h2>
+        <div class="filas">
+          <div class="fila"><span><b>Chat de claude.ai</b><small id="web-texto">Abre la web de Claude en una ventana de Orilla</small></span>
+            <span class="fila-botones"><button id="claude-desconectar" class="secundario" hidden>Cerrar sesión</button><button id="claude-conectar" class="secundario">Abrir</button></span></div>
+          <label class="fila"><span><b>Avisos de Claude Code</b><small id="hooks-texto">Cuando termine, pida permiso o espere tu respuesta</small></span><input type="checkbox" class="interruptor" id="hooks-avisos"></label>
+          <label class="fila"><span><b>Mostrar "Trabajando" en el menú superior</b><small>La mascota camina mientras Claude trabaja</small></span><input type="checkbox" class="interruptor" id="mostrar-trabajando"></label>
+        </div>
+        <div id="hooks-confirmar" class="confirmar" hidden>
+          <p>Para recibir los avisos, Orilla agrega estos <b>hooks</b> a tu configuración de Claude Code (<span id="hooks-archivo"></span>). No cambia nada más y antes guarda un respaldo (<code>settings.json.orilla-respaldo</code>). Puedes quitarlos cuando quieras apagando este interruptor.</p>
+          <pre id="hooks-vista"></pre>
+          <div class="confirmar-botones">
+            <button id="hooks-cancelar" class="secundario">Cancelar</button>
+            <button id="hooks-activar" class="primario">Activar avisos</button>
+          </div>
+        </div>
+        <p id="hooks-error" class="error" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <!-- Acerca de -->
+    <section class="seccion" data-seccion="atajos" hidden>
+      <div class="grupo">
+        <h2>Funcionan desde cualquier app</h2>
+        <p id="atajos-ayuda" class="ayuda" role="status">Toca una combinación para cambiarla.</p>
+        <div id="atajos-lista" class="filas"></div>
+        <p id="atajos-error" class="error" role="alert" hidden></p>
+        <button id="atajos-restablecer" class="secundario">Restablecer</button>
+      </div>
+    </section>
+
+    <section class="seccion" data-seccion="acerca" hidden>
+      <div class="acerca">
+        <span id="mascota-acerca" class="mascota-acerca"></span>
+        <h2>Orilla</h2>
+        <p>Escritorio para Windows pensado para quienes trabajan con Claude.</p>
+        <p class="ayuda">Tócala para verla saltar.</p>
+        <p id="version" class="ayuda"></p>
+      </div>
+    </section>
+  </main>
+</div>
+<script src="../../static/aplicar-config.js"></script>
+<script src="../../static/vidrio.js"></script>
+<script src="../../static/mascota.js"></script>
+<script src="./ajustes.js"></script>
+<script src="./atajos.js"></script>
+</body>
+</html>

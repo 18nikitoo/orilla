@@ -1,0 +1,135 @@
+// Receptor de avisos de Claude Code.
+// Los hooks de Claude Code ejecutan orilla-aviso.exe, que manda cada evento aquí
+// por HTTP local (solo 127.0.0.1, con una clave que solo conocen Orilla y el hook).
+const { app } = require('electron');
+const crypto = require('crypto');
+const fs = require('fs');
+const http = require('http');
+const path = require('path');
+
+const MAX = 30;
+const MAX_CUERPO = 4 * 1024 * 1024; // el último mensaje de Claude viene entero
+const dir = () => app.getPath('userData');
+let servidor = null;
+let clave = null;
+let avisos = [];
+const terminadas = []; // cuándo terminó cada tarea (para el temporizador)
+const trabajando = new Map(); // session_id -> { proyecto, desde }
+let notificar = () => {};
+
+const proyecto = (cwd) => (cwd ? path.basename(cwd) : 'Claude Code');
+const corto = (t, n = 120) => {
+  const s = String(t ?? '').replace(/\s+/g, ' ').trim();
+  return s.length > n ? `${s.slice(0, n - 1)}…` : s;
+};
+
+// Quita las marcas de Markdown: el aviso muestra texto plano.
+const sinFormato = (t) => String(t ?? '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^#+\s*|\*\*|`/gm, '');
+
+// Convierte un evento de Claude Code en un aviso (o en cambio de estado).
+function procesar(e) {
+  const sesion = e.session_id || 'sin-sesion';
+  const nombre = proyecto(e.cwd);
+  let nuevo = null;
+
+  switch (e.evento) {
+    case 'UserPromptSubmit':
+      trabajando.set(sesion, { proyecto: nombre, desde: Date.now() });
+      // Si había un aviso pendiente de esa sesión, ya se respondió.
+      avisos = avisos.filter((a) => !(a.sesion === sesion && a.tipo !== 'listo'));
+      break;
+    case 'Stop':
+      trabajando.delete(sesion);
+      terminadas.push(Date.now());
+      if (terminadas.length > 200) terminadas.shift();
+      avisos = avisos.filter((a) => a.sesion !== sesion || a.tipo === 'listo');
+      nuevo = { tipo: 'listo', titulo: 'Tarea terminada', detalle: corto(sinFormato(e.ultimo)) || 'Claude terminó de responder' };
+      break;
+    case 'Notification': {
+      const permiso = e.tipo === 'permission_prompt' || /permis|permission|approv/i.test(e.mensaje || '');
+      const esperando = e.tipo === 'idle_prompt' || /waiting|esperando/i.test(e.mensaje || '');
+      if (!permiso && !esperando) break;
+      avisos = avisos.filter((a) => !(a.sesion === sesion && a.tipo === (permiso ? 'permiso' : 'esperando')));
+      nuevo = permiso
+        ? { tipo: 'permiso', titulo: 'Claude necesita tu permiso', detalle: corto(e.mensaje) || 'Revisa Claude Code' }
+        : { tipo: 'esperando', titulo: 'Esperando tu respuesta', detalle: corto(e.mensaje) || 'Claude espera tu mensaje' };
+      if (permiso) trabajando.delete(sesion);
+      break;
+    }
+    case 'SessionEnd':
+      trabajando.delete(sesion);
+      break;
+    default:
+      return;
+  }
+  if (nuevo) {
+    avisos.unshift({ id: crypto.randomUUID(), sesion, origen: corto(e.origen, 40), proyecto: nombre, fecha: Date.now(), ...nuevo });
+    avisos = avisos.slice(0, MAX);
+  }
+  notificar(estado(), !!nuevo);
+}
+
+// Del evento de Claude Code, solo lo que se muestra. Las versiones con script de
+// Node.js ya lo mandan resumido (con `evento`).
+const resumir = (d, origen) => d.evento ? d : {
+  evento: d.hook_event_name,
+  session_id: d.session_id,
+  cwd: d.cwd,
+  mensaje: d.message?.slice(0, 300),
+  tipo: d.notification_type,
+  origen,
+  ultimo: d.last_assistant_message?.slice(0, 300)
+};
+
+function estado() {
+  return { avisos, trabajando: [...trabajando.values()] };
+}
+
+function iniciar(alCambiar) {
+  notificar = alCambiar;
+  if (servidor) return;
+  clave = crypto.randomBytes(24).toString('hex');
+  servidor = http.createServer((req, res) => {
+    if (req.method !== 'POST' || req.url !== '/evento' || req.headers['x-orilla-clave'] !== clave) {
+      res.writeHead(403).end();
+      return;
+    }
+    let cuerpo = '';
+    req.setEncoding('utf8');
+    req.on('data', (d) => {
+      cuerpo += d;
+      if (cuerpo.length > MAX_CUERPO) req.destroy();
+    });
+    req.on('end', () => {
+      res.writeHead(204).end();
+      try { procesar(resumir(JSON.parse(cuerpo), req.headers['x-orilla-origen'])); } catch {}
+    });
+  });
+  // Puerto libre al azar; el hook lo lee del archivo junto con la clave.
+  servidor.listen(0, '127.0.0.1', () => {
+    const { port } = servidor.address();
+    fs.mkdirSync(dir(), { recursive: true });
+    fs.writeFileSync(path.join(dir(), 'avisos.json'), JSON.stringify({ puerto: port, clave }));
+  });
+}
+
+function cerrar() {
+  servidor?.close();
+  servidor = null;
+  fs.rmSync(path.join(dir(), 'avisos.json'), { force: true });
+}
+
+function limpiar() {
+  avisos = [];
+  notificar(estado(), false);
+}
+
+function quitar(id) {
+  avisos = avisos.filter((a) => a.id !== id);
+  notificar(estado(), false);
+}
+
+const terminadasDesde = (fecha) => terminadas.filter((f) => f >= fecha).length;
+const buscar = (id) => avisos.find((a) => a.id === id);
+
+module.exports = { iniciar, cerrar, estado, buscar, terminadasDesde, limpiar, quitar, procesar };

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>Notificaciones</title>
+<link rel="stylesheet" href="../../static/tema.css">
+<link rel="stylesheet" href="../../static/mascota.css">
+<link rel="stylesheet" href="../../static/notificaciones.css">
+<link rel="stylesheet" href="../../static/vidrio.css">
+</head>
+<body class="oscuro">
+<div class="marco">
+  <section id="panel" aria-labelledby="titulo">
+    <header>
+      <h1 id="titulo">Notificaciones</h1>
+      <button id="limpiar" class="boton" hidden>Borrar todo</button>
+    </header>
+    <div id="lista" class="lista"></div>
+    <div id="nada" class="nada" hidden>
+      <span id="mascota"></span>
+      <b id="nada-titulo"></b>
+      <p id="nada-texto"></p>
+      <button id="permiso" class="boton" hidden>Abrir Configuración de Windows</button>
+    </div>
+  </section>
+</div>
+<script src="../../static/aplicar-config.js"></script>
+<script src="../../static/vidrio.js"></script>
+<script src="../../static/mascota.js"></script>
+<script src="./notificaciones.js"></script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+/* Mascota pixel de Orilla. Las animaciones usan steps() para que se mueva
+   "a saltos de píxel", como un sprite. */
+.mascota { display: block; overflow: visible; }
+.mascota g { transform-box: view-box; }
+
+/* Colores: el cuerpo sigue el color de acento elegido en Configuración */
+.m-cuerpo { fill: var(--acento, #D97757); }
+.m-ojo { fill: #141413; }
+.m-mejilla { fill: #F2C9B4; opacity: .85; }
+.m-petalo { fill: #F2C9B4; }
+.m-centro { fill: var(--acento-fuerte, #C96442); }
+.m-verde { fill: #8BA888; }
+.m-alerta { fill: var(--acento, #D97757); }
+.m-zeta { fill: var(--suave, #9C9A92); }
+
+/* Piezas que solo aparecen en ciertos estados */
+.m-ojos-cerrados, .m-ojos-felices, .m-globo, .m-zetas { opacity: 0; }
+
+/* --- Quieto: respira, parpadea y la flor se mece --- */
+[data-estado="quieto"] .m-arriba { animation: m-respira 2.4s steps(1) infinite; }
+[data-estado="quieto"] .m-ojos-abiertos { animation: m-parpadeo-abierto 4.2s steps(1) infinite; }
+[data-estado="quieto"] .m-ojos-cerrados { animation: m-parpadeo-cerrado 4.2s steps(1) infinite; }
+[data-estado="quieto"] .m-flor { animation: m-mece 2.4s steps(1) infinite; }
+
+/* --- Trabajando: camina en el lugar y teclea rápido --- */
+[data-estado="trabajando"] .m-arriba { animation: m-respira .5s steps(1) infinite; }
+[data-estado="trabajando"] .m-piernas-a { animation: m-paso .5s steps(1) infinite; }
+[data-estado="trabajando"] .m-piernas-b { animation: m-paso .5s steps(1) infinite .25s; }
+[data-estado="trabajando"] .m-brazo-izq { animation: m-teclea .3s steps(1) infinite; }
+[data-estado="trabajando"] .m-brazo-der { animation: m-teclea .3s steps(1) infinite .15s; }
+[data-estado="trabajando"] .m-flor { animation: m-mece .5s steps(1) infinite; }
+
+/* --- Listo: salta contento con ojitos felices --- */
+[data-estado="listo"] .m-ojos-abiertos { opacity: 0; }
+[data-estado="listo"] .m-ojos-felices { opacity: 1; }
+[data-estado="listo"] .m-arriba,
+[data-estado="listo"] .m-piernas { animation: m-salto 1.6s steps(1) infinite; }
+[data-estado="listo"] .m-brazo { animation: m-brazos-arriba 1.6s steps(1) infinite; }
+
+/* --- Permiso: levanta la mano y muestra "!" --- */
+[data-estado="permiso"] .m-brazo-der { transform: translateY(-3px); animation: m-saluda .8s steps(1) infinite; }
+[data-estado="permiso"] .m-globo { animation: m-titila 1s steps(1) infinite; }
+[data-estado="permiso"] .m-arriba { animation: m-respira 1.6s steps(1) infinite; }
+
+/* --- Durmiendo: ojos cerrados, flor caída y "z" que suben --- */
+[data-estado="durmiendo"] .m-ojos-abiertos { opacity: 0; }
+[data-estado="durmiendo"] .m-ojos-cerrados { opacity: 1; }
+[data-estado="durmiendo"] .m-flor { transform: translate(1px, 1px); }
+[data-estado="durmiendo"] .m-arriba { animation: m-respira 3.6s steps(1) infinite; }
+[data-estado="durmiendo"] .m-zetas { animation: m-zeta 2.4s steps(4) infinite; }
+
+/* --- Paseando: va y viene dando pasitos (interruptor de la barra de abajo) --- */
+[data-estado="paseando"] { animation: m-pasea 4.8s steps(1) infinite; }
+[data-estado="paseando"] .m-arriba { animation: m-respira .6s steps(1) infinite; }
+[data-estado="paseando"] .m-piernas-a { animation: m-paso .6s steps(1) infinite; }
+[data-estado="paseando"] .m-piernas-b { animation: m-paso .6s steps(1) infinite .3s; }
+[data-estado="paseando"] .m-ojos-abiertos { animation: m-parpadeo-abierto 4.2s steps(1) infinite; }
+[data-estado="paseando"] .m-ojos-cerrados { animation: m-parpadeo-cerrado 4.2s steps(1) infinite; }
+[data-estado="paseando"] .m-flor { animation: m-mece .6s steps(1) infinite; }
+
+@keyframes m-pasea {
+  0%, 100% { transform: none; }
+  12.5% { transform: translateX(2px); }
+  25% { transform: translateX(4px); }
+  37.5% { transform: translateX(2px); }
+  50% { transform: none; }
+  62.5% { transform: translateX(-2px); }
+  75% { transform: translateX(-4px); }
+  87.5% { transform: translateX(-2px); }
+}
+@keyframes m-respira { 0% { transform: none; } 50% { transform: translateY(1px); } }
+@keyframes m-parpadeo-abierto { 0% { opacity: 1; } 92% { opacity: 0; } 96% { opacity: 1; } }
+@keyframes m-parpadeo-cerrado { 0% { opacity: 0; } 92% { opacity: 1; } 96% { opacity: 0; } }
+@keyframes m-mece { 0% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
+@keyframes m-paso { 0% { transform: none; } 50% { transform: translateY(-1px); } }
+@keyframes m-teclea { 0% { transform: none; } 50% { transform: translateY(1px); } }
+@keyframes m-salto {
+  0% { transform: none; }
+  15% { transform: translateY(-2px); }
+  25% { transform: translateY(-4px); }
+  40% { transform: translateY(-2px); }
+  50% { transform: none; }
+}
+@keyframes m-brazos-arriba {
+  0% { transform: none; }
+  15% { transform: translateY(-3px); }
+  50% { transform: none; }
+}
+@keyframes m-saluda { 0% { transform: translateY(-3px); } 50% { transform: translateY(-4px); } }
+@keyframes m-titila { 0% { opacity: 1; } 70% { opacity: 0; } }
+@keyframes m-zeta {
+  0% { opacity: 0; transform: none; }
+  25% { opacity: 1; transform: translate(0, -1px); }
+  75% { opacity: .6; transform: translate(1px, -3px); }
+  100% { opacity: 0; transform: translate(1px, -4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascota, .mascota * { animation: none !important; }
+}
