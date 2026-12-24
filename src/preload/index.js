@@ -68,6 +68,16 @@ contextBridge.exposeInMainWorld('orilla', {
     limpiar: () => ipcRenderer.invoke('notificaciones-limpiar')
   },
 
+  fijarResponder: (activar) => ipcRenderer.invoke('responder-fijar', !!activar),
+  chats: {
+    estado: () => ipcRenderer.invoke('chats-estado'),
+    decidir: (id, decision) => ipcRenderer.invoke('chats-decidir', id, decision),
+    escribir: (sesion, texto) => ipcRenderer.invoke('chats-escribir', sesion, texto),
+    cancelar: (sesion) => ipcRenderer.send('chats-cancelar', sesion),
+    abrir: (cual) => ipcRenderer.invoke('chats-abrir', cual),
+    alFrente: () => ipcRenderer.invoke('chats-al-frente')
+  },
+  alChats: (fn) => ipcRenderer.on('chats', (_e, estado) => fn(estado)),
   sonar: (nombre, valor) => ipcRenderer.send('sonar', nombre, valor),
   alSonar: (fn) => ipcRenderer.on('sonar', (_e, nombre, valor) => fn(nombre, valor)),
   tareas: {

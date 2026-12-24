@@ -40,13 +40,14 @@ async function invocar(win, accion, datos) {
 
 // Un recordatorio se muestra aunque la pieza esté apagada en Configuración.
 // La vista avisa con 'isla-lista' cuando ya no queda ninguno.
+const asegurar = (win) => win && !win.isDestroyed() && !win.isVisible() && win.showInactive();
 function avisar(win, canal, datos) {
   if (win.isDestroyed()) return;
-  if (!win.isVisible()) win.showInactive();
+  asegurar(win);
   win.webContents.send(canal, datos);
 }
 function lista(win) {
   if (!win.isDestroyed() && !win.isFocused() && !config.cargar().piezas.isla) win.hide();
 }
 
-module.exports = { crearIsla, limites, zona, invocar, avisar, lista };
+module.exports = { crearIsla, limites, zona, invocar, asegurar, avisar, lista };

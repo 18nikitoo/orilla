@@ -184,10 +184,18 @@ function abrirPanel(pagina, opciones) {
   if (!estado.abierto) abrir();
   window.__paginas.ir(pagina, opciones);
 }
-const sostener = (si) => {
-  estado.sostenida = si;
+// Cada franja (anotar, recordatorio, solicitud) la sostiene mientras está a la vista.
+const motivos = new Set();
+function sostener(motivo, si) {
+  const antes = estado.sostenida;
+  if (si) motivos.add(motivo);
+  else motivos.delete(motivo);
+  estado.sostenida = motivos.size > 0;
   pintar();
-};
+  if (!antes || estado.sostenida || body.classList.contains('con-toast')) return;
+  if (!window.Raton.cerca()) ocultar();
+  setTimeout(() => !aLaVista() && window.orilla?.islaLista(), 400);
+}
 window.__isla = { fijarTema, sostener, mostrarUnRato, abrirPanel, ocultar, volver, cerrar: cerrarTodo, actualizarReloj };
 
 // --- Al arrancar se muestra 3 s para que se note dónde vive ---

@@ -15,6 +15,7 @@ const barraWindows = require('./servicios/barra-windows');
 const claudeCli = require('./servicios/claude-cli');
 const avisos = require('./servicios/avisos');
 const hooksClaude = require('./servicios/hooks-claude');
+const conversaciones = require('./servicios/conversaciones');
 const arranque = require('./servicios/arranque');
 const fondo = require('./servicios/fondo');
 const turno = require('./servicios/turno');
@@ -106,6 +107,11 @@ if (modoRestaurar || modoDesinstalar) {
     avisos.iniciar((estado, nuevo) => {
       for (const win of BrowserWindow.getAllWindows()) win.webContents.send('avisos', estado, nuevo);
     });
+    conversaciones.iniciar((estado) => {
+      for (const win of BrowserWindow.getAllWindows()) win.webContents.send('chats', estado);
+      if (estado.pedidos.length && !modoCaptura) isla.asegurar(ventanas.isla);
+    });
+    conversaciones.activar(hooksClaude.responde());
     hooksClaude.actualizarPrograma().catch((e) => console.warn('[orilla] avisos:', e.message));
     const escala = config.escala();
     for (const [nombre, pieza] of Object.entries(PIEZAS)) ventanas[nombre] = pieza.crear(escala);

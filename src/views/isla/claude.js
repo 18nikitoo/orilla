@@ -107,6 +107,7 @@
     $('#toast-titulo').textContent = TITULOS[a.tipo] ?? a.titulo;
     $('#toast-detalle').textContent = [a.proyecto, a.detalle].filter(Boolean).join(' · '); // texto plano
     window.Mascota?.fijar(saltarina, MASCOTA[a.tipo]);
+    $('#toast-responder').hidden = !(a.tipo === 'listo' && window.__chats?.puede(a.sesion));
     body.classList.add('con-toast');
     $('#toast-boton').tabIndex = 0;
     window.__isla.mostrarUnRato(ms);
@@ -145,11 +146,23 @@
     } else window.__isla.abrirPanel(a?.pagina ?? 'claude');
   });
 
+  $('#toast-responder').addEventListener('click', () => {
+    const a = toastActual;
+    cerrarToast();
+    window.__isla.abrirPanel('claude');
+    window.__chats.escribirA(a?.sesion);
+  });
+  window.addEventListener('chats', () => {
+    if (toastActual?.tipo === 'listo') $('#toast-responder').hidden = !window.__chats.puede(toastActual.sesion);
+    pintar();
+  });
+
   function pintar() {
     const avisos = avisosVisibles();
-    lista.replaceChildren(...avisos.map(itemAviso));
+    // Los de un chat que ya está en la lista no se repiten.
+    lista.replaceChildren(...avisos.filter((a) => !window.__chats?.tiene(a.sesion)).map(itemAviso));
     const hay = avisos.length > 0;
-    $('#claude-vacio').hidden = hay;
+    $('#claude-vacio').hidden = hay || !!window.__chats?.hay();
     $('#claude-limpiar').hidden = !hay;
     $('#claude-configurar').hidden = estado.sesion && estado.conectado;
     $('#claude-configurar').textContent = estado.sesion ? 'Activar avisos' : 'Conectar en Configuración';
@@ -187,7 +200,9 @@
   $('#claude-pregunta').addEventListener('submit', (e) => {
     e.preventDefault();
     const texto = $('#claude-input').value.trim();
-    if (texto) preguntar(texto);
+    if (!texto) return;
+    if (window.__chats.destino()) window.__chats.enviar(texto);
+    else preguntar(texto);
   });
 
   // --- Preguntas rápidas ---

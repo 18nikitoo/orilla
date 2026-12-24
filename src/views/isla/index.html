@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../../static/controles.css">
 <link rel="stylesheet" href="../../static/musica.css">
 <link rel="stylesheet" href="../../static/recordatorios.css">
+<link rel="stylesheet" href="../../static/chats.css">
 <link rel="stylesheet" href="../../static/vidrio.css">
 </head>
 <body class="oscuro">
@@ -57,6 +58,7 @@
           </span>
           <span id="toast-ver" class="toast-ver">Ver</span>
         </button>
+        <button id="toast-responder" tabindex="-1" hidden>Responder</button>
       </div>
     </div>
 
@@ -68,6 +70,30 @@
           <button class="enviar" aria-label="Guardar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5M9 10l-4 4 4 4"/></svg></button>
         </form>
         <div class="captura-pie"><span id="captura-pista" role="status"></span><button id="captura-ver" class="enlace">Ver pendientes</button></div>
+      </div>
+    </div>
+
+    <!-- Claude Code pide permiso o pregunta algo -->
+    <div id="solicitud" class="franja" role="alertdialog" aria-labelledby="solicitud-titulo" aria-describedby="solicitud-detalle" inert>
+      <div class="franja-interior">
+        <div class="solicitud-arriba">
+          <span class="recordatorio-icono"><svg width="24" height="24" viewBox="0 0 28 28" aria-hidden="true"><g fill="currentColor"><ellipse cx="14" cy="7.5" rx="3.6" ry="6"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(60 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(120 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(180 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(240 14 14)"/><ellipse cx="14" cy="7.5" rx="3.6" ry="6" transform="rotate(300 14 14)"/></g><circle class="flor-centro" cx="14" cy="14" r="3"/></svg></span>
+          <span class="toast-textos"><b id="solicitud-titulo"></b><span id="solicitud-detalle"></span></span>
+          <button id="solicitud-despues" class="enlace">Después</button>
+        </div>
+        <div class="solicitud-cuerpo">
+          <pre id="solicitud-contenido" tabindex="0" aria-label="Lo que quiere hacer"></pre>
+          <p id="solicitud-largo" class="nota" hidden>No se puede mostrar completo aquí. Ábrelo en Claude para revisarlo.</p>
+          <p id="solicitud-pregunta" hidden></p>
+          <div id="solicitud-opciones" hidden></div>
+          <form id="solicitud-otra-forma" class="pregunta" autocomplete="off" hidden>
+            <input id="solicitud-otra" type="text" maxlength="2000" placeholder="Otra respuesta…" aria-label="Otra respuesta">
+            <button class="enviar" aria-label="Responder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+          </form>
+        </div>
+        <div class="recordatorio-botones">
+          <button data-decidir="permitir" class="boton-fuerte">Permitir</button><button data-decidir="listo" class="boton-fuerte">Listo</button><button data-decidir="negar" class="boton-suave">No permitir</button><button data-decidir="abrir" class="boton-suave">Abrir chat</button>
+        </div>
       </div>
     </div>
 
@@ -220,6 +246,7 @@
               </button>
             </div>
 
+            <div id="destino" hidden>Para <b id="destino-nombre"></b><button id="destino-quitar" class="enlace">Quitar</button></div>
             <form id="claude-pregunta" class="pregunta" autocomplete="off">
               <input id="claude-input" type="text" placeholder="Pregúntale a Claude…" aria-label="Pregúntale a Claude" spellcheck="false">
               <button class="enviar" aria-label="Enviar">
@@ -245,6 +272,7 @@
               </div>
             </div>
 
+            <ul id="chats-lista" class="chats" aria-label="Tus chats de Claude Code"></ul>
             <ul id="claude-lista" class="avisos" role="list"></ul>
 
             <div id="claude-vacio" class="vacio-claude">
@@ -274,6 +302,7 @@
 <script src="./fondo.js"></script>
 <script src="../../static/mascota.js"></script>
 <script src="./claude.js"></script>
+<script src="./chats.js"></script>
 <script src="./proyectos.js"></script>
 <script src="./atajos.js"></script>
 <script src="../../static/tono.js"></script>

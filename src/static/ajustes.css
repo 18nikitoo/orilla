@@ -320,3 +320,6 @@ div.fila { cursor: default; }
 .fondo-texto b { font-weight: 600; }
 .fondo-texto small { font-size: 12px; line-height: 1.4; color: var(--suave); }
 .fondo .secundario { flex: none; height: 34px; padding: 0 14px; }
+.confirmar pre::-webkit-scrollbar { width: 8px; height: 8px; }
+.confirmar pre::-webkit-scrollbar-thumb { border-radius: 4px; background: var(--tile-hover); }
+.confirmar pre::-webkit-scrollbar-corner { background: none; }

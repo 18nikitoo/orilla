@@ -7,9 +7,11 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const chats = require('./chats');
+const conversaciones = require('./conversaciones');
 
 const MAX = 30;
 const MAX_CUERPO = 4 * 1024 * 1024; // el último mensaje de Claude viene entero
+const RUTAS = ['/evento', '/decidir', '/esperar'];
 const dir = () => app.getPath('userData');
 let servidor = null;
 let clave = null;
@@ -29,9 +31,11 @@ const corto = (t, n = 120) => {
 const sinFormato = (t) => String(t ?? '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^#+\s*|\*\*|`/gm, '');
 
 // Convierte un evento de Claude Code en un aviso (o en cambio de estado).
+const nombrar = (e) => corto(chats.titulo(e.transcript_path), 60) || proyecto(e.cwd);
+const ultimoMensaje = (t) => corto(sinFormato(t)) || 'Claude terminó de responder';
 function procesar(e) {
   const sesion = e.session_id || 'sin-sesion';
-  const nombre = corto(chats.titulo(e.transcript_path), 60) || proyecto(e.cwd);
+  const nombre = nombrar(e);
   let nuevo = null;
 
   switch (e.evento) {
@@ -45,7 +49,7 @@ function procesar(e) {
       terminadas.push(Date.now());
       if (terminadas.length > 200) terminadas.shift();
       avisos = avisos.filter((a) => a.sesion !== sesion || a.tipo === 'listo');
-      nuevo = { tipo: 'listo', titulo: 'Tarea terminada', detalle: corto(sinFormato(e.ultimo)) || 'Claude terminó de responder' };
+      nuevo = { tipo: 'listo', titulo: 'Tarea terminada', detalle: ultimoMensaje(e.ultimo) };
       break;
     case 'Notification': {
       // Para Claude Code, una pregunta con opciones o un plan también son permisos.
@@ -54,6 +58,7 @@ function procesar(e) {
       const permiso = !consulta && (e.tipo === 'permission_prompt' || /permis|permission|approv/i.test(e.mensaje || ''));
       const esperando = !!consulta || e.tipo === 'idle_prompt' || /waiting|esperando/i.test(e.mensaje || '');
       if (!permiso && !esperando) break;
+      if ((permiso || consulta) && conversaciones.pidiendo(sesion)) return conversaciones.insistir(sesion); // se responde desde la isla
       avisos = avisos.filter((a) => !(a.sesion === sesion && a.tipo === (permiso ? 'permiso' : 'esperando')));
       nuevo = permiso
         ? { tipo: 'permiso', titulo: 'Claude necesita tu permiso', detalle: pide ? `Quiere usar ${pide}` : corto(e.mensaje) || 'Revisa Claude Code' }
@@ -72,6 +77,7 @@ function procesar(e) {
     avisos = avisos.slice(0, MAX);
   }
   notificar(estado(), !!nuevo);
+  if (e.origen === 'claude-desktop') conversaciones.evento(e.evento, sesion, { origen: e.origen, chat: corto(e.chat, 60), titulo: nombre, detalle: e.evento === 'Stop' ? ultimoMensaje(e.ultimo) : '' });
 }
 
 // Del evento de Claude Code, solo lo que se muestra. Las versiones con script de
@@ -97,7 +103,7 @@ function iniciar(alCambiar) {
   if (servidor) return;
   clave = crypto.randomBytes(24).toString('hex');
   servidor = http.createServer((req, res) => {
-    if (req.method !== 'POST' || req.url !== '/evento' || req.headers['x-orilla-clave'] !== clave) {
+    if (req.method !== 'POST' || !RUTAS.includes(req.url) || req.headers['x-orilla-clave'] !== clave) {
       res.writeHead(403).end();
       return;
     }
@@ -108,8 +114,22 @@ function iniciar(alCambiar) {
       if (cuerpo.length > MAX_CUERPO) req.destroy();
     });
     req.on('end', () => {
-      res.writeHead(204).end();
-      try { procesar(resumir(JSON.parse(cuerpo), req.headers['x-orilla-origen'], req.headers['x-orilla-chat'])); } catch {}
+      const origen = req.headers['x-orilla-origen'];
+      const chat = req.headers['x-orilla-chat'];
+      if (req.url === '/evento') {
+        res.writeHead(204).end();
+        try { procesar(resumir(JSON.parse(cuerpo), origen, chat)); } catch {}
+        return;
+      }
+      // Quedan abiertos hasta que la persona responda en la isla.
+      try {
+        const d = JSON.parse(cuerpo);
+        const datos = { sesion: d.session_id || 'sin-sesion', origen: corto(origen, 40), chat: corto(chat, 60), titulo: nombrar(d) };
+        if (req.url === '/decidir') conversaciones.pedir(d, datos, res);
+        else conversaciones.esperar({ ...datos, detalle: ultimoMensaje(d.last_assistant_message) }, res);
+      } catch {
+        if (!res.headersSent) res.writeHead(204).end();
+      }
     });
   });
   // Puerto libre al azar; el hook lo lee del archivo junto con la clave.
@@ -121,7 +141,9 @@ function iniciar(alCambiar) {
 }
 
 function cerrar() {
+  conversaciones.cerrar();
   servidor?.close();
+  servidor?.closeAllConnections();
   servidor = null;
   fs.rmSync(path.join(dir(), 'avisos.json'), { force: true });
 }

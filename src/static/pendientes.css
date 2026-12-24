@@ -62,3 +62,4 @@
 .vacio { margin: auto 0; padding: 24px; text-align: center; font-size: 13px; }
 .vacio p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--suave); }
 .deshacer { flex: none; margin-right: 8px; min-height: 36px; padding: 0 6px 0 14px; border-radius: 12px; background: var(--tile-hover); display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
+.fichas .para-chat { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

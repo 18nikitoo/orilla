@@ -56,7 +56,11 @@
   window.Pendientes = {
     ofrecerDeshacer(texto) {
       window.orilla?.sonar('borrar');
+      this.decir(texto, true);
+    },
+    decir(texto, conDeshacer = false) {
       $('#deshacer-texto').textContent = texto;
+      $('#deshacer-boton').hidden = !conDeshacer;
       $('#deshacer').hidden = false;
       clearTimeout(espera);
       espera = setTimeout(() => ($('#deshacer').hidden = true), 8000);

@@ -12,14 +12,6 @@
   let cola = [];
   let reloj = null;
 
-  function sostener() {
-    window.__isla.sostener(capturando || !!actual);
-    if (!capturando && !actual && !body.classList.contains('con-toast')) {
-      window.__isla.ocultar();
-      setTimeout(() => !body.classList.contains('visible') && window.orilla?.islaLista(), 400);
-    }
-  }
-
   // --- Anotar ---
   function abrirCaptura() {
     if (body.classList.contains('abierto')) window.__isla.cerrar();
@@ -29,7 +21,7 @@
     body.classList.add('con-captura');
     $('.captura-pie').classList.remove('lista');
     $('#captura').inert = false;
-    window.__isla.sostener(true);
+    window.__isla.sostener('captura', true);
     entender();
     campo.focus();
     campo.select();
@@ -40,7 +32,7 @@
     capturando = guardando = false;
     body.classList.remove('con-captura');
     $('#captura').inert = true;
-    sostener();
+    window.__isla.sostener('captura', false);
   }
   let turno = 0;
   async function entender() {
@@ -98,7 +90,7 @@
     for (const b of $('#recordatorio').querySelectorAll('[data-hacer]')) b.hidden = ['ver', 'luego'].includes(b.dataset.hacer) === !!t;
     body.classList.add('con-recordatorio');
     $('#recordatorio').inert = false;
-    window.__isla.sostener(true);
+    window.__isla.sostener('recordatorio', true);
     window.orilla?.sonar(t ? 'recordatorio' : 'pregunta');
     clearTimeout(reloj);
     reloj = setTimeout(retirar, DURA);
@@ -110,7 +102,7 @@
     if (r) return mostrar(r);
     body.classList.remove('con-recordatorio');
     $('#recordatorio').inert = true;
-    sostener();
+    window.__isla.sostener('recordatorio', false);
   }
   // Con el mouse encima se queda.
   function retirar() {

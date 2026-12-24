@@ -1,0 +1,50 @@
+/* Chats de Claude Code en la isla: solicitudes (permisos y preguntas) y lista. */
+body.con-solicitud #solicitud { grid-template-rows: 1fr; }
+body.con-solicitud #isla { width: 440px; }
+/* Mientras se responde, la solicitud ocupa el lugar del panel */
+body.con-solicitud.abierto .panel { grid-template-rows: 0fr; }
+#solicitud [hidden], .chats [hidden], #destino[hidden], #toast-responder[hidden] { display: none; }
+
+.solicitud-arriba { padding: 6px 16px 0 14px; display: flex; align-items: center; gap: 12px; }
+.solicitud-arriba .toast-textos span { -webkit-line-clamp: 3; }
+.solicitud-arriba .enlace { align-self: flex-start; }
+.solicitud-cuerpo { padding: 10px 14px 0; display: flex; flex-direction: column; gap: 8px; }
+#solicitud-contenido { max-height: 190px; margin: 0; padding: 10px 12px; overflow: auto; border-radius: 12px; background: #1F1E1D; color: #F4F3EE; font: 12px/1.5 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+#solicitud-contenido::-webkit-scrollbar, #solicitud-opciones::-webkit-scrollbar { width: 6px; }
+#solicitud-contenido::-webkit-scrollbar-thumb { border-radius: 3px; background: rgba(255, 255, 255, .25); }
+#solicitud-opciones::-webkit-scrollbar-thumb { border-radius: 3px; background: var(--tile-hover); }
+#solicitud-pregunta { margin: 0 4px; font-size: 13px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+#solicitud-opciones { max-height: 230px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.opcion { flex: none; padding: 9px 13px; border: 1px solid transparent; border-radius: 12px; background: var(--tile); text-align: left; display: flex; flex-direction: column; gap: 2px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.opcion:hover { background: var(--tile-hover); }
+.opcion[aria-checked="true"] { border-color: var(--acento); }
+.opcion small { font-size: 12px; font-weight: 500; line-height: 1.35; color: var(--suave); }
+#solicitud .recordatorio-botones button { transition: opacity .2s; }
+#solicitud.armando .recordatorio-botones button, #solicitud.armando .opcion { opacity: .45; }
+
+/* Lista de chats en la página de Claude */
+.chats { margin: 0; padding: 0; list-style: none; max-height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.chats:empty, body.rapido .chats, body.con-respuesta .chats { display: none; }
+.chats::-webkit-scrollbar { width: 6px; }
+.chats::-webkit-scrollbar-thumb { background: var(--tile-hover); border-radius: 3px; }
+.chat { flex: none; border-radius: 14px; border: 1px solid transparent; background: var(--tile); display: flex; align-items: center; gap: 6px; padding-right: 8px; }
+.chat:hover { background: var(--tile-hover); }
+.chat.elegido { border-color: var(--acento); }
+.chat-elegir { flex: 1; min-width: 0; padding: 9px 0 9px 13px; border: 0; background: none; display: grid; grid-template-columns: 9px minmax(0, 1fr); gap: 1px 11px; align-items: center; text-align: left; cursor: pointer; }
+.chat-elegir i { width: 9px; height: 9px; border-radius: 50%; background: #34C759; }
+.chat.trabajando i { background: var(--acento); animation: chat-late 1.4s ease-in-out infinite; }
+.chat.pide i { background: #E5B34D; }
+@keyframes chat-late { 50% { opacity: .35; } }
+.chat-elegir b, .chat-elegir span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-elegir b { font-size: 13px; font-weight: 600; }
+.chat-elegir span { grid-column: 2; font-size: 12px; color: var(--suave); }
+
+/* A quién se le escribe */
+#destino { min-height: 28px; padding: 0 2px 0 12px; border-radius: 12px; border-left: 3px solid var(--acento); background: var(--tile); display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--suave); }
+#destino b { flex: 1; min-width: 0; color: var(--texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Aviso con dos salidas: ver el chat o responderle */
+.toast-interior { display: flex; align-items: center; }
+.toast-boton { flex: 1; min-width: 0; }
+#toast-responder { flex: none; height: 34px; margin: 0 12px 8px 0; padding: 0 13px; border: 0; border-radius: 17px; background: var(--tile-hover); font-size: 12px; font-weight: 600; cursor: pointer; }
+#toast-responder:not([hidden]) { display: block; }

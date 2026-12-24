@@ -8,6 +8,10 @@
   let tareas = [];
   let editando = null; // { id, valor }
   let todasLasHechas = false;
+  let chats = []; // los de Claude Code a los que se les puede escribir
+  const fijarChats = (e) => (chats = (e?.chats ?? []).filter((c) => c.puede));
+  window.orilla?.chats.estado().then(fijarChats);
+  window.orilla?.alChats(fijarChats);
 
   // El texto es de la persona: siempre como texto plano.
   function crear(etiqueta, clase, texto) {
@@ -55,6 +59,17 @@
     const fichas = crear('div', 'fichas');
     fichas.append(boton('', 'Hoy', mover('hoy')), boton('', 'Mañana', mover('manana')));
     if (t.fecha != null) fichas.append(boton('', 'Sin fecha', mover('sin')));
+    if (chats.length) {
+      fichas.append(boton('', 'A Claude', () => fichas.replaceChildren(...chats.slice(0, 3).map((c) => boton('para-chat', c.titulo, async () => {
+        const texto = editando?.valor.trim() || t.texto;
+        await guardarEdicion();
+        const r = await window.orilla?.chats.escribir(c.sesion, texto);
+        const ok = r === 'enviado' || r === 'espera';
+        window.orilla?.sonar(ok ? 'anotado' : 'borrar');
+        window.Pendientes.decir(ok ? `Enviada a ${c.titulo}` : 'Ese chat ya no está abierto');
+        pintar();
+      })))));
+    }
     fichas.append(boton('aparte', 'Eliminar', () => {
       editando = null;
       window.orilla?.tareas.quitar('tareas', t.id);

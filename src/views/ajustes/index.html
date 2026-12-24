@@ -187,6 +187,7 @@
           <div class="fila"><span><b>Chat de claude.ai</b><small id="web-texto">Abre la web de Claude en una ventana de Orilla</small></span>
             <span class="fila-botones"><button id="claude-desconectar" class="secundario" hidden>Cerrar sesión</button><button id="claude-conectar" class="secundario">Abrir</button></span></div>
           <label class="fila"><span><b>Avisos de Claude Code</b><small id="hooks-texto">Cuando termine, pida permiso o espere tu respuesta</small></span><input type="checkbox" class="interruptor" id="hooks-avisos"></label>
+          <label class="fila" id="fila-responder" hidden><span><b>Responder desde Orilla</b><small>Aprueba permisos, contesta preguntas y escríbele a un chat sin abrirlo</small></span><input type="checkbox" class="interruptor" id="responder"></label>
           <label class="fila"><span><b>Mostrar "Trabajando" en el menú superior</b><small>La mascota camina mientras Claude trabaja</small></span><input type="checkbox" class="interruptor" id="mostrar-trabajando"></label>
         </div>
         <div id="hooks-confirmar" class="confirmar" hidden>
@@ -195,6 +196,15 @@
           <div class="confirmar-botones">
             <button id="hooks-cancelar" class="secundario">Cancelar</button>
             <button id="hooks-activar" class="primario">Activar avisos</button>
+          </div>
+        </div>
+        <div id="responder-confirmar" class="confirmar" hidden>
+          <p><b>Qué cambia:</b> cuando un chat de la app de Claude te pida permiso, podrás permitirlo desde el menú superior. Orilla nunca permite nada por su cuenta: cada permiso espera tu clic y vale una sola vez.</p>
+          <p>Para eso agrega estos <b>hooks</b> a tu configuración de Claude Code y antes guarda un respaldo. El segundo deja un programa pequeño esperando en cada chat que termina, hasta 8 horas, por si le escribes. Claude ve que el mensaje vino desde Orilla.</p>
+          <pre id="responder-vista"></pre>
+          <div class="confirmar-botones">
+            <button id="responder-cancelar" class="secundario">Cancelar</button>
+            <button id="responder-activar" class="primario">Activar</button>
           </div>
         </div>
         <p id="hooks-doble" class="ayuda" hidden>¿Te llegan dos avisos? Los de abajo a la derecha son de la app de Claude. Apágalos ahí, en Configuración, Notificaciones.</p>

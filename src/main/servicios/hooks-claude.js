@@ -8,6 +8,9 @@ const path = require('path');
 const nativo = require('./nativo');
 
 const EVENTOS = ['UserPromptSubmit', 'Notification', 'Stop', 'SessionEnd'];
+// Responder desde Orilla: el permiso espera hasta 10 min; el chat que terminó, hasta 8 h.
+const ESPERA_PERMISO = 600;
+const ESPERA_MENSAJE = 8 * 3600;
 // Las dos últimas son de versiones anteriores, que usaban un script de Node.js.
 const MARCAS = ['orilla-aviso.exe', 'orilla-hook.js', 'bloom-hook.js'];
 const AJUSTES = path.join(os.homedir(), '.claude', 'settings.json');
@@ -36,20 +39,40 @@ function instalado() {
   }
 }
 
+// "Responder desde Orilla" es aparte: la persona lo activa por separado.
+function responde() {
+  try {
+    return instalado() && (leer().hooks.PermissionRequest ?? []).some(esDeOrilla);
+  } catch {
+    return false;
+  }
+}
+
 // Lo que se agrega, para mostrarlo antes de instalar.
 // Con `args`, Claude Code abre el programa directo, sin terminal de por medio.
-function entradas() {
-  const command = programa().replace(/\\/g, '/');
-  return Object.fromEntries(EVENTOS.map((ev) => [ev, [{ hooks: [{ type: 'command', command, args: [ev], timeout: 5 }] }]]));
+const gancho = (uso, mas) => ({ hooks: [{ type: 'command', command: programa().replace(/\\/g, '/'), args: [uso], ...mas }] });
+const entradasResponder = () => ({
+  PermissionRequest: [gancho('PermissionRequest', { timeout: ESPERA_PERMISO })],
+  Stop: [gancho('Esperar', { timeout: ESPERA_MENSAJE, asyncRewake: true })]
+});
+function entradas(responder = false) {
+  const e = Object.fromEntries(EVENTOS.map((ev) => [ev, [gancho(ev, { timeout: 5 })]]));
+  if (responder) for (const [ev, grupos] of Object.entries(entradasResponder())) e[ev] = [...(e[ev] ?? []), ...grupos];
+  return e;
 }
 
 async function prepararPrograma() {
   const nuevo = await nativo.compilarAviso();
   if (fs.existsSync(programa()) && fs.readFileSync(programa()).equals(fs.readFileSync(nuevo))) return;
+  // Puede estar abierto, esperando un mensaje: se aparta y se borra cuando termine.
+  const carpeta = path.dirname(programa());
+  if (fs.existsSync(programa())) fs.renameSync(programa(), path.join(carpeta, `orilla-aviso-anterior-${Date.now()}.exe`));
   fs.copyFileSync(nuevo, programa());
+  for (const f of fs.readdirSync(carpeta)) if (/^orilla-aviso-anterior-\d+\.exe$/.test(f)) fs.rm(path.join(carpeta, f), () => {});
 }
 
-async function instalar() {
+// Sin decir nada, conserva si se podía responder desde Orilla.
+async function instalar(responder = responde()) {
   try {
     await prepararPrograma();
   } catch (e) {
@@ -58,9 +81,11 @@ async function instalar() {
   }
   const datos = leer();
   const hooks = datos.hooks ?? {};
-  for (const [ev, grupos] of Object.entries(entradas())) {
-    hooks[ev] = [...(hooks[ev] ?? []).filter((g) => !esDeOrilla(g)), ...grupos];
+  for (const ev of Object.keys(hooks)) {
+    hooks[ev] = hooks[ev].filter((g) => !esDeOrilla(g));
+    if (!hooks[ev].length) delete hooks[ev];
   }
+  for (const [ev, grupos] of Object.entries(entradas(responder))) hooks[ev] = [...(hooks[ev] ?? []), ...grupos];
   datos.hooks = hooks;
   escribir(datos);
 }
@@ -81,4 +106,4 @@ async function actualizarPrograma() {
   if (instalado()) await prepararPrograma();
 }
 
-module.exports = { instalado, instalar, quitar, entradas, actualizarPrograma, AJUSTES };
+module.exports = { instalado, responde, instalar, quitar, entradas, entradasResponder, actualizarPrograma, AJUSTES };

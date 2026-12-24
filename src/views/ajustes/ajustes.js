@@ -90,6 +90,10 @@ async function pintarHooks() {
   if (!h) return;
   hooksSwitch.checked = h.instalado;
   $('#hooks-doble').hidden = !h.instalado;
+  $('#fila-responder').hidden = !h.instalado; // se apoya en los avisos
+  $('#responder').checked = h.responde;
+  if (!h.instalado) $('#responder-confirmar').hidden = true;
+  $('#responder-vista').textContent = JSON.stringify({ hooks: h.entradasResponder }, null, 2);
   $('#hooks-texto').textContent = h.instalado
     ? 'Conectado: Orilla recibe los avisos de Claude Code'
     : 'Cuando termine, pida permiso o espere tu respuesta';
@@ -112,6 +116,20 @@ hooksSwitch.addEventListener('change', () => {
     fijarHooks(false);
   }
 });
+async function fijarResponder(activar) {
+  const r = await window.orilla?.fijarResponder(activar);
+  mostrarErrorHooks(r && !r.ok ? `No se pudo cambiar la configuración de Claude Code: ${r.error}` : '');
+  $('#responder-confirmar').hidden = true;
+  pintarHooks();
+}
+$('#responder').addEventListener('change', (e) => {
+  mostrarErrorHooks('');
+  if (!e.target.checked) return fijarResponder(false);
+  e.target.checked = false; // igual que los avisos: primero se muestra qué se agrega
+  $('#responder-confirmar').hidden = false;
+});
+$('#responder-activar').addEventListener('click', () => fijarResponder(true));
+$('#responder-cancelar').addEventListener('click', () => ($('#responder-confirmar').hidden = true));
 $('#hooks-activar').addEventListener('click', () => fijarHooks(true));
 $('#hooks-cancelar').addEventListener('click', () => (hooksConfirmar.hidden = true));
 pintarHooks();

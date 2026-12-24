@@ -30,6 +30,7 @@ const PREDETERMINADA = {
   fijadas: null, // apps de la barra; null = las de modelos/apps.js (ver servicios/dock.js)
   atajos: { preguntar: 'Alt+Q', copiado: 'Alt+C', proyecto: 'Alt+J', notificaciones: 'Alt+N', anotar: 'Alt+T', pendientes: 'Alt+P' }, // '' = sin atajo
   temporizador: null, // ver servicios/temporizador.js
+  porEnviar: [], // mensajes a un chat de Claude, ver servicios/conversaciones.js
   // Estado de la barra de Windows antes de que Orilla la escondiera (para devolverlo igual).
   barraWindowsOriginal: null,
   // Ver servicios/fondo.js.
@@ -40,7 +41,7 @@ const PREDETERMINADA = {
 const MODOS = ['fija', 'inteligente', 'oculta'];
 const SONIDO = { sonidos: ['todos', 'avisos', 'no'], sonidoEstilo: ['burbujas', 'madera', 'cristal'], sonidoVolumen: ['bajo', 'medio', 'alto'] };
 // Lo que no se toca al volver al diseño original.
-const PERSONAL = ['claudeConectado', 'fijadas', 'atajos', 'temporizador', 'barraWindowsOriginal', 'fondoOrilla', 'fondoAnterior'];
+const PERSONAL = ['claudeConectado', 'fijadas', 'atajos', 'temporizador', 'porEnviar', 'barraWindowsOriginal', 'fondoOrilla', 'fondoAnterior'];
 
 const ARCHIVO = () => path.join(app.getPath('userData'), 'config.json');
 let actual = null;
@@ -107,7 +108,7 @@ const temaEfectivo = () => {
 // Lo que necesitan las vistas para pintarse.
 function paraVistas() {
   const c = cargar();
-  const { barraWindowsOriginal, fondoAnterior, fijadas, temporizador, ...resto } = c;
+  const { barraWindowsOriginal, fondoAnterior, fijadas, temporizador, porEnviar, ...resto } = c;
   return { ...resto, escala: escala(), temaEfectivo: temaEfectivo(), acentoFuerte: ACENTOS[c.acento] };
 }
 

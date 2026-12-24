@@ -11,6 +11,7 @@ const claude = require('./servicios/claude');
 const claudeCli = require('./servicios/claude-cli');
 const avisos = require('./servicios/avisos');
 const chats = require('./servicios/chats');
+const conversaciones = require('./servicios/conversaciones');
 const hooksClaude = require('./servicios/hooks-claude');
 const arranque = require('./servicios/arranque');
 const fondo = require('./servicios/fondo');
@@ -140,12 +141,33 @@ function registrarIpc({ aplicarConfig, nombrePieza, sonar }) {
   ipcMain.handle('hooks-estado', () => ({
     instalado: hooksClaude.instalado(),
     archivo: hooksClaude.AJUSTES,
-    entradas: hooksClaude.entradas()
+    entradas: hooksClaude.entradas(),
+    responde: hooksClaude.responde(),
+    entradasResponder: hooksClaude.entradasResponder()
   }));
+  ipcMain.handle('responder-fijar', async (_e, activar) => {
+    try {
+      await hooksClaude.instalar(activar === true);
+      conversaciones.activar(hooksClaude.responde());
+      aplicarConfig();
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: e.message };
+    }
+  });
+
+  // Chats de Claude Code: responder permisos y preguntas, y escribirles.
+  ipcMain.handle('chats-estado', () => conversaciones.estado());
+  ipcMain.handle('chats-decidir', (_e, id, decision) => conversaciones.decidir(id, decision));
+  ipcMain.handle('chats-escribir', (_e, sesion, texto) => conversaciones.escribir(sesion, texto));
+  ipcMain.on('chats-cancelar', (_e, sesion) => conversaciones.cancelarMensajes(sesion));
+  ipcMain.handle('chats-abrir', (_e, { id, sesion } = {}) => chats.abrir(id ? conversaciones.pedido(id) : conversaciones.chat(sesion)).catch(() => false));
+  ipcMain.handle('chats-al-frente', () => dock.origenAlFrente('claude-desktop').catch(() => false));
   ipcMain.handle('hooks-fijar', async (_e, activar) => {
     try {
       if (activar) await hooksClaude.instalar();
       else hooksClaude.quitar();
+      conversaciones.activar(hooksClaude.responde());
       aplicarConfig(); // avisa a las vistas que cambió la conexión
       return { ok: true, instalado: hooksClaude.instalado() };
     } catch (e) {
