@@ -26,13 +26,14 @@ const vidrio = require('./servicios/vidrio');
 const temporizador = require('./servicios/temporizador');
 const notificaciones = require('./servicios/notificaciones');
 const tareas = require('./servicios/tareas');
+const voz = require('./servicios/voz');
 const { abrirAjustes } = require('./ventanas/ajustes');
 const SONIDOS = require('./modelos/sonidos');
 const costado = require('./ventanas/costado');
 const isla = require('./ventanas/isla');
 
 // Páginas de la Configuración de Windows que abren las vistas.
-const AJUSTES_WINDOWS = { wifi: 'network-wifi', bt: 'bluetooth', notificaciones: 'privacy-notifications' };
+const AJUSTES_WINDOWS = { wifi: 'network-wifi', bt: 'bluetooth', notificaciones: 'privacy-notifications', microfono: 'privacy-microphone', voz: 'speech' };
 
 function registrarIpc({ aplicarConfig, nombrePieza, sonar, enviarA }) {
   // true: la ventana recibe clics. false: los deja pasar al escritorio.
@@ -248,6 +249,27 @@ function registrarIpc({ aplicarConfig, nombrePieza, sonar, enviarA }) {
   ipcMain.handle('tareas-quitar-hechas', () => tareas.quitarHechas());
   ipcMain.handle('tareas-deshacer', () => tareas.deshacer());
   ipcMain.handle('nota-guardar', (_e, id, texto) => tareas.guardarNota(id, texto));
+
+  // Voz: una frase por vez (ver servicios/voz.js).
+  const contarA = (e) => (datos) => !e.sender.isDestroyed() && e.sender.send('voz', datos);
+  const ayudaVoz = {
+    aplicarConfig,
+    mostrarNivel: ({ tipo, ...datos }) => enviarA(tipo, 'nivel', datos),
+    alTemporizador: (estado) => enviarA('isla', 'temporizador', estado, null),
+    // true si se abre en su propia ventana; si no, es una página de la isla.
+    abrirPanel(cual) {
+      if (cual === 'ajustes') abrirAjustes();
+      else if (['calendario', 'pendientes', 'notificaciones'].includes(cual)) costado.alternar(cual, config.escala());
+      else return false;
+      return true;
+    }
+  };
+  ipcMain.handle('voz-escuchar', (e) => voz.escuchar(contarA(e)));
+  ipcMain.handle('voz-dictar', (e) => voz.dictar(contarA(e)));
+  ipcMain.handle('voz-entender', (_e, texto) => voz.entender(texto));
+  ipcMain.handle('voz-hacer', (_e, orden) => voz.hacer(orden ?? {}, ayudaVoz));
+  ipcMain.on('voz-terminar', () => voz.terminar());
+  ipcMain.on('voz-cancelar', () => voz.cancelar());
 
   // Wi-Fi y Bluetooth
   ipcMain.handle('radios-leer', () => radios.leer());

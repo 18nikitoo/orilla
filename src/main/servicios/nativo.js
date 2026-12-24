@@ -15,6 +15,7 @@ const NET = path.join(WINDOWS, 'Microsoft.NET', 'Framework64', 'v4.0.30319');
 const METADATOS = path.join(WINDOWS, 'System32', 'WinMetadata');
 const REFERENCIAS = [
   ...['System', 'System.Core', 'System.Drawing', 'System.Management', 'System.Runtime', 'System.Runtime.InteropServices.WindowsRuntime'].map((n) => path.join(NET, `${n}.dll`)),
+  path.join(NET, 'WPF', 'System.Speech.dll'),
   ...['ApplicationModel', 'Devices', 'Foundation', 'Media', 'Networking', 'Storage', 'UI'].map((n) => path.join(METADATOS, `Windows.${n}.winmd`))
 ];
 

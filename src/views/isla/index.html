@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="../../static/musica.css">
 <link rel="stylesheet" href="../../static/recordatorios.css">
 <link rel="stylesheet" href="../../static/chats.css">
+<link rel="stylesheet" href="../../static/voz.css">
 <link rel="stylesheet" href="../../static/vidrio.css">
 </head>
 <body class="oscuro">
@@ -71,6 +72,23 @@
           <button class="enviar" aria-label="Guardar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5M9 10l-4 4 4 4"/></svg></button>
         </form>
         <div class="captura-pie"><span id="captura-pista" role="status"></span><button id="captura-ver" class="enlace">Ver pendientes</button></div>
+      </div>
+    </div>
+
+    <!-- Voz: escucha, cuenta lo que hizo o pregunta si no quedó claro -->
+    <div id="voz" class="franja" inert>
+      <div class="franja-interior">
+        <div class="voz-arriba">
+          <span id="voz-onda" class="recordatorio-icono" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><svg class="voz-mic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><svg class="voz-listo" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span class="toast-textos"><b id="voz-titulo" role="status"></b><span id="voz-detalle"></span></span>
+          <button id="voz-accion" class="enlace"></button>
+        </div>
+        <form id="voz-duda" class="pregunta" autocomplete="off" hidden>
+          <input id="voz-texto" type="text" maxlength="2000" aria-label="Lo que entendió Orilla">
+        </form>
+        <div id="voz-botones" class="recordatorio-botones" hidden>
+          <button id="voz-abrir" class="boton-fuerte" hidden></button><button id="voz-a-claude" class="boton-fuerte">Preguntar a Claude</button><button id="voz-anotar" class="boton-suave">Anotar</button>
+        </div>
       </div>
     </div>
 
@@ -251,6 +269,7 @@
             <div id="destino" hidden>Para <b id="destino-nombre"></b><button id="destino-quitar" class="enlace">Quitar</button></div>
             <form id="claude-pregunta" class="pregunta" autocomplete="off">
               <input id="claude-input" type="text" placeholder="Pregúntale a Claude…" aria-label="Pregúntale a Claude" spellcheck="false">
+              <button type="button" id="claude-dictar" aria-label="Dictar" title="Dictar" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
               <button class="enviar" aria-label="Enviar">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
               </button>
@@ -314,5 +333,6 @@
 <script src="./temporizador.js"></script>
 <script src="../../static/cuando.js"></script>
 <script src="./tareas.js"></script>
+<script src="./voz.js"></script>
 </body>
 </html>

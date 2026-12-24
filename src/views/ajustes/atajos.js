@@ -7,7 +7,8 @@
     notificaciones: ['Ver notificaciones', 'Abre el panel de la derecha; otra vez lo cierra'],
     anotar: ['Anotar una tarea', 'Escribes, Enter y listo. Entiende fechas como “mañana a las 18:00”'],
     pendientes: ['Ver tus pendientes', 'Abre el panel de tareas y notas; otra vez lo cierra'],
-    calendario: ['Ver el calendario', 'El mes con tus tareas; otra vez lo cierra']
+    calendario: ['Ver el calendario', 'El mes con tus tareas; otra vez lo cierra'],
+    voz: ['Hablarle a Orilla', 'Pide algo en voz alta. El micrófono solo se abre al usarlo y tu voz no sale del equipo']
   };
   const NUMPAD_NO = /^Numpad/;
   const ESPECIALES = { Space: 'Space', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown', Insert: 'Insert' };

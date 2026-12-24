@@ -30,7 +30,7 @@ const PREDETERMINADA = {
   sonidoVolumen: 'medio',
   claudeConectado: false,
   fijadas: null, // apps de la barra; null = las de modelos/apps.js (ver servicios/dock.js)
-  atajos: { preguntar: 'Alt+Q', copiado: 'Alt+C', proyecto: 'Alt+J', notificaciones: 'Alt+N', anotar: 'Alt+T', pendientes: 'Alt+P', calendario: 'Alt+K' }, // '' = sin atajo
+  atajos: { preguntar: 'Alt+Q', copiado: 'Alt+C', proyecto: 'Alt+J', notificaciones: 'Alt+N', anotar: 'Alt+T', pendientes: 'Alt+P', calendario: 'Alt+K', voz: 'Alt+V' }, // '' = sin atajo
   temporizador: null, // ver servicios/temporizador.js
   porEnviar: [], // mensajes a un chat de Claude, ver servicios/conversaciones.js
   // Estado de la barra de Windows antes de que Orilla la escondiera (para devolverlo igual).
