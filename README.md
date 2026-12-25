@@ -103,4 +103,8 @@ npm start
 
 Está en sus primeras versiones y se probó en un solo computador. Falta probarla con dos pantallas. Si algo falla, [cuéntalo aquí](https://github.com/18nikitoo/orilla/issues).
 
+## Derechos
+
+© 2026 18nikitoo. Todos los derechos reservados. Puedes usar Orilla gratis y revisar su código, pero no copiarlo, modificarlo ni distribuirlo sin permiso. [Lee las condiciones](LICENSE).
+
 Orilla es un proyecto independiente. No está hecho ni respaldado por Anthropic. Claude y Claude Code son marcas de Anthropic.

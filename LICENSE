@@ -1,0 +1,33 @@
+Orilla
+Copyright (c) 2026 18nikitoo. Todos los derechos reservados.
+
+El código de Orilla está a la vista para que cualquiera pueda revisarlo. No es
+software de código abierto.
+
+Puedes:
+- Descargar, instalar y usar gratis la versión oficial de Orilla.
+- Leer el código, y compilarlo y ejecutarlo en tu equipo para revisarlo.
+- Proponer cambios en https://github.com/18nikitoo/orilla.
+
+Sin permiso previo y por escrito del autor, no puedes:
+- Copiar, modificar, publicar o distribuir el código, el diseño, las imágenes o
+  la mascota, completos o en parte, ni usarlos en otro producto.
+- Vender Orilla o una versión derivada de ella.
+- Distribuir el instalador desde otro sitio.
+- Usar el nombre, el ícono o la mascota de Orilla para presentar otro producto.
+
+Esto no limita los derechos que te dan la ley o las condiciones de GitHub. Los
+componentes de terceros, como Electron, conservan sus propias licencias. Claude y
+Claude Code son marcas de Anthropic.
+
+Orilla se entrega tal como está, sin garantías de ningún tipo. En la medida en que
+la ley lo permita, el autor no responde por daños derivados de su uso.
+
+Para pedir permiso: https://github.com/18nikitoo/orilla/issues
+
+---
+
+English summary (the Spanish text above prevails): All rights reserved. The source
+is published for review only. You may install and use the official release for free
+and build the code locally to review it. You may not copy, modify, redistribute or
+sell it, or reuse its design, artwork or name, without prior written permission.

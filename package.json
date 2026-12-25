@@ -14,5 +14,6 @@
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
   },
-  "author": "Orilla"
+  "author": "Orilla",
+  "license": "SEE LICENSE IN LICENSE"
 }
