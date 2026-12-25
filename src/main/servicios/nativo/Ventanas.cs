@@ -68,10 +68,10 @@ public static class OrillaVentanas {
   static readonly Dictionary<string, string> programas = new Dictionary<string, string>();
   static string Programa(string exe) {
     string n;
-    if (programas.TryGetValue(exe, out n)) return n;
+    lock (programas) if (programas.TryGetValue(exe, out n)) return n;
     try { n = FileVersionInfo.GetVersionInfo(exe).FileDescription; } catch { }
     if (string.IsNullOrWhiteSpace(n)) n = Path.GetFileNameWithoutExtension(exe);
-    return programas[exe] = n.Trim();
+    lock (programas) return programas[exe] = n.Trim();
   }
 
   // ¿Es una ventana de verdad, de las que irían en la barra de tareas? ex: su estilo.

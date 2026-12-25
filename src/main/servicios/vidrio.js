@@ -26,4 +26,7 @@ async function foto(win, zona, forzar) {
   return r.igual ? { igual: true } : { jpg: Buffer.from(r.jpg, 'base64'), claro: r.claro, oscuro: r.oscuro };
 }
 
-module.exports = { foto, excluir };
+// Ids de las piezas de Orilla, para no ofrecerlas como ventanas.
+const piezas = () => [...superpuestas].filter((w) => !w.isDestroyed()).map(manejador);
+
+module.exports = { foto, excluir, piezas };

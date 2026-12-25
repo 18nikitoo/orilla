@@ -90,6 +90,12 @@ async function estado() {
   return ultimas;
 }
 
+// Alt + Tab: la app de cada ventana, en el mismo orden. Si la lista del menú Inicio
+// aún no está leída no la espera: ahí importa más aparecer al instante.
+let inicioListo = [];
+const preparar = () => apps.todas().then((l) => { inicioListo = l; });
+const describir = (ventanas) => ventanas.map((v) => deVentana(v, inicioListo));
+
 // Apps que corren de fondo: [{ id, nombre }]
 async function deFondo() {
   const [lista, inicio] = await Promise.all([sistema.deFondo(), apps.todas()]);
@@ -189,4 +195,4 @@ function ordenar(ids) {
   guardar(lista.sort((a, b) => lugar(a) - lugar(b)));
 }
 
-module.exports = { estado, deFondo, porAppId, icono, abrir, tocar, traer, traerOrigen, origenAlFrente, cerrar, fijar, estaFijada, fijarDeInicio, quitar, ordenar };
+module.exports = { estado, preparar, describir, deFondo, porAppId, icono, abrir, tocar, traer, traerOrigen, origenAlFrente, cerrar, fijar, estaFijada, fijarDeInicio, quitar, ordenar };

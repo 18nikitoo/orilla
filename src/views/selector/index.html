@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>Cambiar de ventana</title>
+<link rel="stylesheet" href="../../static/tema.css">
+<link rel="stylesheet" href="../../static/selector.css">
+<link rel="stylesheet" href="../../static/vidrio.css">
+</head>
+<body class="oscuro">
+<div class="marco">
+  <section id="isla" aria-label="Cambiar de ventana">
+    <div class="interior">
+      <header class="cabecera">
+        <span id="cuantas"></span>
+        <b id="hora"></b>
+        <span>Suelta Alt para abrir</span>
+      </header>
+      <div id="ventanas" class="ventanas" role="listbox" aria-label="Ventanas abiertas"></div>
+    </div>
+  </section>
+</div>
+<script src="../../static/aplicar-config.js"></script>
+<script src="../../static/icono-web.js"></script>
+<script src="../../static/vidrio.js"></script>
+<script src="./selector.js"></script>
+</body>
+</html>

@@ -48,6 +48,7 @@ public static class OrillaPrograma {
     Abrir("cambios", ApartmentState.MTA, OrillaCambios.Atender);
     Abrir("fondo", ApartmentState.STA, OrillaFondo.Atender);
     Abrir("vidrio", ApartmentState.STA, OrillaVidrio.Atender);
+    Abrir("selector", ApartmentState.STA, OrillaSelector.Atender);
     Responder("0", new OrillaDatos { { "ok", true } }); // listo
 
     string linea;

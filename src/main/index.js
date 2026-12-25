@@ -27,6 +27,7 @@ const portapapeles = require('./servicios/portapapeles');
 const ayudante = require('./servicios/ayudante');
 const temporizador = require('./servicios/temporizador');
 const tareas = require('./servicios/tareas');
+const selector = require('./servicios/selector');
 
 const modoCaptura = process.argv.includes('--captura');
 // `npm run restaurar-barra`: devuelve la barra de Windows si Orilla se cerró de golpe.
@@ -79,6 +80,7 @@ function aplicarConfig() {
   }
   if (!modoCaptura) barraWindows.aplicar().catch((e) => console.warn('[orilla] barra de Windows:', e));
   oirTeclas();
+  if (!modoCaptura) selector.aplicar();
   limite.revisar();
   if (!modoCaptura) fondo.actualizar().catch((e) => console.warn('[orilla] fondo:', e.message));
   const datos = config.paraVistas();
@@ -107,7 +109,13 @@ if (modoRestaurar || modoDesinstalar) {
       enviarA: (nombre, canal, datos) => ventanas[nombre]?.isDestroyed() === false && ventanas[nombre].webContents.send(canal, datos),
       sonar: (nombre, valor) => ventanas.isla?.isDestroyed() === false && ventanas.isla.webContents.send('sonar', nombre, valor)
     });
-    ayudante.iniciar({ alListo: oirTeclas, alCambio: mostrarNivel });
+    ayudante.iniciar({
+      alListo: () => {
+        oirTeclas();
+        if (!modoCaptura) selector.aplicar();
+      },
+      alCambio: (c) => (c.tipo === 'selector' ? selector.recibir(c) : mostrarNivel(c))
+    });
     // Avisos de Claude Code: se reenvían a todas las vistas.
     avisos.iniciar((estado, nuevo) => {
       for (const win of BrowserWindow.getAllWindows()) win.webContents.send('avisos', estado, nuevo);
@@ -135,6 +143,7 @@ if (modoRestaurar || modoDesinstalar) {
       return;
     }
     barraWindows.aplicar().catch((e) => console.warn('[orilla] barra de Windows:', e));
+    selector.iniciar();
     cursor.vigilar([
       { win: ventanas.isla, lado: 'arriba' },
       { win: ventanas.volumen, lado: 'izq' },

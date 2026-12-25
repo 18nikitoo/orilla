@@ -7,7 +7,8 @@ const vidrio = require('../servicios/vidrio');
 
 const PRELOAD = path.join(__dirname, '..', '..', 'preload', 'index.js');
 
-function crearSuperpuesta({ x, y, width, height, vista, query = {} }) {
+// escondida: no aparece al cargar, sino cuando quien la creó la muestre.
+function crearSuperpuesta({ x, y, width, height, vista, query = {}, escondida = false }) {
   const win = new BrowserWindow({
     x, y, width, height,
     frame: false,
@@ -29,7 +30,7 @@ function crearSuperpuesta({ x, y, width, height, vista, query = {} }) {
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setIgnoreMouseEvents(true);
   win.loadFile(path.join(__dirname, '..', '..', 'views', vista, 'index.html'), { query });
-  win.once('ready-to-show', () => win.showInactive());
+  if (!escondida) win.once('ready-to-show', () => win.showInactive());
 
   // Al perder el foco (clic fuera), el renderer cierra lo que tenga abierto.
   win.on('blur', () => win.webContents.send('fuera'));

@@ -18,6 +18,7 @@ const PREDETERMINADA = {
   piezas: { isla: true, volumen: true, brillo: true, barra: true },
   ocultarBarraWindows: true,
   mostrarTrabajando: true,
+  selector: true, // Alt + Tab de Orilla (servicios/selector.js)
   // Cuándo se ven: 'fija' siempre, 'inteligente' si nada las tapa, 'oculta' al tocar el borde.
   islaModo: 'inteligente',
   barraModo: 'fija',
@@ -73,7 +74,7 @@ function fijar(parcial = {}) {
   if (typeof parcial.ocultarBarraWindows === 'boolean') c.ocultarBarraWindows = parcial.ocultarBarraWindows;
   for (const k of ['islaModo', 'barraModo']) if (MODOS.includes(parcial[k])) c[k] = parcial[k];
   for (const [k, valores] of Object.entries(SONIDO)) if (valores.includes(parcial[k])) c[k] = parcial[k];
-  for (const k of ['vidrio', 'horaViaja', 'limiteBarra', 'avisarActualizaciones']) if (typeof parcial[k] === 'boolean') c[k] = parcial[k];
+  for (const k of ['selector', 'vidrio', 'horaViaja', 'limiteBarra', 'avisarActualizaciones']) if (typeof parcial[k] === 'boolean') c[k] = parcial[k];
   if (typeof parcial.mostrarTrabajando === 'boolean') c.mostrarTrabajando = parcial.mostrarTrabajando;
   if (parcial.piezas) {
     for (const k of Object.keys(c.piezas)) {

@@ -29,6 +29,7 @@ function pintar(c) {
   $('#ocultar-barra').checked = !!c.ocultarBarraWindows;
 
   $('#vidrio').checked = !!c.vidrio;
+  $('#selector').checked = !!c.selector;
   $('#limite-barra').checked = !!c.limiteBarra;
   $('#avisar-actualizaciones').checked = !!c.avisarActualizaciones;
   $('#hora-viaja').checked = !!c.horaViaja;
@@ -56,6 +57,7 @@ for (const i of $$('[data-pieza]')) {
   i.addEventListener('change', () => fijar({ piezas: { [i.dataset.pieza]: i.checked } }));
 }
 $('#limite-barra').addEventListener('change', (e) => fijar({ limiteBarra: e.target.checked }));
+$('#selector').addEventListener('change', (e) => fijar({ selector: e.target.checked }));
 $('#hora-viaja').addEventListener('change', (e) => fijar({ horaViaja: e.target.checked }));
 $('#avisar-actualizaciones').addEventListener('change', (e) => fijar({ avisarActualizaciones: e.target.checked }));
 $('#vidrio').addEventListener('change', (e) => fijar({ vidrio: e.target.checked }));

@@ -1,0 +1,34 @@
+/* Alt + Tab: la isla se abre hacia los lados. Las medidas también están en
+   main/ventanas/selector.js, que calcula el tamaño de la ventana. */
+.marco { position: fixed; inset: 0; display: flex; justify-content: center; padding: 0 18px; opacity: 0; transition: opacity .12s linear; }
+body.visible .marco { opacity: 1; transition: none; }
+#isla { position: relative; isolation: isolate; width: 244px; height: 36px; border-radius: 0 0 18px 18px; background: var(--panel); transition: width .16s var(--curva), height .16s var(--curva), border-radius .16s; }
+body.abierto #isla { width: 100%; height: 100%; border-radius: 0 0 26px 26px; transition-duration: .22s; }
+/* Curvas que la unen al borde de la pantalla */
+#isla::before, #isla::after { content: ""; position: absolute; top: 0; width: 18px; height: 18px; pointer-events: none; }
+#isla::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--panel) 18px); }
+#isla::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 17.5px, var(--panel) 18px); }
+body.con-vidrio #isla::before, body.con-vidrio #isla::after { display: none; }
+
+.interior { position: absolute; inset: 0; display: grid; grid-template-rows: 40px 1fr; justify-items: center; overflow: hidden; border-radius: inherit; }
+.cabecera { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 0 20px; font-size: 12px; font-weight: 600; color: var(--suave); white-space: nowrap; }
+.cabecera b { font-size: 15px; font-weight: 700; color: var(--texto); font-variant-numeric: tabular-nums; }
+.cabecera span:last-child { text-align: right; }
+.cabecera span, .ventanas { opacity: 0; transition: opacity .1s linear; }
+body.abierto :is(.cabecera span, .ventanas) { opacity: 1; transition: opacity .16s linear .05s; }
+
+.ventanas { display: grid; grid-template-columns: repeat(var(--columnas, 1), 184px); grid-auto-rows: 146px; gap: 10px; align-self: start; max-height: 458px; overflow: hidden; }
+.tarjeta { display: grid; grid-template-rows: 102px 22px; gap: 6px; padding: 8px; border: 0; border-radius: 16px; background: var(--tile); color: var(--texto); text-align: left; cursor: pointer; }
+.tarjeta:hover { background: var(--tile-hover); }
+.tarjeta[aria-selected="true"] { background: var(--acento); color: var(--sobre-acento); }
+
+.vista { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: var(--tile); }
+.foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.foto.entera { object-fit: contain; object-position: 50% 50%; }
+.con-foto .grande { visibility: hidden; }
+.pie { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.icono { flex: none; display: grid; place-items: center; width: 20px; height: 20px; font-size: 13px; font-weight: 700; }
+.icono img { width: 100%; height: 100%; object-fit: contain; border-radius: 5px; }
+.icono.grande { width: 44px; height: 44px; font-size: 24px; }
+.icono.grande img { border-radius: 11px; }

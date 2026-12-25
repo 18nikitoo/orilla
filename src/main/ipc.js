@@ -32,6 +32,7 @@ const { abrirAjustes, ajustesAtras } = require('./ventanas/ajustes');
 const SONIDOS = require('./modelos/sonidos');
 const costado = require('./ventanas/costado');
 const isla = require('./ventanas/isla');
+const selector = require('./servicios/selector');
 
 // Páginas de la Configuración de Windows que abren las vistas.
 const AJUSTES_WINDOWS = { wifi: 'network-wifi', bt: 'bluetooth', notificaciones: 'privacy-notifications' };
@@ -54,6 +55,7 @@ function registrarIpc({ aplicarConfig, nombrePieza, sonar, enviarA }) {
     const win = BrowserWindow.fromWebContents(e.sender);
     if (win) foco.devolver(win);
   });
+  ipcMain.on('selector-elegir', (_e, h) => selector.elegir(String(h)));
   ipcMain.on('cerrar-ventana', (e) => BrowserWindow.fromWebContents(e.sender)?.close());
 
   // Configuración de Orilla (tuerca) y de Windows.

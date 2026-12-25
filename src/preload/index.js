@@ -115,6 +115,13 @@ contextBridge.exposeInMainWorld('orilla', {
   alRecordatorio: (fn) => ipcRenderer.on('recordatorio', (_e, r) => fn(r)),
   islaLista: () => ipcRenderer.send('isla-lista'),
 
+  // Alt + Tab: qué mostrar (null al cerrar), cuál está elegida y cada miniatura.
+  selector: {
+    alCambiar: (fn) => ipcRenderer.on('selector', (_e, datos) => fn(datos)),
+    alElegir: (fn) => ipcRenderer.on('selector-indice', (_e, i) => fn(i)),
+    alFoto: (fn) => ipcRenderer.on('selector-foto', (_e, f) => fn(f)),
+    elegir: (h) => ipcRenderer.send('selector-elegir', h)
+  },
   vidrio: (zona, forzar) => ipcRenderer.invoke('vidrio', zona, !!forzar),
   musica: {
     leer: () => ipcRenderer.invoke('musica-leer'),

@@ -17,6 +17,7 @@
 - **Sonidos** suaves, en tres estilos o apagados.
 - **Volumen y brillo** en los bordes izquierdo y derecho.
 - **Barra de apps** flotante con menú de Inicio y buscador.
+- **Alt + Tab propio:** tus ventanas en miniatura, desde el menú superior. Se puede apagar.
 - **Fondo de pantalla** de píxeles que cambia entre noche y día según el tema.
 - **Tema claro y oscuro**, efecto vidrio y cuatro colores de acento.
 

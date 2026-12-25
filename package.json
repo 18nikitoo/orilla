@@ -1,6 +1,6 @@
 {
   "name": "orilla",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Orilla, escritorio para Windows centrado en Claude: menú superior, volumen, brillo y barra de tareas",
   "main": "src/main/index.js",
