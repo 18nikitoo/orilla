@@ -232,6 +232,14 @@ div.fila { cursor: default; }
 }
 .chip.activo { background: var(--acento); color: var(--sobre-acento); }
 
+/* Código de un uso, si la página lo da */
+.sesion-ayuda { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.sesion-ayuda[hidden], #sesion-codigo[hidden] { display: none; }
+#sesion-tengo { padding: 0; border: 0; background: none; color: var(--acento-texto, var(--acento)); font: 600 12px var(--fuente); cursor: pointer; }
+#sesion-codigo { width: 100%; display: flex; gap: 8px; }
+#sesion-texto { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid var(--borde); border-radius: 11px; background: var(--tile); color: var(--texto); font: 500 13px var(--fuente); outline: 0; user-select: text; }
+#sesion-texto:focus { border-color: var(--acento); }
+
 /* Acerca de */
 .acerca { padding-top: 40px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
 .acerca h2 { margin: 6px 0 0; font-size: 22px; }

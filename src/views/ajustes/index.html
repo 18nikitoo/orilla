@@ -182,7 +182,16 @@
         </div>
         <div class="acciones-claude">
           <span id="claude-chip" class="chip">Sin conectar</span>
+          <button id="sesion-cancelar" class="secundario" hidden>Cancelar</button>
           <button id="sesion-iniciar" class="primario">Iniciar sesión</button>
+        </div>
+        <div id="sesion-ayuda" class="sesion-ayuda" hidden>
+          <button id="sesion-tengo" class="enlace">La página me dio un código</button>
+          <form id="sesion-codigo" autocomplete="off" hidden>
+            <input id="sesion-texto" type="text" maxlength="2000" spellcheck="false" placeholder="Pega aquí el código" aria-label="Código de Claude" aria-describedby="sesion-error">
+            <button class="primario">Listo</button>
+          </form>
+          <p id="sesion-error" class="error" role="alert" hidden>Ese código no sirvió. Cópialo completo y pégalo otra vez.</p>
         </div>
       </div>
 
@@ -268,6 +277,7 @@
 <script src="../../static/vidrio.js"></script>
 <script src="../../static/mascota.js"></script>
 <script src="./ajustes.js"></script>
+<script src="./sesion.js"></script>
 <script src="./actualizacion.js"></script>
 <script src="./atajos.js"></script>
 <script src="./paginas.js"></script>

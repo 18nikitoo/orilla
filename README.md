@@ -38,11 +38,11 @@ Se cambian en Configuración, Atajos.
 
 ## Cómo instalarla
 
-1. Descarga `Orilla-Instalador-0.2.0.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
+1. Descarga `Orilla-Instalador-0.2.1.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
 2. Ábrelo. Windows mostrará el aviso **"Windows protegió su PC"**.
 3. Toca **Más información** y luego **Ejecutar de todas formas**.
 
-Desde la 0.2.0, Orilla te avisa cuando hay una versión nueva y se actualiza con un botón. Si tienes una anterior, instala esta encima: tus ajustes se conservan.
+Desde la 0.2.1, Orilla te avisa cuando hay una versión nueva y se actualiza con un botón. Si tienes una anterior, instala esta encima: tus ajustes se conservan.
 
 No pide permisos de administrador. Necesitas Windows 11 de 64 bits; las funciones de Claude necesitan además [Claude Code](https://code.claude.com) con tu cuenta.
 
@@ -57,13 +57,13 @@ No tienes que confiar a ciegas:
 - **Comprueba que el archivo es el original.** En PowerShell, dentro de la carpeta Descargas:
 
   ```powershell
-  Get-FileHash .\Orilla-Instalador-0.2.0.exe
+  Get-FileHash .\Orilla-Instalador-0.2.1.exe
   ```
 
   El resultado debe ser:
 
   ```
-  7E03117CE2429F4896CB4406F1DA65B28E3E72FA1CE89F893031149B65002CD3
+  38167B38B26014B3EA2621A003544DF18FE3ACA1F66F470D57367E8D7D779C81
   ```
 
 - Si tu antivirus dice que encontró una amenaza concreta, no lo desactives: [avísame aquí](https://github.com/18nikitoo/orilla/issues).

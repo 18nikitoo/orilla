@@ -50,19 +50,6 @@ function sesion() {
   });
 }
 
-// Abre una consola con el inicio de sesión oficial (sigue en el navegador).
-function iniciarSesion() {
-  const exe = ejecutable();
-  if (!exe) return false;
-  spawn('cmd.exe', ['/d', '/c', `start "Iniciar sesion en Claude" "${exe}" auth login --claudeai`], {
-    env: entorno(),
-    windowsVerbatimArguments: true,
-    windowsHide: true,
-    stdio: 'ignore'
-  });
-  return true;
-}
-
 // Para la terminal que usa la persona: se respeta su configuración y solo se quita
 // lo que deja otra sesión de Claude Code cuando Orilla se abrió desde ella.
 function entornoUsuario() {
@@ -173,4 +160,4 @@ function cancelar() {
   actual = null;
 }
 
-module.exports = { ejecutable, entornoUsuario, armarTexto, sesion, iniciarSesion, preguntar, cancelar, consumo, cancelarConsumo };
+module.exports = { ejecutable, entorno, entornoUsuario, armarTexto, sesion, preguntar, cancelar, consumo, cancelarConsumo };

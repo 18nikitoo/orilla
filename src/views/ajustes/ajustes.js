@@ -139,38 +139,7 @@ $('#hooks-activar').addEventListener('click', () => fijarHooks(true));
 $('#hooks-cancelar').addEventListener('click', () => (hooksConfirmar.hidden = true));
 pintarHooks();
 
-// --- Cuenta de Claude (sesión oficial de Claude Code) ---
-let sesionIniciada = false;
-async function pintarSesion() {
-  const r = await window.orilla?.sesion();
-  if (!r) return;
-  sesionIniciada = r.iniciada;
-  const chip = $('#claude-chip');
-  const boton = $('#sesion-iniciar');
-  chip.textContent = r.iniciada ? 'Conectada' : r.instalado ? 'Sin conectar' : 'Falta Claude Code';
-  chip.classList.toggle('activo', r.iniciada);
-  boton.hidden = r.iniciada;
-  boton.disabled = !r.instalado;
-  boton.textContent = 'Iniciar sesión';
-  $('#claude-texto').textContent = r.iniciada
-    ? 'Ya puedes preguntarle a Claude desde el menú superior. Usa tu plan de Claude, sin clave de API.'
-    : r.instalado
-      ? 'Inicia sesión con tu cuenta en la página oficial de Claude, sin clave de API. Orilla nunca ve tu contraseña.'
-      : 'Para conectar tu cuenta necesitas tener Claude Code instalado en este equipo.';
-}
-$('#sesion-iniciar').addEventListener('click', async () => {
-  if (await window.orilla?.iniciarSesion()) {
-    $('#sesion-iniciar').textContent = 'Abrir otra vez';
-    $('#claude-chip').textContent = 'Esperando…';
-    $('#claude-texto').textContent = 'Termina de iniciar sesión en tu navegador. Esta ventana se actualiza sola.';
-  }
-});
 $('#mostrar-trabajando').addEventListener('change', (e) => fijar({ mostrarTrabajando: e.target.checked }));
-pintarSesion();
-window.orilla?.alConfig(() => {
-  if (!sesionIniciada) pintarSesion();
-});
-
 // Mascota en "Acerca de": al tocarla salta un rato.
 const mascota = window.Mascota?.crear('quieto');
 if (mascota) {

@@ -246,7 +246,11 @@
     if (abajo) textoRespuesta.scrollTop = textoRespuesta.scrollHeight;
   });
   $('#respuesta-detener').addEventListener('click', () => window.orilla?.cancelarPregunta());
-  $('#respuesta-sesion').addEventListener('click', () => window.orilla?.iniciarSesion());
+  $('#respuesta-sesion').addEventListener('click', () => {
+    // Ahí se ve en qué va y, si hace falta, se pega el código.
+    window.orilla?.abrirAjustes('claude');
+    window.orilla?.iniciarSesion();
+  });
   $('#respuesta-copiar').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(textoRespuesta.textContent);

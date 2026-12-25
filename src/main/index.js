@@ -14,6 +14,7 @@ const config = require('./servicios/config');
 const barraWindows = require('./servicios/barra-windows');
 const claudeCli = require('./servicios/claude-cli');
 const limite = require('./servicios/limite');
+const sesion = require('./servicios/sesion');
 const avisos = require('./servicios/avisos');
 const hooksClaude = require('./servicios/hooks-claude');
 const conversaciones = require('./servicios/conversaciones');
@@ -193,6 +194,7 @@ if (modoRestaurar || modoDesinstalar) {
     sistema.cerrar();
     ayudante.cerrar();
     claudeCli.cancelar();
+    sesion.cancelar();
     limite.cerrar();
     actualizacion.cerrar();
     avisos.cerrar();

@@ -38,4 +38,9 @@ function abrirAjustes(seccion = '') {
   return win;
 }
 
-module.exports = { abrirAjustes };
+// Deja de estar encima, para no tapar el navegador.
+function ajustesAtras() {
+  if (win && !win.isDestroyed()) win.setAlwaysOnTop(false);
+}
+
+module.exports = { abrirAjustes, ajustesAtras };

@@ -11,6 +11,7 @@ const energia = require('./servicios/energia');
 const claude = require('./servicios/claude');
 const claudeCli = require('./servicios/claude-cli');
 const limite = require('./servicios/limite');
+const sesion = require('./servicios/sesion');
 const avisos = require('./servicios/avisos');
 const chats = require('./servicios/chats');
 const conversaciones = require('./servicios/conversaciones');
@@ -27,7 +28,7 @@ const vidrio = require('./servicios/vidrio');
 const temporizador = require('./servicios/temporizador');
 const notificaciones = require('./servicios/notificaciones');
 const tareas = require('./servicios/tareas');
-const { abrirAjustes } = require('./ventanas/ajustes');
+const { abrirAjustes, ajustesAtras } = require('./ventanas/ajustes');
 const SONIDOS = require('./modelos/sonidos');
 const costado = require('./ventanas/costado');
 const isla = require('./ventanas/isla');
@@ -94,20 +95,18 @@ function registrarIpc({ aplicarConfig, nombrePieza, sonar, enviarA }) {
 
   // Sesión de Claude Code: el usuario entra con su cuenta en la página oficial.
   ipcMain.handle('sesion-estado', () => claudeCli.sesion());
-  let esperandoSesion = null;
-  ipcMain.handle('sesion-iniciar', (e) => {
-    if (!claudeCli.iniciarSesion()) return false;
+  ipcMain.handle('sesion-progreso', () => sesion.estado());
+  ipcMain.handle('sesion-iniciar', () => {
+    const ok = sesion.iniciar((estado) => {
+      for (const w of BrowserWindow.getAllWindows()) w.webContents.send('sesion', estado);
+      if (estado.fase === 'quieta') aplicarConfig(); // las vistas vuelven a preguntar si hay sesión
+    });
     // Configuración deja de estar encima para no tapar el navegador.
-    BrowserWindow.fromWebContents(e.sender)?.setAlwaysOnTop(false);
-    clearInterval(esperandoSesion);
-    const hasta = Date.now() + 5 * 60e3;
-    esperandoSesion = setInterval(async () => {
-      const s = await claudeCli.sesion();
-      if (s.iniciada) aplicarConfig(); // las vistas vuelven a preguntar el estado
-      if (s.iniciada || Date.now() > hasta) clearInterval(esperandoSesion);
-    }, 4000);
-    return true;
+    if (ok) ajustesAtras();
+    return ok;
   });
+  ipcMain.handle('sesion-codigo', (_e, codigo) => sesion.entregarCodigo(codigo));
+  ipcMain.on('sesion-cancelar', () => sesion.cancelar());
 
   // Preguntas rápidas del panel superior.
   ipcMain.handle('preguntar', (e, texto, historial, copiado) => {
