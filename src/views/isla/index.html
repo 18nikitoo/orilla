@@ -74,6 +74,20 @@
       </div>
     </div>
 
+    <!-- Hay una versión nueva de Orilla -->
+    <div id="actualizacion" class="franja" inert>
+      <div class="franja-interior">
+        <div class="recordatorio-arriba">
+          <span class="recordatorio-icono"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></span>
+          <span class="toast-textos"><b id="actualizacion-titulo" role="status"></b><span id="actualizacion-detalle"></span></span>
+        </div>
+        <progress id="actualizacion-avance" max="100" value="0" aria-label="Descarga" hidden></progress>
+        <div id="actualizacion-botones" class="recordatorio-botones">
+          <button id="actualizacion-si" class="boton-fuerte">Actualizar</button><button id="actualizacion-no" class="boton-suave">Después</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Claude Code pide permiso o pregunta algo -->
     <div id="solicitud" class="franja" role="alertdialog" aria-labelledby="solicitud-titulo" aria-describedby="solicitud-detalle" inert>
       <div class="franja-interior">
@@ -314,5 +328,6 @@
 <script src="./temporizador.js"></script>
 <script src="../../static/cuando.js"></script>
 <script src="./tareas.js"></script>
+<script src="./actualizacion.js"></script>
 </body>
 </html>

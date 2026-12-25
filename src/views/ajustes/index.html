@@ -253,6 +253,12 @@
         <p class="ayuda">Tócala para verla saltar.</p>
         <p id="version" class="ayuda"></p>
       </div>
+      <div id="actualizacion-ajustes" class="grupo" hidden>
+        <div class="filas">
+          <div class="fila"><span><b>Actualizaciones</b><small id="actualizacion-estado" role="status"></small></span><button id="actualizar" class="secundario">Buscar actualizaciones</button></div>
+          <label class="fila"><span><b>Avisarme de versiones nuevas</b><small>Orilla le pregunta a GitHub cuál es la última. No envía datos tuyos ni instala nada sin que lo pidas.</small></span><input type="checkbox" class="interruptor" id="avisar-actualizaciones"></label>
+        </div>
+      </div>
     </section>
   </main>
 </div>
@@ -262,6 +268,7 @@
 <script src="../../static/vidrio.js"></script>
 <script src="../../static/mascota.js"></script>
 <script src="./ajustes.js"></script>
+<script src="./actualizacion.js"></script>
 <script src="./atajos.js"></script>
 <script src="./paginas.js"></script>
 </body>

@@ -30,6 +30,7 @@ function pintar(c) {
 
   $('#vidrio').checked = !!c.vidrio;
   $('#limite-barra').checked = !!c.limiteBarra;
+  $('#avisar-actualizaciones').checked = !!c.avisarActualizaciones;
   $('#hora-viaja').checked = !!c.horaViaja;
   $('#fondo-boton').textContent = c.fondoOrilla ? 'Volver al mío' : 'Usar este';
   $('#fondo-boton').dataset.poner = c.fondoOrilla ? '' : 'si';
@@ -56,6 +57,7 @@ for (const i of $$('[data-pieza]')) {
 }
 $('#limite-barra').addEventListener('change', (e) => fijar({ limiteBarra: e.target.checked }));
 $('#hora-viaja').addEventListener('change', (e) => fijar({ horaViaja: e.target.checked }));
+$('#avisar-actualizaciones').addEventListener('change', (e) => fijar({ avisarActualizaciones: e.target.checked }));
 $('#vidrio').addEventListener('change', (e) => fijar({ vidrio: e.target.checked }));
 $('#fondo-boton').addEventListener('click', async (e) => {
   const b = e.currentTarget;
@@ -69,7 +71,6 @@ $('#ocultar-barra').addEventListener('change', (e) => fijar({ ocultarBarraWindow
 const pintarArranque = (a) => {
   $('#fila-arranque').hidden = !a?.disponible;
   $('#arranque').checked = !!a?.activo;
-  if (a?.version) $('#version').textContent = `Versión ${a.version}`;
 };
 window.orilla?.arranque().then(pintarArranque);
 $('#arranque').addEventListener('change', async (e) => pintarArranque(await window.orilla.fijarArranque(e.target.checked)));

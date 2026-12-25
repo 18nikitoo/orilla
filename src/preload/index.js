@@ -37,6 +37,12 @@ contextBridge.exposeInMainWorld('orilla', {
   fijarFondo: (poner) => ipcRenderer.invoke('fondo-fijar', !!poner),
   arranque: () => ipcRenderer.invoke('arranque-estado'),
   fijarArranque: (activo) => ipcRenderer.invoke('arranque-fijar', !!activo),
+  actualizacion: {
+    estado: () => ipcRenderer.invoke('actualizacion-estado'),
+    buscar: () => ipcRenderer.invoke('actualizacion-buscar'),
+    instalar: () => ipcRenderer.invoke('actualizacion-instalar'),
+    alCambiar: (fn) => ipcRenderer.on('actualizacion', (_e, estado, extra) => fn(estado, extra))
+  },
   salir: () => ipcRenderer.send('salir'),
   sesion: () => ipcRenderer.invoke('sesion-estado'),
   iniciarSesion: () => ipcRenderer.invoke('sesion-iniciar'),

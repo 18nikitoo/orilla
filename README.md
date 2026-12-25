@@ -9,6 +9,12 @@
 
 - **Menú superior:** hora, batería, Wi-Fi, Bluetooth, música, calendario y temporizador.
 - **Claude a mano:** pregúntale desde cualquier app y recibe un aviso cuando Claude Code termina, pide permiso o espera tu respuesta. Cada aviso te lleva a su chat.
+- **Tareas y notas:** anota con un atajo, escribe la fecha como la dirías y recibe el recordatorio a su hora.
+- **Calendario** del mes con tus tareas, que puedes arrastrar de un día a otro.
+- **Tu límite de Claude** en la barra: cuánto llevas usado y cuándo se renueva.
+- **Responder a Claude Code** desde el menú superior: permisos, preguntas y mensajes. Viene apagado.
+- **Accesos directos a páginas web** en la barra.
+- **Sonidos** suaves, en tres estilos o apagados.
 - **Volumen y brillo** en los bordes izquierdo y derecho.
 - **Barra de apps** flotante con menú de Inicio y buscador.
 - **Fondo de pantalla** de píxeles que cambia entre noche y día según el tema.
@@ -22,6 +28,9 @@
 | `Alt + C` | Preguntar sobre lo que copiaste |
 | `Alt + J` | Abrir Claude Code en un proyecto |
 | `Alt + N` | Ver las notificaciones |
+| `Alt + T` | Anotar una tarea |
+| `Alt + P` | Ver tus pendientes |
+| `Alt + K` | Ver el calendario |
 
 Se cambian en Configuración, Atajos.
 
@@ -29,9 +38,11 @@ Se cambian en Configuración, Atajos.
 
 ## Cómo instalarla
 
-1. Descarga `Orilla-Instalador-0.1.3.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
+1. Descarga `Orilla-Instalador-0.2.0.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
 2. Ábrelo. Windows mostrará el aviso **"Windows protegió su PC"**.
 3. Toca **Más información** y luego **Ejecutar de todas formas**.
+
+Desde la 0.2.0, Orilla te avisa cuando hay una versión nueva y se actualiza con un botón. Si tienes una anterior, instala esta encima: tus ajustes se conservan.
 
 No pide permisos de administrador. Necesitas Windows 11 de 64 bits; las funciones de Claude necesitan además [Claude Code](https://code.claude.com) con tu cuenta.
 
@@ -46,13 +57,13 @@ No tienes que confiar a ciegas:
 - **Comprueba que el archivo es el original.** En PowerShell, dentro de la carpeta Descargas:
 
   ```powershell
-  Get-FileHash .\Orilla-Instalador-0.1.3.exe
+  Get-FileHash .\Orilla-Instalador-0.2.0.exe
   ```
 
   El resultado debe ser:
 
   ```
-  571BA520E99CCEC0EBD9B5C6C3CC62155503E1ECA52F7202405E515613C9F13A
+  7E03117CE2429F4896CB4406F1DA65B28E3E72FA1CE89F893031149B65002CD3
   ```
 
 - Si tu antivirus dice que encontró una amenaza concreta, no lo desactives: [avísame aquí](https://github.com/18nikitoo/orilla/issues).
@@ -66,9 +77,10 @@ Si tienes activado el **Control inteligente de aplicaciones** de Windows 11, pue
 - **Fondo de pantalla:** solo si lo eliges, y puedes volver al tuyo.
 - **Pantalla:** el efecto vidrio lee lo que hay detrás para desenfocarlo. La imagen no se guarda ni se envía. Se puede apagar.
 - **Notificaciones:** las muestra en su panel si Windows le da permiso. No salen de tu equipo.
+- **Actualizaciones:** le pregunta a GitHub cuál es la última versión. Antes de instalarla comprueba que el archivo sea el publicado, y no instala nada sin que lo pidas. El aviso se apaga en Configuración, Acerca de.
 - **Un programa auxiliar:** la primera vez, Orilla prepara con las herramientas de Windows un pequeño programa para manejar volumen, brillo y ventanas. Su código está en [`src/main/servicios/nativo`](src/main/servicios/nativo).
 
-Orilla no tiene publicidad ni recopila estadísticas. Tus ajustes, y la sesión de claude.ai si abres el chat dentro de Orilla, quedan en la carpeta `.orilla` de tu usuario. Lo que le preguntas a Claude se envía a Anthropic a través de Claude Code, con tu propia cuenta. Inicias sesión en la página oficial de Claude y Orilla no guarda tu contraseña.
+Orilla no tiene publicidad ni recopila estadísticas. Tus ajustes, tus tareas y notas, y la sesión de claude.ai si abres el chat dentro de Orilla, quedan en la carpeta `.orilla` de tu usuario. Lo que le preguntas a Claude se envía a Anthropic a través de Claude Code, con tu propia cuenta. Inicias sesión en la página oficial de Claude y Orilla no guarda tu contraseña.
 
 ## Cómo quitarla
 
@@ -89,6 +101,6 @@ npm start
 
 ## Estado
 
-Es una primera versión y se probó en un solo computador. Falta probarla con dos pantallas. Si algo falla, [cuéntalo aquí](https://github.com/18nikitoo/orilla/issues).
+Está en sus primeras versiones y se probó en un solo computador. Falta probarla con dos pantallas. Si algo falla, [cuéntalo aquí](https://github.com/18nikitoo/orilla/issues).
 
 Orilla es un proyecto independiente. No está hecho ni respaldado por Anthropic. Claude y Claude Code son marcas de Anthropic.

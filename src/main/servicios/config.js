@@ -28,6 +28,8 @@ const PREDETERMINADA = {
   sonidos: 'todos',
   sonidoEstilo: 'burbujas',
   sonidoVolumen: 'medio',
+  avisarActualizaciones: true, // ver servicios/actualizacion.js
+  actualizacionOfrecida: null, // 'versión día' de la última vez que se ofreció
   claudeConectado: false,
   fijadas: null, // apps de la barra; null = las de modelos/apps.js (ver servicios/dock.js)
   atajos: { preguntar: 'Alt+Q', copiado: 'Alt+C', proyecto: 'Alt+J', notificaciones: 'Alt+N', anotar: 'Alt+T', pendientes: 'Alt+P', calendario: 'Alt+K' }, // '' = sin atajo
@@ -43,7 +45,7 @@ const PREDETERMINADA = {
 const MODOS = ['fija', 'inteligente', 'oculta'];
 const SONIDO = { sonidos: ['todos', 'avisos', 'no'], sonidoEstilo: ['burbujas', 'madera', 'cristal'], sonidoVolumen: ['bajo', 'medio', 'alto'] };
 // Lo que no se toca al volver al diseño original.
-const PERSONAL = ['claudeConectado', 'fijadas', 'atajos', 'temporizador', 'porEnviar', 'barraWindowsOriginal', 'fondoOrilla', 'fondoAnterior'];
+const PERSONAL = ['actualizacionOfrecida', 'claudeConectado', 'fijadas', 'atajos', 'temporizador', 'porEnviar', 'barraWindowsOriginal', 'fondoOrilla', 'fondoAnterior'];
 
 const ARCHIVO = () => path.join(app.getPath('userData'), 'config.json');
 let actual = null;
@@ -71,7 +73,7 @@ function fijar(parcial = {}) {
   if (typeof parcial.ocultarBarraWindows === 'boolean') c.ocultarBarraWindows = parcial.ocultarBarraWindows;
   for (const k of ['islaModo', 'barraModo']) if (MODOS.includes(parcial[k])) c[k] = parcial[k];
   for (const [k, valores] of Object.entries(SONIDO)) if (valores.includes(parcial[k])) c[k] = parcial[k];
-  for (const k of ['vidrio', 'horaViaja', 'limiteBarra']) if (typeof parcial[k] === 'boolean') c[k] = parcial[k];
+  for (const k of ['vidrio', 'horaViaja', 'limiteBarra', 'avisarActualizaciones']) if (typeof parcial[k] === 'boolean') c[k] = parcial[k];
   if (typeof parcial.mostrarTrabajando === 'boolean') c.mostrarTrabajando = parcial.mostrarTrabajando;
   if (parcial.piezas) {
     for (const k of Object.keys(c.piezas)) {

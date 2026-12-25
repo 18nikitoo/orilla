@@ -16,6 +16,7 @@ const chats = require('./servicios/chats');
 const conversaciones = require('./servicios/conversaciones');
 const hooksClaude = require('./servicios/hooks-claude');
 const arranque = require('./servicios/arranque');
+const actualizacion = require('./servicios/actualizacion');
 const fondo = require('./servicios/fondo');
 const atajos = require('./servicios/atajos');
 const foco = require('./servicios/foco');
@@ -200,9 +201,12 @@ function registrarIpc({ aplicarConfig, nombrePieza, sonar, enviarA }) {
     }
   });
 
-  // Abrir al iniciar Windows y versión.
-  ipcMain.handle('arranque-estado', () => ({ ...arranque.estado(), version: app.getVersion() }));
+  // Abrir al iniciar Windows y versiones nuevas.
+  ipcMain.handle('arranque-estado', () => arranque.estado());
   ipcMain.handle('arranque-fijar', (_e, activo) => arranque.fijar(!!activo));
+  ipcMain.handle('actualizacion-estado', () => actualizacion.estado());
+  ipcMain.handle('actualizacion-buscar', () => actualizacion.buscar({ aMano: true }));
+  ipcMain.handle('actualizacion-instalar', () => actualizacion.instalar());
 
   ipcMain.on('salir', () => app.quit());
 

@@ -18,6 +18,7 @@ const avisos = require('./servicios/avisos');
 const hooksClaude = require('./servicios/hooks-claude');
 const conversaciones = require('./servicios/conversaciones');
 const arranque = require('./servicios/arranque');
+const actualizacion = require('./servicios/actualizacion');
 const fondo = require('./servicios/fondo');
 const turno = require('./servicios/turno');
 const atajos = require('./servicios/atajos');
@@ -152,6 +153,10 @@ if (modoRestaurar || modoDesinstalar) {
       recordar: (tarea, datos) => isla.avisar(ventanas.isla, 'recordatorio', { tarea, ...datos }),
       resumir: (cuantas) => isla.avisar(ventanas.isla, 'recordatorio', { cuantas })
     });
+    actualizacion.iniciar((estado, extra) => {
+      if (extra?.ofrecer) isla.asegurar(ventanas.isla);
+      for (const win of BrowserWindow.getAllWindows()) win.webContents.send('actualizacion', estado, extra);
+    });
     atajos.iniciar(async (accion) => {
       if (['notificaciones', 'pendientes', 'calendario'].includes(accion)) return costado.alternar(accion, config.escala());
       const datos = accion === 'copiado' ? await portapapeles.leer().catch(() => ({ texto: '', total: 0, motivo: 'vacio' })) : undefined;
@@ -189,6 +194,7 @@ if (modoRestaurar || modoDesinstalar) {
     ayudante.cerrar();
     claudeCli.cancelar();
     limite.cerrar();
+    actualizacion.cerrar();
     avisos.cerrar();
   });
   // Sin ventanas normales: la app vive mientras existan sus paneles.

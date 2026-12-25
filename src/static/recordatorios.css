@@ -1,8 +1,8 @@
-/* Franjas que bajan en la isla: anotar una tarea y recordatorios. */
+/* Franjas que bajan en la isla: anotar una tarea, recordatorios y versiones nuevas. */
 .franja { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s var(--curva); }
 .franja-interior { min-height: 0; overflow: hidden; }
-body.con-captura #captura, body.con-recordatorio #recordatorio { grid-template-rows: 1fr; }
-body:is(.con-captura, .con-recordatorio) #isla { width: 440px; }
+body.con-captura #captura, body.con-recordatorio #recordatorio, body.con-actualizacion #actualizacion { grid-template-rows: 1fr; }
+body:is(.con-captura, .con-recordatorio, .con-actualizacion) #isla { width: 440px; }
 /* Anotando, la píldora no es un botón */
 body.con-captura .asa { pointer-events: none; }
 
@@ -18,3 +18,8 @@ body.con-captura .asa { pointer-events: none; }
 .recordatorio-botones button { flex: 1; }
 .recordatorio-botones [hidden] { display: none; }
 #recordatorio-detalle::first-letter { text-transform: uppercase; }
+
+#actualizacion-avance { appearance: none; display: block; width: calc(100% - 28px); height: 6px; margin: 12px 14px 16px; border: 0; border-radius: 3px; overflow: hidden; background: var(--tile); }
+#actualizacion-avance::-webkit-progress-bar { background: var(--tile); }
+#actualizacion-avance::-webkit-progress-value { background: var(--acento); border-radius: 3px; transition: width .2s linear; }
+#actualizacion :is([hidden]) { display: none; }
