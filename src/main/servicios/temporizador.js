@@ -3,8 +3,7 @@
 const config = require('./config');
 const avisos = require('./avisos');
 
-const MAXIMO = 180; // minutos
-const sirve = (m) => Number.isInteger(m) && m >= 1 && m <= MAXIMO;
+const MINUTOS = [5, 15, 25, 50];
 const TARDE = 2 * 60e3; // si terminó con Orilla cerrado hace más que esto, ya no se avisa
 
 let t = { estado: 'quieto', duracion: 25 * 60e3, inicio: 0, fin: 0, resta: 0 };
@@ -31,7 +30,7 @@ function revisar() {
 
 const ACCIONES = {
   elegir(minutos) {
-    if (t.estado === 'quieto' && sirve(minutos)) t.duracion = minutos * 60e3;
+    if (t.estado === 'quieto' && MINUTOS.includes(minutos)) t.duracion = minutos * 60e3;
   },
   empezar() {
     if (t.estado === 'quieto') t = { ...t, estado: 'corriendo', inicio: Date.now(), fin: Date.now() + t.duracion };
@@ -60,8 +59,8 @@ function iniciar(alCambiar) {
   notificar = alCambiar;
   const g = config.cargar().temporizador;
   const numeros = g && ['duracion', 'inicio', 'fin', 'resta'].every((k) => Number.isFinite(g[k]));
-  if (numeros && ['quieto', 'corriendo', 'pausado'].includes(g.estado) && sirve(g.duracion / 60e3)) t = { ...t, ...g };
+  if (numeros && ['quieto', 'corriendo', 'pausado'].includes(g.estado) && MINUTOS.includes(g.duracion / 60e3)) t = { ...t, ...g };
   if (t.estado === 'corriendo') latido = setInterval(revisar, 500);
 }
 
-module.exports = { MAXIMO, iniciar, estado, hacer, cerrar: () => clearInterval(latido) };
+module.exports = { iniciar, estado, hacer, cerrar: () => clearInterval(latido) };

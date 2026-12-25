@@ -103,15 +103,6 @@ contextBridge.exposeInMainWorld('orilla', {
   },
   alTareas: (fn) => ipcRenderer.on('tareas', (_e, estado) => fn(estado)),
   alRecordatorio: (fn) => ipcRenderer.on('recordatorio', (_e, r) => fn(r)),
-  voz: {
-    escuchar: () => ipcRenderer.invoke('voz-escuchar'),
-    dictar: () => ipcRenderer.invoke('voz-dictar'),
-    entender: (texto) => ipcRenderer.invoke('voz-entender', texto),
-    hacer: (orden) => ipcRenderer.invoke('voz-hacer', orden),
-    terminar: () => ipcRenderer.send('voz-terminar'),
-    cancelar: () => ipcRenderer.send('voz-cancelar')
-  },
-  alVoz: (fn) => ipcRenderer.on('voz', (_e, v) => fn(v)),
   islaLista: () => ipcRenderer.send('isla-lista'),
 
   vidrio: (zona, forzar) => ipcRenderer.invoke('vidrio', zona, !!forzar),

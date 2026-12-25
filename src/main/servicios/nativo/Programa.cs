@@ -47,7 +47,6 @@ public static class OrillaPrograma {
     Abrir("notificaciones", ApartmentState.MTA, OrillaNotificaciones.Atender);
     Abrir("cambios", ApartmentState.MTA, OrillaCambios.Atender);
     Abrir("fondo", ApartmentState.STA, OrillaFondo.Atender);
-    Abrir("voz", ApartmentState.MTA, OrillaVoz.Atender);
     Abrir("vidrio", ApartmentState.STA, OrillaVidrio.Atender);
     Responder("0", new OrillaDatos { { "ok", true } }); // listo
 

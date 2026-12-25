@@ -25,7 +25,6 @@ const portapapeles = require('./servicios/portapapeles');
 const ayudante = require('./servicios/ayudante');
 const temporizador = require('./servicios/temporizador');
 const tareas = require('./servicios/tareas');
-const voz = require('./servicios/voz');
 
 const modoCaptura = process.argv.includes('--captura');
 // `npm run restaurar-barra`: devuelve la barra de Windows si Orilla se cerró de golpe.
@@ -106,7 +105,7 @@ if (modoRestaurar || modoDesinstalar) {
       enviarA: (nombre, canal, datos) => ventanas[nombre]?.isDestroyed() === false && ventanas[nombre].webContents.send(canal, datos),
       sonar: (nombre, valor) => ventanas.isla?.isDestroyed() === false && ventanas.isla.webContents.send('sonar', nombre, valor)
     });
-    ayudante.iniciar({ alListo: oirTeclas, alCambio: (c) => (c.tipo === 'voz' ? voz.recibir(c) : mostrarNivel(c)) });
+    ayudante.iniciar({ alListo: oirTeclas, alCambio: mostrarNivel });
     // Avisos de Claude Code: se reenvían a todas las vistas.
     avisos.iniciar((estado, nuevo) => {
       for (const win of BrowserWindow.getAllWindows()) win.webContents.send('avisos', estado, nuevo);
