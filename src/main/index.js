@@ -28,6 +28,7 @@ const ayudante = require('./servicios/ayudante');
 const temporizador = require('./servicios/temporizador');
 const tareas = require('./servicios/tareas');
 const selector = require('./servicios/selector');
+const panorama = require('./servicios/panorama');
 
 const modoCaptura = process.argv.includes('--captura');
 // `npm run restaurar-barra`: devuelve la barra de Windows si Orilla se cerró de golpe.
@@ -64,6 +65,12 @@ function mostrarNivel({ tipo, valor, silencio }) {
   if (win && !win.isDestroyed()) win.webContents.send('nivel', { valor, silencio });
 }
 
+// Alt + Tab y Windows + Tab.
+function aplicarTeclado() {
+  selector.aplicar();
+  panorama.aplicar();
+}
+
 // Aplica tamaño, piezas activas, tema y acento a todo Orilla.
 function aplicarConfig() {
   const c = config.cargar();
@@ -80,7 +87,7 @@ function aplicarConfig() {
   }
   if (!modoCaptura) barraWindows.aplicar().catch((e) => console.warn('[orilla] barra de Windows:', e));
   oirTeclas();
-  if (!modoCaptura) selector.aplicar();
+  if (!modoCaptura) aplicarTeclado();
   limite.revisar();
   if (!modoCaptura) fondo.actualizar().catch((e) => console.warn('[orilla] fondo:', e.message));
   const datos = config.paraVistas();
@@ -112,9 +119,9 @@ if (modoRestaurar || modoDesinstalar) {
     ayudante.iniciar({
       alListo: () => {
         oirTeclas();
-        if (!modoCaptura) selector.aplicar();
+        if (!modoCaptura) aplicarTeclado();
       },
-      alCambio: (c) => (c.tipo === 'selector' ? selector.recibir(c) : mostrarNivel(c))
+      alCambio: (c) => (c.tipo === 'selector' ? [selector, panorama].forEach((s) => s.recibir(c)) : mostrarNivel(c))
     });
     // Avisos de Claude Code: se reenvían a todas las vistas.
     avisos.iniciar((estado, nuevo) => {
@@ -144,6 +151,14 @@ if (modoRestaurar || modoDesinstalar) {
     }
     barraWindows.aplicar().catch((e) => console.warn('[orilla] barra de Windows:', e));
     selector.iniciar();
+    // Con Windows + Tab abierto, la barra queda encima y a la vista; los bordes esperan.
+    panorama.iniciar((abierto) => {
+      for (const lado of ['arriba', 'izq', 'der']) cursor.pausar(lado, abierto);
+      const { barra: win } = ventanas;
+      if (win.isDestroyed()) return;
+      if (abierto && win.isVisible()) win.moveTop(); // a una escondida la mostraría
+      win.webContents.send('panorama-barra', abierto);
+    });
     cursor.vigilar([
       { win: ventanas.isla, lado: 'arriba' },
       { win: ventanas.volumen, lado: 'izq' },

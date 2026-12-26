@@ -18,6 +18,7 @@
 - **Volumen y brillo** en los bordes izquierdo y derecho.
 - **Barra de apps** flotante con menú de Inicio y buscador.
 - **Alt + Tab propio:** tus ventanas en miniatura, desde el menú superior. Se puede apagar.
+- **Windows + Tab propio:** todas tus ventanas y escritorios en pantalla completa. Escribe para buscar una.
 - **Fondo de pantalla** de píxeles que cambia entre noche y día según el tema.
 - **Tema claro y oscuro**, efecto vidrio y cuatro colores de acento.
 
@@ -39,7 +40,7 @@ Se cambian en Configuración, Atajos.
 
 ## Cómo instalarla
 
-1. Descarga `Orilla-Instalador-0.2.1.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
+1. Descarga `Orilla-Instalador-0.4.0.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
 2. Ábrelo. Windows mostrará el aviso **"Windows protegió su PC"**.
 3. Toca **Más información** y luego **Ejecutar de todas formas**.
 
@@ -58,7 +59,7 @@ No tienes que confiar a ciegas:
 - **Comprueba que el archivo es el original.** En PowerShell, dentro de la carpeta Descargas:
 
   ```powershell
-  Get-FileHash .\Orilla-Instalador-0.2.1.exe
+  Get-FileHash .\Orilla-Instalador-0.4.0.exe
   ```
 
   El resultado debe ser:

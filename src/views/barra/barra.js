@@ -4,7 +4,7 @@ const $ = (sel) => document.querySelector(sel);
 const body = document.body;
 const panel = $('#panel');
 
-const estado = { visible: false, menu: false, modo: 'fija', pantalla: { completa: false, tapada: false }, menuApp: false, detalle: false, arrastrando: false, viaje: false };
+const estado = { visible: false, menu: false, modo: 'fija', pantalla: { completa: false, tapada: false }, menuApp: false, detalle: false, arrastrando: false, viaje: false, panorama: false };
 let sondeo = null;
 
 function pintar() {
@@ -53,6 +53,7 @@ const { cerca } = window.Raton;
 
 // --- Se queda a la vista según el modo y lo que haya en la pantalla ---
 function seQueda() {
+  if (estado.panorama) return true; // Windows + Tab abierto
   const { completa, tapada } = estado.pantalla;
   return estado.modo !== 'oculta' && !completa && (estado.modo === 'fija' || !tapada);
 }
@@ -99,6 +100,10 @@ const alPantalla = (p) => {
 };
 window.orilla?.pantalla().then(alPantalla);
 window.orilla?.alPantalla(alPantalla);
+window.orilla?.panorama.alBarra((abierto) => {
+  estado.panorama = abierto;
+  revisarVisible();
+});
 
 // Compartido con inicio.js (menú de Inicio)
 window.__barra = { estado, pintar, mostrar, ocultar };

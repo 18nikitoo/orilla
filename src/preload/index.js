@@ -122,6 +122,19 @@ contextBridge.exposeInMainWorld('orilla', {
     alFoto: (fn) => ipcRenderer.on('selector-foto', (_e, f) => fn(f)),
     elegir: (h) => ipcRenderer.send('selector-elegir', h)
   },
+  // Windows + Tab: qué mostrar (null al cerrar) y cada miniatura.
+  panorama: {
+    alCambiar: (fn) => ipcRenderer.on('panorama', (_e, datos) => fn(datos)),
+    alFoto: (fn) => ipcRenderer.on('panorama-foto', (_e, f) => fn(f)),
+    alBarra: (fn) => ipcRenderer.on('panorama-barra', (_e, abierto) => fn(abierto)),
+    fotos: (alto) => ipcRenderer.send('panorama-fotos', alto),
+    elegir: (h) => ipcRenderer.send('panorama-elegir', h),
+    cerrar: (h) => ipcRenderer.send('panorama-cerrar', h),
+    escritorio: (i) => ipcRenderer.send('panorama-escritorio', i),
+    nuevo: () => ipcRenderer.send('panorama-nuevo'),
+    quitar: (i) => ipcRenderer.send('panorama-quitar', i),
+    salir: () => ipcRenderer.send('panorama-salir')
+  },
   vidrio: (zona, forzar) => ipcRenderer.invoke('vidrio', zona, !!forzar),
   musica: {
     leer: () => ipcRenderer.invoke('musica-leer'),

@@ -16,11 +16,6 @@ let sesion = null; // { pasos, soltada, ventanas, indice, columnas, visible }
 let esconder = null;
 
 const vuelta = (i, n) => ((i % n) + n) % n;
-// "Descargas - Google Chrome" queda en "Descargas": el ícono ya dice qué app es.
-function sinApp(titulo, ...nombres) {
-  const n = nombres.find((x) => x && titulo.endsWith(x) && /\s[-–—]\s$/.test(titulo.slice(0, -x.length)));
-  return n ? titulo.slice(0, -n.length).replace(/\s+[-–—]\s+$/, '') || titulo : titulo;
-}
 const aVista = (canal, datos) => win && !win.isDestroyed() && win.webContents.send(canal, datos);
 
 // Prende o apaga según Configuración. También se llama si el auxiliar se reinició.
@@ -86,7 +81,7 @@ function mostrar(s) {
   aVista('selector', {
     columnas: r.columnas,
     indice: s.indice,
-    ventanas: s.ventanas.map((v, i) => ({ h: v.h, titulo: sinApp(v.titulo, v.programa, apps[i]?.nombre), min: v.min, app: apps[i]?.id ?? null, nombre: apps[i]?.nombre ?? v.programa }))
+    ventanas: s.ventanas.map((v, i) => ({ h: v.h, titulo: dock.sinApp(v.titulo, v.programa, apps[i]?.nombre), min: v.min, app: apps[i]?.id ?? null, nombre: apps[i]?.nombre ?? v.programa }))
   });
   win.showInactive();
   win.moveTop();

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
+<title>Ventanas y escritorios</title>
+<link rel="stylesheet" href="../../static/tema.css">
+<link rel="stylesheet" href="../../static/panorama.css">
+</head>
+<body class="oscuro">
+<div class="atras" aria-hidden="true"><img id="fondo" alt="" hidden></div>
+<div id="busqueda"><input id="buscar" type="text" autocomplete="off" spellcheck="false" maxlength="80" aria-label="Buscar una ventana por su nombre"></div>
+<aside id="panel" aria-label="Escritorios">
+  <h1>Escritorios</h1>
+  <div id="escritorios"></div>
+  <button id="nuevo"><span aria-hidden="true">+</span>Nuevo</button>
+</aside>
+<main id="zona">
+  <div id="ventanas" role="listbox" aria-label="Ventanas abiertas"></div>
+  <p id="vacio" hidden></p>
+</main>
+<script src="../../static/aplicar-config.js"></script>
+<script src="../../static/icono-web.js"></script>
+<script src="./acomodar.js"></script>
+<script src="./panorama.js"></script>
+</body>
+</html>

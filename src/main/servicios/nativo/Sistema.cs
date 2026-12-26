@@ -29,7 +29,7 @@ public static class OrillaSistema {
       case "pantalla":
         var zonas = new Rectangle[(p.Length - 2) / 4];
         for (int i = 0; i < zonas.Length; i++) zonas[i] = new Rectangle(int.Parse(p[2 + i * 4]), int.Parse(p[3 + i * 4]), int.Parse(p[4 + i * 4]), int.Parse(p[5 + i * 4]));
-        r["completa"] = OrillaPantalla.Completa();
+        r["completa"] = OrillaPantalla.Completa(uint.Parse(p[1]));
         r["tapadas"] = OrillaVentanas.Tapadas(uint.Parse(p[1]), zonas);
         break;
       case "fondo": r["apps"] = OrillaVentanas.DeFondo(); break;
@@ -160,12 +160,15 @@ public static class OrillaPantalla {
   [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO i);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int n);
   [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
   const int GWL_STYLE = -16, WS_CAPTION = 0xC00000, WS_THICKFRAME = 0x40000;
 
-  public static bool Completa() {
+  // Las de Orilla (propio) no cuentan: Windows + Tab también cubre todo.
+  public static bool Completa(uint propio) {
     var h = GetForegroundWindow();
-    if (h == IntPtr.Zero) return false;
+    uint pid;
+    if (h == IntPtr.Zero || GetWindowThreadProcessId(h, out pid) == 0 || pid == propio) return false;
     // Una ventana maximizada también cubre la pantalla, pero conserva su marco.
     if (IsZoomed(h) && (GetWindowLong(h, GWL_STYLE) & (WS_CAPTION | WS_THICKFRAME)) != 0) return false;
     var c = new System.Text.StringBuilder(128); GetClassName(h, c, 128);

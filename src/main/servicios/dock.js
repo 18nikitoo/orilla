@@ -90,7 +90,13 @@ async function estado() {
   return ultimas;
 }
 
-// Alt + Tab: la app de cada ventana, en el mismo orden. Si la lista del menú Inicio
+// "Descargas - Google Chrome" queda en "Descargas": el ícono ya dice qué app es.
+function sinApp(titulo, ...nombres) {
+  const n = nombres.find((x) => x && titulo.endsWith(x) && /\s[-–—]\s$/.test(titulo.slice(0, -x.length)));
+  return n ? titulo.slice(0, -n.length).replace(/\s+[-–—]\s+$/, '') || titulo : titulo;
+}
+
+// Alt + Tab y Windows + Tab: la app de cada ventana, en el mismo orden. Si la lista del menú Inicio
 // aún no está leída no la espera: ahí importa más aparecer al instante.
 let inicioListo = [];
 const preparar = () => apps.todas().then((l) => { inicioListo = l; });
@@ -195,4 +201,4 @@ function ordenar(ids) {
   guardar(lista.sort((a, b) => lugar(a) - lugar(b)));
 }
 
-module.exports = { estado, preparar, describir, deFondo, porAppId, icono, abrir, tocar, traer, traerOrigen, origenAlFrente, cerrar, fijar, estaFijada, fijarDeInicio, quitar, ordenar };
+module.exports = { estado, preparar, describir, sinApp, deFondo, porAppId, icono, abrir, tocar, traer, traerOrigen, origenAlFrente, cerrar, fijar, estaFijada, fijarDeInicio, quitar, ordenar };

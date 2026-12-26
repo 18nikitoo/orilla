@@ -1,6 +1,6 @@
-﻿// Alt + Tab de Orilla: reconoce esa combinación antes que Windows y avisa qué hacer.
-// Solo mira Tab, Alt, Escape, Enter y las flechas: no guarda ni envía lo que se escribe.
-// Si Orilla no contesta, Alt + Tab vuelve a ser el de Windows.
+﻿// Alt + Tab y Windows + Tab de Orilla: reconoce esas combinaciones antes que Windows y
+// avisa qué hacer. Solo mira Tab, Alt, Windows, Escape, Enter y las flechas: no guarda ni
+// envía lo que se escribe. Si Orilla no contesta, vuelven a ser las de Windows.
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -37,17 +37,23 @@ public static class OrillaSelector {
   [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
   [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int a, out RECT v, int t);
 
+  [StructLayout(LayoutKind.Sequential)] struct LUGAR { public int tam, flags, estado, minX, minY, maxX, maxY; public RECT normal; }
+  [StructLayout(LayoutKind.Sequential)] struct MONITORINFO { public int tam; public RECT todo, util; public uint flags; }
+  [DllImport("user32.dll")] static extern bool GetWindowPlacement(IntPtr h, ref LUGAR l);
+  [DllImport("user32.dll")] static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO i);
   [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
   [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint f);
   [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr m, int tipo, out uint x, out uint y);
 
   const int TAB = 0x09, ENTER = 0x0D, ALT = 0x12, ESC = 0x1B, IZQ = 0x25, ARRIBA = 0x26, DER = 0x27, ABAJO = 0x28, ALT_IZQ = 0xA4, ALT_DER = 0xA5;
-  const int NEUTRA = 0xE8; // tecla sin uso: evita que soltar Alt abra el menú de la app
-  const int SIN_RESPUESTA = 1000; // ms que se espera a Orilla antes de devolver Alt + Tab a Windows
+  const int NEUTRA = 0xE8; // tecla sin uso: evita que soltar Alt abra el menú de la app, o soltar Windows el de Inicio
+  const int SIN_RESPUESTA = 1000; // ms que se espera a Orilla antes de devolver las teclas a Windows
 
   static Thread hilo;
   static uint idHilo;
-  static volatile bool activo; // interruptor de Configuración
+  static volatile bool activo, conWindows; // interruptores de Configuración: Alt + Tab y Windows + Tab
+  static volatile bool llamando; // se avisó de Windows + Tab y Orilla aún no contesta
+  static volatile int llamada;
   static volatile bool abierto; // hay una elección en curso
   static volatile bool esperando; // se pidió abrir y Orilla aún no contesta
   static volatile int pedido;
@@ -55,11 +61,23 @@ public static class OrillaSelector {
   static readonly BlockingCollection<OrillaDatos> cola = new BlockingCollection<OrillaDatos>();
   static readonly List<IntPtr> recientes = new List<IntPtr>(); // de la última usada a la más antigua
 
-  // Órdenes: vigilar <0|1> · ventanas · fotos <ancho> <alto> <ids con coma> · traer <id> · cerrar
+  // Órdenes: vigilar <0|1> · vigilar-windows <0|1> · visto · panorama · escritorio <ir|crear|quitar> [n] · ventanas · fotos <ancho> <alto> <ids con coma> · traer <id> · cerrar · cerrar-ventana <id>
   public static OrillaDatos Atender(string[] p) {
     var ok = new OrillaDatos { { "ok", true } };
     switch (p[0]) {
-      case "vigilar": Vigilar(p[1] == "1"); break;
+      case "vigilar": activo = p[1] == "1"; if (!activo) Terminar(); Vigilar(); break;
+      case "vigilar-windows": conWindows = p[1] == "1"; llamando = false; Vigilar(); break;
+      case "visto": llamando = false; break;
+      case "panorama":
+        var todas = Ordenadas(true);
+        foreach (var v in todas) Ubicar(v);
+        OrillaEscritorios.Describir(ok, todas);
+        ok["ventanas"] = todas;
+        ok["frente"] = GetForegroundWindow().ToInt64().ToString();
+        break;
+      case "escritorio":
+        ok["hecho"] = p[1] == "crear" ? OrillaEscritorios.Crear() : p[1] == "ir" ? OrillaEscritorios.Ir(int.Parse(p[2])) : OrillaEscritorios.Quitar(int.Parse(p[2]));
+        break;
       case "ventanas":
         esperando = false;
         ok["ventanas"] = Ordenadas();
@@ -72,6 +90,7 @@ public static class OrillaSelector {
         if (Abajo(ALT)) Neutra(); // se eligió con el mouse, sin soltar Alt
         break;
       case "cerrar": Terminar(); break;
+      case "cerrar-ventana": ok["hecho"] = OrillaVentanas.Cerrar(long.Parse(p[1])); break;
       default: throw new Exception("orden desconocida: " + p[0]);
     }
     return ok;
@@ -80,11 +99,9 @@ public static class OrillaSelector {
   static void Terminar() { abierto = false; esperando = false; Interlocked.Increment(ref tanda); }
 
   // --- Teclado ---
-  static void Vigilar(bool si) {
-    activo = si;
-    if (!si) Terminar();
+  static void Vigilar() {
     if (hilo == null) {
-      if (!si) return;
+      if (!activo && !conWindows) return;
       var listo = new ManualResetEvent(false);
       new Thread(Avisar, 512 * 1024) { IsBackground = true }.Start();
       hilo = new Thread(() => Escuchar(listo), 512 * 1024) { IsBackground = true, Priority = ThreadPriority.Highest };
@@ -108,7 +125,7 @@ public static class OrillaSelector {
       // Se pone de nuevo cada vez: Windows lo quita sin avisar si alguna vez tardó.
       if (gancho != IntPtr.Zero) UnhookWindowsHookEx(gancho);
       tragadas.Clear();
-      gancho = activo ? SetWindowsHookEx(13, teclear, GetModuleHandle(null), 0) : IntPtr.Zero;
+      gancho = activo || conWindows ? SetWindowsHookEx(13, teclear, GetModuleHandle(null), 0) : IntPtr.Zero;
     }
     GC.KeepAlive(teclear);
     GC.KeepAlive(frente);
@@ -122,20 +139,28 @@ public static class OrillaSelector {
       if (vk == TAB || abierto || tragadas.Count > 0) {
         var flags = Marshal.ReadInt32(datos, 8);
         var baja = (flags & 0x80) == 0;
-        if (Tecla(vk, baja, (flags & 0x20) != 0, Abajo(0x11) || Abajo(0x5B) || Abajo(0x5C), Abajo(0x10))) return new IntPtr(1);
+        if (Tecla(vk, baja, (flags & 0x20) != 0, Abajo(0x11), Abajo(0x5B) || Abajo(0x5C), Abajo(0x10))) return new IntPtr(1);
       }
     }
     return CallNextHookEx(IntPtr.Zero, codigo, mensaje, datos);
   }
 
   // Devuelve true si la tecla es para Orilla y no debe llegar a nadie más.
-  // otras: Ctrl o la tecla Windows están apretadas (combinaciones que no son esta).
-  internal static bool Tecla(int vk, bool baja, bool alt, bool otras, bool mayus) {
+  internal static bool Tecla(int vk, bool baja, bool alt, bool ctrl, bool windows, bool mayus) {
     if (!baja) {
       if (abierto && (vk == ALT || vk == ALT_IZQ || vk == ALT_DER)) { abierto = false; Encolar("soltar", 0); return false; }
       return tragadas.Remove(vk);
     }
-    if (vk == TAB && alt && !otras && activo && !abierto && !SinRespuesta() && !JuegoCompleto()) {
+    if (vk == TAB && windows && !alt && !ctrl && conWindows && !abierto) {
+      if (tragadas.Contains(TAB)) return true; // sigue apretada
+      if (llamando && unchecked(Environment.TickCount - llamada) >= SIN_RESPUESTA || JuegoCompleto()) return false;
+      if (!llamando) llamada = Environment.TickCount;
+      llamando = true;
+      tragadas.Add(TAB);
+      Encolar("panorama", 0);
+      return true;
+    }
+    if (vk == TAB && alt && !ctrl && !windows && activo && !abierto && !SinRespuesta() && !JuegoCompleto()) {
       abierto = esperando = true;
       pedido = Environment.TickCount;
       tragadas.Add(vk);
@@ -168,10 +193,13 @@ public static class OrillaSelector {
 
   static void Encolar(string paso, int d) { cola.Add(new OrillaDatos { { "ok", true }, { "tipo", "selector" }, { "paso", paso }, { "d", d } }); }
 
-  static void Neutra() {
-    var baja = new TECLA { tipo = 1, vk = NEUTRA };
-    var sube = baja; sube.flags = 2;
-    SendInput(2, new[] { baja, sube }, Marshal.SizeOf(typeof(TECLA)));
+  static void Neutra() { Pulsar(NEUTRA); }
+
+  // Aprieta esas teclas en orden y las suelta al revés.
+  internal static void Pulsar(params int[] teclas) {
+    var bajan = teclas.Select(vk => new TECLA { tipo = 1, vk = (ushort)vk, flags = vk >= IZQ && vk <= ABAJO || vk == 0x5B ? 1u : 0u }).ToArray();
+    var suben = bajan.Reverse().Select(t => { t.flags |= 2; return t; });
+    SendInput((uint)bajan.Length * 2, bajan.Concat(suben).ToArray(), Marshal.SizeOf(typeof(TECLA)));
   }
 
   // Aparte del gancho, que tiene que contestarle a Windows al instante.
@@ -179,7 +207,7 @@ public static class OrillaSelector {
     while (true) {
       OrillaDatos e;
       if (cola.TryTake(out e, abierto ? 60 : Timeout.Infinite)) {
-        if ((string)e["paso"] == "abrir") Neutra();
+        if ((string)e["paso"] == "abrir" || (string)e["paso"] == "panorama") Neutra();
         OrillaPrograma.Responder("cambio", e);
       } else if (abierto && !Abajo(ALT)) {
         // Alt se soltó donde no se puede ver, como en la pantalla de bloqueo.
@@ -198,14 +226,32 @@ public static class OrillaSelector {
     }
   }
 
-  static List<OrillaDatos> Ordenadas() {
-    var lista = OrillaVentanas.Lista();
+  static List<OrillaDatos> Ordenadas(bool todos = false) {
+    var lista = OrillaVentanas.Lista(todos);
     lock (recientes) {
       return lista.Select((v, i) => {
         var r = recientes.IndexOf(new IntPtr(long.Parse((string)v["h"])));
         return new { v, puesto = r >= 0 ? r : 1000 + i + ((bool)v["encima"] ? 1000 : 0) };
       }).OrderBy(x => (bool)x.v["min"]).ThenBy(x => x.puesto).Select(x => x.v).ToList();
     }
+  }
+
+  // zona: qué parte de su monitor ocupa, de 0 a 1. forma: ancho dividido por alto.
+  // De una minimizada, las que tendría al volver.
+  static void Ubicar(OrillaDatos v) {
+    var h = new IntPtr(long.Parse((string)v["h"]));
+    var m = new MONITORINFO { tam = Marshal.SizeOf(typeof(MONITORINFO)) };
+    RECT r;
+    if (!GetMonitorInfo(MonitorFromWindow(h, 2), ref m)) return;
+    if ((bool)v["min"]) {
+      var l = new LUGAR { tam = Marshal.SizeOf(typeof(LUGAR)) };
+      if (!GetWindowPlacement(h, ref l)) return;
+      r = (l.flags & 2) != 0 ? m.util : l.normal; // 2: vuelve maximizada
+    } else if (DwmGetWindowAttribute(h, 9, out r, 16) != 0 && !GetWindowRect(h, out r)) return;
+    double w = m.todo.r - m.todo.l, a = m.todo.b - m.todo.t;
+    if (r.r <= r.l || r.b <= r.t || w <= 0 || a <= 0) return;
+    v["zona"] = new[] { (r.l - m.todo.l) / w, (r.t - m.todo.t) / a, (r.r - r.l) / w, (r.b - r.t) / a };
+    v["forma"] = (double)(r.r - r.l) / (r.b - r.t);
   }
 
   // --- Miniaturas: se avisan de a una, sin guardarlas en disco ---

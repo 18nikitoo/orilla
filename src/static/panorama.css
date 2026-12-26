@@ -1,0 +1,83 @@
+/* Windows + Tab: escritorios en el borde izquierdo y ventanas grandes a la derecha.
+   La barra de Orilla queda encima, abajo (ver main/index.js). */
+body { opacity: 0; transition: opacity .16s linear; }
+body.visible { opacity: 1; transition-duration: .1s; }
+
+.atras { position: fixed; inset: 0; overflow: hidden; background: #1C1815; }
+body.claro .atras { background: #EFE8DE; }
+.atras img { position: absolute; inset: -60px; width: calc(100% + 120px); height: calc(100% + 120px); object-fit: cover; filter: blur(22px) saturate(1.2); }
+.atras::after { content: ""; position: absolute; inset: 0; background: rgba(20, 14, 12, .5); }
+body.claro .atras::after { background: rgba(250, 245, 238, .72); }
+
+/* --- Escritorios: pegado al borde, con las curvas que lo unen --- */
+#panel { --f: 18px; --r: 26px; position: fixed; left: 0; top: 50%; z-index: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; box-sizing: border-box; width: 208px; max-height: calc(100% - 80px); padding: 16px 0; translate: -100% -50%; transition: translate .16s ease-in; }
+body.visible #panel { translate: 0 -50%; transition: translate .3s var(--curva); }
+#panel::before {
+  content: ""; position: absolute; inset: calc(-1 * var(--f)) 0; z-index: -1; background: var(--vidrio);
+  clip-path: shape(from 0 0, arc to var(--f) var(--f) of var(--f) ccw,
+    line to calc(100% - var(--r)) var(--f), arc to 100% calc(var(--f) + var(--r)) of var(--r) cw,
+    line to 100% calc(100% - var(--f) - var(--r)), arc to calc(100% - var(--r)) calc(100% - var(--f)) of var(--r) cw,
+    line to var(--f) calc(100% - var(--f)), arc to 0 100% of var(--f) ccw, close);
+}
+body { --vidrio: var(--panel); }
+/* Con vidrio se nota el fondo a través del panel */
+body.con-vidrio.oscuro { --vidrio: linear-gradient(180deg, rgba(62, 58, 53, .74), rgba(30, 28, 25, .7) 34%); --tile: rgba(255, 255, 255, .10); --tile-hover: rgba(255, 255, 255, .18); }
+body.con-vidrio.claro { --vidrio: linear-gradient(180deg, rgba(255, 255, 255, .86), rgba(255, 255, 255, .6) 34%); --tile: rgba(255, 255, 255, .5); --tile-hover: rgba(255, 255, 255, .8); }
+
+h1 { margin: 0 18px; font-size: 15px; font-weight: 700; }
+#escritorios { display: grid; align-content: start; gap: 10px; overflow-y: auto; scrollbar-width: none; padding: 2px 16px; }
+.escritorio { position: relative; }
+.ir { display: grid; gap: 6px; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--suave); }
+.mini { position: relative; overflow: hidden; height: 97px; border-radius: 12px; background: var(--tile); outline: 2px solid transparent; }
+.mini > img { width: 100%; height: 100%; object-fit: cover; }
+.ventanita { position: absolute; display: grid; place-items: center; overflow: hidden; border-radius: 4px; background: var(--ventana); }
+.ventanita .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ir:hover .mini { outline-color: var(--borde-fuerte); }
+.escritorio.elegido .mini { outline-color: var(--acento); }
+.escritorio.elegido .nombre, .ir:hover .nombre { color: var(--texto); }
+.escritorio.actual .nombre::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--acento); vertical-align: 2px; }
+body.oscuro { --ventana: #35322E; --borde-fuerte: rgba(244, 243, 238, .35); }
+body.claro { --ventana: #DDD6CB; --borde-fuerte: rgba(20, 20, 19, .3); }
+
+#nuevo { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 18px; padding: 10px; border: 0; border-radius: 12px; background: var(--tile); font-size: 13px; font-weight: 600; cursor: pointer; }
+#nuevo:hover { background: var(--tile-hover); }
+#nuevo span { font-size: 18px; line-height: 14px; font-weight: 400; }
+
+/* --- Ventanas --- */
+#zona { position: fixed; inset: 64px 48px 96px 256px; overflow-y: auto; scrollbar-width: none; margin: -8px; padding: 8px; }
+#ventanas { display: grid; align-content: center; gap: 20px; min-height: 100%; scale: .97; transition: scale .16s; }
+body.visible #ventanas { scale: 1; transition: scale .3s var(--curva); }
+.fila { display: flex; justify-content: center; gap: 28px; }
+.ventana { position: relative; }
+.abrir { display: grid; gap: 8px; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.vista { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 14px; background: var(--ventana); outline: 0 solid var(--acento); outline-offset: 3px; }
+.ventana.elegida .vista { outline-width: 4px; }
+.vista .foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.con-foto .grande { visibility: hidden; }
+.pie { display: flex; align-items: center; justify-content: center; gap: 8px; height: 28px; min-width: 0; padding: 0 4px; }
+.titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.icono { flex: none; display: grid; place-items: center; width: 22px; height: 22px; font-size: 14px; font-weight: 700; }
+.icono img { width: 100%; height: 100%; object-fit: contain; border-radius: 6px; }
+.icono.grande { width: 56px; height: 56px; font-size: 30px; }
+.icono.chico { width: 16px; height: 16px; font-size: 10px; }
+.con-foto .chico { visibility: hidden; }
+
+/* Aparece al pasar por encima de una ventana o un escritorio */
+.quitar { position: absolute; top: 8px; right: 8px; padding: 5px 11px; border: 0; border-radius: 99px; background: var(--solido); color: var(--texto); font-size: 12px; font-weight: 600; cursor: pointer; opacity: 0; transition: opacity .12s; }
+.escritorio .quitar { top: 6px; right: 6px; padding: 3px 9px; font-size: 11px; }
+:is(.ventana, .escritorio):hover .quitar, .quitar:focus-visible { opacity: 1; }
+.quitar:hover { background: var(--acento); color: var(--sobre-acento); }
+body.oscuro { --solido: #262421; }
+body.claro { --solido: #FAF9F5; }
+
+/* --- Búsqueda: se ve recién al escribir --- */
+#busqueda { position: fixed; left: calc(50% + 104px); top: 0; z-index: 1; width: 320px; height: 44px; border-radius: 0 0 20px 20px; background: var(--solido); translate: -50% -110%; transition: translate .2s var(--curva); }
+body.buscando #busqueda { translate: -50% 0; }
+#busqueda::before, #busqueda::after { content: ""; position: absolute; top: 0; width: 18px; height: 18px; }
+#busqueda::before { right: 100%; background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--solido) 18px); }
+#busqueda::after { left: 100%; background: radial-gradient(circle at 100% 100%, transparent 17.5px, var(--solido) 18px); }
+#buscar { box-sizing: border-box; width: 100%; height: 100%; padding: 0 20px; border: 0; outline: 0; background: none; color: var(--texto); font: 600 15px var(--fuente); text-align: center; }
+
+#vacio { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 15px; font-weight: 600; color: var(--suave); pointer-events: none; }
+#vacio[hidden] { display: none; }

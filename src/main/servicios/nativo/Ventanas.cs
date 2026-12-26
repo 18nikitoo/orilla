@@ -75,7 +75,8 @@ public static class OrillaVentanas {
   }
 
   // ¿Es una ventana de verdad, de las que irían en la barra de tareas? ex: su estilo.
-  static bool EsDeApp(IntPtr h, out int ex) {
+  // todos: también las de otros escritorios virtuales, que Windows mantiene ocultas.
+  static bool EsDeApp(IntPtr h, out int ex, bool todos = false) {
     ex = 0;
     if (!IsWindowVisible(h)) return false;
     ex = GetWindowLong(h, -20);
@@ -83,7 +84,7 @@ public static class OrillaVentanas {
     if (!deApp && ((ex & 0x80) != 0 || GetWindow(h, 4) != IntPtr.Zero)) return false; // herramienta o secundaria
     if ((ex & 0x8000000) != 0) return false; // WS_EX_NOACTIVATE
     int oculta;
-    if (DwmGetWindowAttribute(h, 14, out oculta, 4) == 0 && oculta != 0) return false;
+    if (DwmGetWindowAttribute(h, 14, out oculta, 4) == 0 && oculta != 0 && !(todos && oculta == 2 && OrillaEscritorios.De(h) != Guid.Empty)) return false;
     var c = new StringBuilder(128); GetClassName(h, c, 128);
     var clase = c.ToString();
     return clase != "Progman" && clase != "WorkerW" && clase != "Shell_TrayWnd";
@@ -157,11 +158,11 @@ public static class OrillaVentanas {
 
   // De la más reciente a la más antigua (orden en que están apiladas).
   // encima: "siempre visible".
-  public static List<OrillaDatos> Lista() {
+  public static List<OrillaDatos> Lista(bool todos = false) {
     var lista = new List<OrillaDatos>();
     EnumWindows((h, l) => {
       int ex;
-      if (!EsDeApp(h, out ex)) return true;
+      if (!EsDeApp(h, out ex, todos)) return true;
       var t = new StringBuilder(300); GetWindowText(h, t, 300);
       if (t.Length == 0) return true;
       uint pid; GetWindowThreadProcessId(h, out pid);

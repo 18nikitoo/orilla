@@ -1,7 +1,7 @@
 // Fondo de pantalla de Orilla: de noche con el tema oscuro, de día con el claro.
 // Antes de ponerlo se guarda el del usuario (la ruta y una copia de la imagen) para
 // devolverlo igual. Si después cambia el fondo por su cuenta, Orilla ya no lo toca.
-const { app } = require('electron');
+const { app, nativeImage } = require('electron');
 const fs = require('fs');
 const path = require('path');
 const config = require('./config');
@@ -105,4 +105,24 @@ const actualizar = enTurno(async () => {
   if (cambiar.length) await confirmar((m) => !cambiar.some((x) => x.id === m.id) || igual(m.ruta, nueva));
 });
 
-module.exports = { poner, quitar, actualizar };
+// El fondo que se ve ahora, chico, para mostrarlo desenfocado. null si es un color.
+let ultima = { clave: null, src: null };
+async function muestra() {
+  try {
+    const { ruta } = (await leer()).monitores[0] ?? {};
+    const archivo = [ruta, ruta && EN_USO].find(existe);
+    if (!archivo) return null;
+    const clave = `${archivo} ${fs.statSync(archivo).mtimeMs}`;
+    if (clave !== ultima.clave) {
+      const img = nativeImage.createFromBuffer(await fs.promises.readFile(archivo));
+      const { width, height } = img.getSize();
+      const chica = width > height ? img.resize({ width: Math.min(480, width) }) : img.resize({ height: Math.min(480, height || 1) });
+      ultima = { clave, src: img.isEmpty() ? null : `data:image/jpeg;base64,${chica.toJPEG(85).toString('base64')}` };
+    }
+    return ultima.src;
+  } catch {
+    return null;
+  }
+}
+
+module.exports = { poner, quitar, actualizar, muestra };

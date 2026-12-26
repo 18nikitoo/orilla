@@ -8,7 +8,8 @@ const vidrio = require('../servicios/vidrio');
 const PRELOAD = path.join(__dirname, '..', '..', 'preload', 'index.js');
 
 // escondida: no aparece al cargar, sino cuando quien la creó la muestre.
-function crearSuperpuesta({ x, y, width, height, vista, query = {}, escondida = false }) {
+// enVidrio: las demás piezas la ven a través de su vidrio.
+function crearSuperpuesta({ x, y, width, height, vista, query = {}, escondida = false, enVidrio = false }) {
   const win = new BrowserWindow({
     x, y, width, height,
     frame: false,
@@ -26,7 +27,7 @@ function crearSuperpuesta({ x, y, width, height, vista, query = {}, escondida = 
     webPreferences: { preload: PRELOAD, sandbox: true, contextIsolation: true }
   });
 
-  vidrio.excluir(win);
+  vidrio.registrar(win, enVidrio);
   win.setAlwaysOnTop(true, 'screen-saver');
   win.setIgnoreMouseEvents(true);
   win.loadFile(path.join(__dirname, '..', '..', 'views', vista, 'index.html'), { query });

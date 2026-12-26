@@ -33,6 +33,7 @@ const SONIDOS = require('./modelos/sonidos');
 const costado = require('./ventanas/costado');
 const isla = require('./ventanas/isla');
 const selector = require('./servicios/selector');
+const panorama = require('./servicios/panorama');
 
 // Páginas de la Configuración de Windows que abren las vistas.
 const AJUSTES_WINDOWS = { wifi: 'network-wifi', bt: 'bluetooth', notificaciones: 'privacy-notifications' };
@@ -56,6 +57,13 @@ function registrarIpc({ aplicarConfig, nombrePieza, sonar, enviarA }) {
     if (win) foco.devolver(win);
   });
   ipcMain.on('selector-elegir', (_e, h) => selector.elegir(String(h)));
+  ipcMain.on('panorama-elegir', (_e, h) => panorama.elegir(String(h)));
+  ipcMain.on('panorama-fotos', (_e, alto) => panorama.fotos(alto));
+  ipcMain.on('panorama-cerrar', (_e, h) => panorama.cerrarVentana(String(h)));
+  ipcMain.on('panorama-escritorio', (_e, i) => panorama.irA(i));
+  ipcMain.on('panorama-nuevo', () => panorama.nuevo());
+  ipcMain.on('panorama-quitar', (_e, i) => panorama.quitar(i));
+  ipcMain.on('panorama-salir', () => panorama.salir());
   ipcMain.on('cerrar-ventana', (e) => BrowserWindow.fromWebContents(e.sender)?.close());
 
   // Configuración de Orilla (tuerca) y de Windows.
