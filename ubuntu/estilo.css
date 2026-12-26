@@ -1,0 +1,94 @@
+/* Estilo de Orilla para Ubuntu. empaquetar.sh hace la versión oscura y la clara
+   cambiando los @colores. */
+
+/* Piezas */
+.orilla-contorno { -orilla-fondo: @panel; -orilla-filo: @filo; }
+.orilla-cabeza { height: 40px; padding: 0 6px; color: @texto; font-weight: 600; }
+.orilla-sistema { padding-right: 10px; }
+.orilla-cabeza .panel-button {
+  -natural-hpadding: 10px;
+  -minimum-hpadding: 6px;
+  margin: 5px 1px;
+  border-radius: 15px;
+  color: @texto;
+  font-weight: 600;
+  transition-duration: 150ms;
+}
+.orilla-cabeza .panel-button:hover, .orilla-cabeza .panel-button:focus { background-color: @tile; }
+.orilla-cabeza .panel-button:active, .orilla-cabeza .panel-button:checked { background-color: @tilefuerte; }
+.orilla-cabeza .panel-button .system-status-icon { icon-size: 16px; padding: 0 4px; }
+.orilla-cabeza .panel-button .panel-status-indicators-box { spacing: 5px; }
+.orilla-cabeza .panel-button .panel-status-indicators-box > .system-status-icon { padding: 0; }
+.orilla-cabeza .clock-display .clock { background-color: transparent; color: @texto; font-weight: 700; padding: 0; }
+.orilla-cabeza .messages-indicator { icon-size: 14px; color: @acento; }
+.orilla-flor { icon-size: 20px; }
+
+/* Dock */
+.orilla-dock { padding: 12px 7px 14px 5px; spacing: 7px; }
+.orilla-dock-apps { spacing: 2px; }
+.orilla-app { padding: 4px 5px 2px; border-radius: 15px; border: 2px solid transparent; transition-duration: 150ms; }
+.orilla-app:hover { background-color: @tile; }
+.orilla-app:active { background-color: @tile; }
+.orilla-app:focus { border-color: @acento; }
+.orilla-punto { width: 14px; height: 4px; margin-top: 2px; border-radius: 2px; background-color: transparent; }
+.orilla-punto:checked { width: 5px; background-color: @suave; }
+.orilla-punto:active { background-color: @acento; }
+.orilla-linea { width: 28px; height: 1px; background-color: @borde; }
+.orilla-escritorios { spacing: 0; }
+.orilla-escritorio { padding: 3px 14px; border-radius: 10px; }
+.orilla-escritorio-punto { width: 8px; height: 8px; border-radius: 4px; background-color: @apagado; }
+.orilla-escritorio:hover .orilla-escritorio-punto, .orilla-escritorio:focus .orilla-escritorio-punto { background-color: @texto; }
+.orilla-escritorio:checked .orilla-escritorio-punto { height: 22px; background-color: @acento; }
+.orilla-etiqueta { padding: 7px 13px; border-radius: 14px; background-color: @panelfirme; color: @texto; font-weight: 600; }
+
+/* Menús de Ubuntu dentro de una pieza: el fondo lo pone el contorno */
+.orilla-menu { -arrow-rise: 0; -arrow-base: 0; -arrow-border-width: 0; -arrow-border-radius: 0; -boxpointer-gap: 0; color: @texto; }
+.orilla-menu .popup-menu-content { background-color: transparent; border: none; box-shadow: none; margin: 0; }
+.orilla-menu .quick-settings { padding: 8px 18px 20px; border-radius: 0; }
+.orilla-menu .datemenu-popover { padding: 6px 16px 18px; border-radius: 0; }
+.orilla-menu .orilla-claude-menu { padding: 0; }
+.orilla-menu .quick-toggle, .orilla-menu .quick-toggle-has-menu { border-radius: 18px; }
+.orilla-menu .quick-toggle-has-menu .quick-toggle:ltr { border-radius: 18px 0 0 18px; }
+.orilla-menu .quick-toggle-has-menu .quick-toggle:rtl { border-radius: 0 18px 18px 0; }
+.orilla-menu .quick-toggle-has-menu .quick-toggle:last-child { border-radius: 18px; }
+.orilla-menu .quick-toggle-menu-button:ltr { border-radius: 0 18px 18px 0; }
+.orilla-menu .quick-toggle-menu-button:rtl { border-radius: 18px 0 0 18px; }
+.orilla-menu .quick-toggle, .orilla-menu .quick-toggle-menu-button { background-color: @tile; color: @texto; box-shadow: none; }
+.orilla-menu .quick-toggle:hover, .orilla-menu .quick-toggle-menu-button:hover { background-color: @tilefuerte; }
+.orilla-menu .quick-toggle:checked, .orilla-menu .quick-toggle-menu-button:checked { background-color: @acento; color: #141413; }
+.orilla-menu .quick-toggle:checked:hover, .orilla-menu .quick-toggle-menu-button:checked:hover { background-color: #E28A6B; }
+.orilla-menu .quick-toggle-menu { background-color: @tile; border: none; box-shadow: none; }
+.orilla-menu .quick-toggle-menu .header .icon.active { background-color: @acento; color: #141413; }
+.orilla-menu .slider { -barlevel-active-background-color: @acento; -barlevel-background-color: @tilefuerte; }
+.orilla-menu .message, .orilla-menu .events-button, .orilla-menu .world-clocks-button, .orilla-menu .weather-button { background-color: @tile; box-shadow: none; border: none; border-radius: 18px; }
+.orilla-menu .calendar { background-color: transparent; border: none; box-shadow: none; }
+.orilla-menu .calendar .calendar-day.calendar-today { background-color: @acento; color: #141413; }
+.orilla-menu .calendar .calendar-day.calendar-today:selected { background-color: @acento; color: #141413; }
+
+/* Menú de cada app en el dock */
+.orilla-menu-app { color: @texto; }
+.orilla-menu-app .popup-menu-content { background-color: @panelfirme; border-color: @borde; border-radius: 20px; box-shadow: none; }
+
+/* Avisos: salen de la isla */
+.orilla-aviso .notification-banner { margin: 40px 0 0; width: 30em; border-radius: 0; background-color: transparent; border: none; box-shadow: none; color: @texto; padding: 4px 14px 14px; }
+.orilla-aviso .notification-banner:hover, .orilla-aviso .notification-banner:focus { background-color: transparent; }
+
+/* Claude */
+.orilla-claude { width: 440px; padding: 8px 20px 20px; spacing: 12px; }
+.orilla-claude-arriba { spacing: 8px; }
+.orilla-titulo { font-size: 1.15em; font-weight: 700; color: @texto; }
+.orilla-estado, .orilla-suave { color: @suave; }
+.orilla-boton { padding: 7px 13px; border-radius: 14px; background-color: @tile; color: @texto; font-weight: 600; border: 2px solid transparent; }
+.orilla-boton:hover { background-color: @tilefuerte; }
+.orilla-boton:focus { border-color: @acento; }
+.orilla-principal, .orilla-principal:hover { background-color: @acento; color: #141413; }
+.orilla-chat-lista { max-height: 360px; }
+.orilla-chat { spacing: 10px; padding-right: 8px; }
+.orilla-mia { background-color: @tile; border-radius: 16px; padding: 9px 13px; color: @texto; }
+.orilla-suya { padding: 2px 4px; color: @texto; }
+.orilla-pregunta { spacing: 8px; padding: 5px 5px 5px 4px; border-radius: 18px; background-color: @tile; }
+.orilla-campo, .orilla-campo:hover, .orilla-campo:focus { background-color: transparent; border: none; box-shadow: none; padding: 7px 10px; color: @texto; selection-background-color: @acento; selected-color: #141413; }
+.orilla-campo StLabel.hint-text { color: @suave; }
+.orilla-enviar { width: 36px; height: 36px; border-radius: 13px; background-color: @acento; color: #141413; }
+.orilla-enviar:hover, .orilla-enviar:focus { background-color: #E28A6B; }
+.orilla-falta { spacing: 12px; padding: 10px 10px 10px 16px; border-radius: 18px; background-color: @tile; }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.orilla" path="/org/gnome/shell/extensions/orilla/">
+    <key name="siempre-visible" type="b"><default>false</default>
+      <summary>Reservar espacio para las piezas en vez de esconderlas cuando una ventana las tapa</summary></key>
+    <key name="tamano-iconos" type="i"><range min="24" max="64"/><default>44</default>
+      <summary>Tamaño de los íconos del dock</summary></key>
+    <key name="fondo-orilla" type="b"><default>false</default>
+      <summary>Usar el fondo de pantalla de Orilla</summary></key>
+    <key name="fondo-anterior" type="as"><default>[]</default>
+      <summary>Fondo que había antes (claro y oscuro), para devolverlo</summary></key>
+    <key name="bienvenida" type="b"><default>true</default>
+      <summary>Falta mostrar la bienvenida</summary></key>
+    <key name="preguntar" type="as"><default><![CDATA[['<Super>c', '<Alt>q']]]></default>
+      <summary>Preguntarle a Claude</summary></key>
+    <key name="abrir-claude-code" type="as"><default><![CDATA[['<Super>j']]]></default>
+      <summary>Abrir Claude Code en una terminal</summary></key>
+  </schema>
+</schemalist>

@@ -1,0 +1,9 @@
+{
+  "uuid": "orilla@18nikitoo.github.io",
+  "name": "Orilla",
+  "description": "Tu escritorio en los bordes, centrado en Claude: isla arriba, dock al costado y sistema a la derecha.",
+  "version-name": "0.5.0",
+  "shell-version": ["50"],
+  "url": "https://github.com/18nikitoo/orilla",
+  "settings-schema": "org.gnome.shell.extensions.orilla"
+}
