@@ -74,22 +74,32 @@ Si tienes activado el **Control inteligente de aplicaciones** de Windows 11, pue
 
 ## Ubuntu, versión de prueba
 
-Para **Ubuntu 26.04** de 64 bits, con su escritorio normal (GNOME 50). Ya están la isla, la barra, el menú de Inicio, el volumen, el brillo, las tareas y las preguntas a Claude. Todavía faltan Wi-Fi, Bluetooth, música, notificaciones, vidrio, Alt + Tab propio, atajos, avisos de Claude Code y actualizaciones automáticas.
+Para **Ubuntu 26.04** con su escritorio normal (GNOME 50). No es una copia de la de Windows: es una extensión que se integra al escritorio de Ubuntu y usa sus propios controles.
 
-1. Descarga `orilla_0.4.0_ubuntu.deb` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
+- **Dock a la izquierda:** tus apps, la papelera y los escritorios.
+- **Isla arriba:** Claude, hora, calendario y notificaciones.
+- **Sistema a la derecha:** el panel de Ubuntu, con Wi-Fi, Bluetooth, volumen, brillo y batería.
+- **Atajos:** Super + C para preguntarle a Claude y Super + J para abrir Claude Code. Puedes cambiarlos.
+- **Avisos de Claude Code** cuando termina, te espera o pide permiso. Vienen apagados.
+
+Todavía faltan las tareas y notas, el efecto vidrio, el Alt + Tab propio y las actualizaciones automáticas.
+
+1. Descarga `orilla_0.5.0_ubuntu.deb` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
 2. En la terminal, dentro de la carpeta donde quedó:
 
    ```bash
-   sudo apt install ./orilla_0.4.0_ubuntu.deb
+   sudo apt install ./orilla_0.5.0_ubuntu.deb
    ```
 
-3. Cierra sesión, vuelve a entrar y abre **Orilla**.
+3. Abre **Orilla** desde tus apps, cierra sesión y vuelve a entrar. Se enciende sola.
 
-Incluye una extensión de GNOME que le permite ver las ventanas abiertas y el cursor, y esconder la barra y el dock de Ubuntu mientras Orilla corre. Vuelven al cerrarla. La extensión solo le responde a Orilla. Para quitarla, ciérrala y usa `sudo apt remove orilla`.
+Si tenías la 0.4.0, instala esta encima. Al abrir Orilla de nuevo aparece su Configuración.
 
-SHA-256: `7f7217a46e323d26e586f302830d91c0e85cc01226e5b0c946479a305d844ee3`
+Esconde la barra y el dock de Ubuntu mientras está encendida, y vuelven al apagarla con `gnome-extensions disable orilla@18nikitoo.github.io`. Para quitarla, apágala y usa `sudo apt remove orilla`.
 
-El código está en la rama [`linux`](https://github.com/18nikitoo/orilla/tree/linux).
+SHA-256: `78007153e7af1c98da72513359b63bd42688ff1a2e23b74ad69df70b41ba74de`
+
+El código está en la carpeta [`ubuntu`](ubuntu).
 
 ## Qué toca en tu equipo
 
