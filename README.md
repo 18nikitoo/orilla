@@ -1,7 +1,7 @@
 <p align="center"><img src="src/static/icono/orilla-256.png" width="96" alt="Ícono de Orilla"></p>
 <h1 align="center">Orilla</h1>
 <p align="center">Un escritorio para Windows 11 pensado para quienes trabajan con Claude Code.<br>Todo vive en los bordes de la pantalla: aparece cuando lo necesitas y se va solo.</p>
-<p align="center"><a href="https://github.com/18nikitoo/orilla/releases/latest"><b>Descargar para Windows</b></a></p>
+<p align="center"><a href="https://github.com/18nikitoo/orilla/releases/latest"><b>Descargar para Windows</b></a> · <a href="#ubuntu-versión-de-prueba">Ubuntu, versión de prueba</a></p>
 
 ![Orilla de noche: menú de Claude arriba, volumen y brillo a los lados y barra de apps abajo](docs/noche.png)
 
@@ -65,12 +65,31 @@ No tienes que confiar a ciegas:
   El resultado debe ser:
 
   ```
-  38167B38B26014B3EA2621A003544DF18FE3ACA1F66F470D57367E8D7D779C81
+  630E648C6C256C67CCB2E24823882CD4791584D3803DA8EDBD2F74ACBF5ABA66
   ```
 
 - Si tu antivirus dice que encontró una amenaza concreta, no lo desactives: [avísame aquí](https://github.com/18nikitoo/orilla/issues).
 
 Si tienes activado el **Control inteligente de aplicaciones** de Windows 11, puede bloquearla sin darte la opción de continuar.
+
+## Ubuntu, versión de prueba
+
+Para **Ubuntu 26.04** de 64 bits, con su escritorio normal (GNOME 50). Ya están la isla, la barra, el menú de Inicio, el volumen, el brillo, las tareas y las preguntas a Claude. Todavía faltan Wi-Fi, Bluetooth, música, notificaciones, vidrio, Alt + Tab propio, atajos, avisos de Claude Code y actualizaciones automáticas.
+
+1. Descarga `orilla_0.4.0_ubuntu.deb` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
+2. En la terminal, dentro de la carpeta donde quedó:
+
+   ```bash
+   sudo apt install ./orilla_0.4.0_ubuntu.deb
+   ```
+
+3. Cierra sesión, vuelve a entrar y abre **Orilla**.
+
+Incluye una extensión de GNOME que le permite ver las ventanas abiertas y el cursor, y esconder la barra y el dock de Ubuntu mientras Orilla corre. Vuelven al cerrarla. La extensión solo le responde a Orilla. Para quitarla, ciérrala y usa `sudo apt remove orilla`.
+
+SHA-256: `7f7217a46e323d26e586f302830d91c0e85cc01226e5b0c946479a305d844ee3`
+
+El código está en la rama [`linux`](https://github.com/18nikitoo/orilla/tree/linux).
 
 ## Qué toca en tu equipo
 
