@@ -1,7 +1,7 @@
 <p align="center"><img src="src/static/icono/orilla-256.png" width="96" alt="Ícono de Orilla"></p>
 <h1 align="center">Orilla</h1>
 <p align="center">Un escritorio para Windows 11 pensado para quienes trabajan con Claude Code.<br>Todo vive en los bordes de la pantalla: aparece cuando lo necesitas y se va solo.</p>
-<p align="center"><a href="https://github.com/18nikitoo/orilla/releases/latest"><b>Descargar para Windows</b></a> · <a href="#ubuntu-versión-de-prueba">Ubuntu, versión de prueba</a></p>
+<p align="center"><a href="https://github.com/18nikitoo/orilla/releases/latest"><b>Descargar para Windows</b></a></p>
 
 ![Orilla de noche: menú de Claude arriba, volumen y brillo a los lados y barra de apps abajo](docs/noche.png)
 
@@ -71,35 +71,6 @@ No tienes que confiar a ciegas:
 - Si tu antivirus dice que encontró una amenaza concreta, no lo desactives: [avísame aquí](https://github.com/18nikitoo/orilla/issues).
 
 Si tienes activado el **Control inteligente de aplicaciones** de Windows 11, puede bloquearla sin darte la opción de continuar.
-
-## Ubuntu, versión de prueba
-
-Para **Ubuntu 26.04** con su escritorio normal (GNOME 50). No es una copia de la de Windows: es una extensión que se integra al escritorio de Ubuntu y usa sus propios controles.
-
-- **Dock a la izquierda:** tus apps, la papelera y los escritorios.
-- **Isla arriba:** Claude, hora, calendario y notificaciones.
-- **Sistema a la derecha:** el panel de Ubuntu, con Wi-Fi, Bluetooth, volumen, brillo y batería.
-- **Atajos:** Super + C para preguntarle a Claude y Super + J para abrir Claude Code. Puedes cambiarlos.
-- **Avisos de Claude Code** cuando termina, te espera o pide permiso. Vienen apagados.
-
-Todavía faltan las tareas y notas, el efecto vidrio, el Alt + Tab propio y las actualizaciones automáticas.
-
-1. Descarga `orilla_0.5.0_ubuntu.deb` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
-2. En la terminal, dentro de la carpeta donde quedó:
-
-   ```bash
-   sudo apt install ./orilla_0.5.0_ubuntu.deb
-   ```
-
-3. Abre **Orilla** desde tus apps, cierra sesión y vuelve a entrar. Se enciende sola.
-
-Si tenías la 0.4.0, instala esta encima. Al abrir Orilla de nuevo aparece su Configuración.
-
-Esconde la barra y el dock de Ubuntu mientras está encendida, y vuelven al apagarla con `gnome-extensions disable orilla@18nikitoo.github.io`. Para quitarla, apágala y usa `sudo apt remove orilla`.
-
-SHA-256: `78007153e7af1c98da72513359b63bd42688ff1a2e23b74ad69df70b41ba74de`
-
-El código está en la carpeta [`ubuntu`](ubuntu).
 
 ## Qué toca en tu equipo
 
