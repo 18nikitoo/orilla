@@ -1,0 +1,15 @@
+pub mod ajustes;
+pub mod ajustes_toques;
+pub mod barra;
+pub mod barra_toques;
+pub mod control;
+pub mod escritorio;
+pub mod isla;
+pub mod isla_toques;
+pub mod panel;
+pub mod panel_toques;
+pub mod panorama;
+pub mod pieza;
+pub mod teclado;
+pub mod selector;
+pub mod viajero;

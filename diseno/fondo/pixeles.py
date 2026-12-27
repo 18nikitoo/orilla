@@ -1,5 +1,5 @@
 """El fondo de Orilla: la mascota en la playa, de noche y de día, en 4K.
-Uso: python pixeles.py <carpeta>   (la app usa src/static/fondos)"""
+Uso: python pixeles.py <carpeta>   (la app usa recursos/orilla-*.png)"""
 import sys
 from pathlib import Path
 import numpy as np

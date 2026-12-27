@@ -1,4 +1,4 @@
-<p align="center"><img src="src/static/icono/orilla-256.png" width="96" alt="Ícono de Orilla"></p>
+<p align="center"><img src="docs/icono.png" width="96" alt="Ícono de Orilla"></p>
 <h1 align="center">Orilla</h1>
 <p align="center">Un escritorio para Windows 11 pensado para quienes trabajan con Claude Code.<br>Todo vive en los bordes de la pantalla: aparece cuando lo necesitas y se va solo.</p>
 <p align="center"><a href="https://github.com/18nikitoo/orilla/releases/latest"><b>Descargar para Windows</b></a></p>
@@ -19,8 +19,10 @@
 - **Barra de apps** flotante con menú de Inicio y buscador.
 - **Alt + Tab propio:** tus ventanas en miniatura, desde el menú superior. Se puede apagar.
 - **Windows + Tab propio:** todas tus ventanas y escritorios en pantalla completa. Escribe para buscar una.
+- **Clic derecho propio** en el escritorio, con el menú completo de Windows a un toque. Se puede apagar.
 - **Fondo de pantalla** de píxeles que cambia entre noche y día según el tema.
 - **Tema claro y oscuro**, efecto vidrio y cuatro colores de acento.
+- **Liviana:** pesa 1 MB, instalada ocupa menos de 3 y usa unos 80 MB de memoria.
 
 ![Controles, música y calendario](docs/isla.png)
 
@@ -40,7 +42,7 @@ Se cambian en Configuración, Atajos.
 
 ## Cómo instalarla
 
-1. Descarga `Orilla-Instalador-0.4.0.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
+1. Descarga `Orilla-Instalador-0.5.2.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
 2. Ábrelo. Windows mostrará el aviso **"Windows protegió su PC"**.
 3. Toca **Más información** y luego **Ejecutar de todas formas**.
 
@@ -59,13 +61,13 @@ No tienes que confiar a ciegas:
 - **Comprueba que el archivo es el original.** En PowerShell, dentro de la carpeta Descargas:
 
   ```powershell
-  Get-FileHash .\Orilla-Instalador-0.4.0.exe
+  Get-FileHash .\Orilla-Instalador-0.5.2.exe
   ```
 
   El resultado debe ser:
 
   ```
-  630E648C6C256C67CCB2E24823882CD4791584D3803DA8EDBD2F74ACBF5ABA66
+  853205D394DA52F1F4D25475C633607BBD79569E97A9A6CE9FBABA4EA83791D3
   ```
 
 - Si tu antivirus dice que encontró una amenaza concreta, no lo desactives: [avísame aquí](https://github.com/18nikitoo/orilla/issues).
@@ -80,9 +82,9 @@ Si tienes activado el **Control inteligente de aplicaciones** de Windows 11, pue
 - **Pantalla:** el efecto vidrio lee lo que hay detrás para desenfocarlo. La imagen no se guarda ni se envía. Se puede apagar.
 - **Notificaciones:** las muestra en su panel si Windows le da permiso. No salen de tu equipo.
 - **Actualizaciones:** le pregunta a GitHub cuál es la última versión. Antes de instalarla comprueba que el archivo sea el publicado, y no instala nada sin que lo pidas. El aviso se apaga en Configuración, Acerca de.
-- **Un programa auxiliar:** la primera vez, Orilla prepara con las herramientas de Windows un pequeño programa para manejar volumen, brillo y ventanas. Su código está en [`src/main/servicios/nativo`](src/main/servicios/nativo).
+- **Avisos de Claude Code:** si los activas, Orilla deja una copia de sí misma, `orilla-aviso.exe`, en tu carpeta `.orilla`. Es la que Claude Code abre en cada aviso.
 
-Orilla no tiene publicidad ni recopila estadísticas. Tus ajustes, tus tareas y notas, y la sesión de claude.ai si abres el chat dentro de Orilla, quedan en la carpeta `.orilla` de tu usuario. Lo que le preguntas a Claude se envía a Anthropic a través de Claude Code, con tu propia cuenta. Inicias sesión en la página oficial de Claude y Orilla no guarda tu contraseña.
+Orilla no tiene publicidad ni recopila estadísticas. Tus ajustes, tareas y notas quedan en la carpeta `.orilla` de tu usuario. El chat de claude.ai se abre en tu navegador. Lo que le preguntas a Claude se envía a Anthropic a través de Claude Code, con tu propia cuenta. Inicias sesión en la página oficial de Claude y Orilla no guarda tu contraseña.
 
 ## Cómo quitarla
 
@@ -92,14 +94,14 @@ Configuración de Windows, Aplicaciones, Orilla, Desinstalar. Devuelve la barra 
 
 ## Para desarrollar
 
-Necesitas [Node.js](https://nodejs.org).
+Necesitas [Rust](https://rustup.rs) con las herramientas de C++ de Visual Studio.
 
 ```powershell
-npm install
-npm start
+cargo run --release
+cargo test
 ```
 
-`npm run instalador` deja el instalador en `dist`. Si la ruta de la carpeta es muy larga, falla: usa una corta.
+En [`docs/desarrollo.md`](docs/desarrollo.md) está cómo se organiza el código y cómo se arma el instalador.
 
 ## Estado
 
