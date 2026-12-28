@@ -204,7 +204,7 @@ impl Pieza {
         let lectura = if a.config.vidrio { leer_zona(self.lado, m, lector, fuera, &mut self.huella) } else { Lectura::Nada };
         match lectura {
             Lectura::Nueva(img) => {
-                self.base = vidrio::pintar(&img, &l.molde, a.oscuro);
+                self.base = vidrio::pintar(&img, &l.molde, a.ambiente());
                 self.con_vidrio = true;
                 self.fallos = 0;
                 self.espera = RAPIDO;
@@ -216,7 +216,7 @@ impl Pieza {
                 self.fallos += 1;
                 self.espera = LENTO * 2;
                 if self.fallos >= 3 || self.base.is_empty() || !a.config.vidrio {
-                    self.base = vidrio::liso(&l.molde, borde::panel(a.oscuro));
+                    self.base = vidrio::liso(&l.molde, borde::panel(a.ambiente()));
                     self.con_vidrio = false;
                     self.huella = None;
                     self.sucio = true;
@@ -229,7 +229,7 @@ impl Pieza {
     pub fn aspecto(&self, a: &Ajustes) -> Aspecto {
         Aspecto {
             lado: self.lado, tipo: self.tipo, nivel: self.nivel.valor(|t| t), valor: self.valor, silencio: self.silencio,
-            sobre_boton: self.sobre_boton, oscuro: a.oscuro, con_vidrio: self.con_vidrio, acento: a.config.acento,
+            sobre_boton: self.sobre_boton, oscuro: a.oscuro, con_vidrio: self.con_vidrio, acento: a.acento(),
         }
     }
 
@@ -295,8 +295,8 @@ pub fn foto(d: &Dibujante, img: Option<&Imagen>, a: &Ajustes, aspecto: Aspecto, 
     let monitor = Monitor { zona: RECT::default(), trabajo: RECT::default(), escala };
     let mut l = Lamina::nueva(d, aspecto.lado, monitor)?;
     let base = match img {
-        Some(i) => vidrio::pintar(i, &l.molde, a.oscuro),
-        None => vidrio::liso(&l.molde, borde::panel(a.oscuro)),
+        Some(i) => vidrio::pintar(i, &l.molde, a.ambiente()),
+        None => vidrio::liso(&l.molde, borde::panel(a.ambiente())),
     };
     let ancho = l.final_.ancho as f32 / escala;
     d.pintar(&mut l.dibujo, escala, |d| borde::dibujar(d, &aspecto, ancho))?;

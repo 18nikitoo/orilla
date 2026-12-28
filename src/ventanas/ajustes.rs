@@ -213,7 +213,7 @@ impl VentanaAjustes {
         if let Some((c, x, elige)) = self.mide_en.take() {
             self.llevar_cursor(d, c, x, elige);
         }
-        let paleta = Paleta::nueva(a.oscuro, self.imagen.is_some(), a.config.acento);
+        let paleta = Paleta::nueva(a.ambiente(), self.imagen.is_some(), a.acento());
         if !self.lienzo.as_ref().is_some_and(|l| (l.ancho, l.alto) == (w, h)) {
             self.vidrio = None;
             self.lienzo = Lienzo::nuevo(w, h).ok();
@@ -222,7 +222,7 @@ impl VentanaAjustes {
             && let Some(img) = &self.imagen
         {
             let zona = (w as f32 / e, h as f32 / e);
-            let detras = vidrio::detras_en(img, zona, &Corte { x: 0.0, y: 0.0, ancla: (zona.0 / 2.0, zona.1 / 2.0) }, w, h, e, a.oscuro);
+            let detras = vidrio::detras_en(img, zona, &Corte { x: 0.0, y: 0.0, ancla: (zona.0 / 2.0, zona.1 / 2.0) }, w, h, e, a.ambiente());
             let mut v = vec![0; w * h];
             Pildora { x: 0.0, y: 0.0, w: w as f32, h: h as f32, radio: RADIO * e, escala: e, oscuro: a.oscuro }.pintar(&detras, &mut v, w);
             self.vidrio = Some(v);
@@ -236,7 +236,7 @@ impl VentanaAjustes {
         let _ = d.pintar_encima(&mut lienzo, e, |d| {
             if self.vidrio.is_none() {
                 let c = Caja { x: 0.0, y: 0.0, w: ANCHO, h: ALTO };
-                d.redondeado(&c, RADIO, crate::vistas::borde::panel(a.oscuro));
+                d.redondeado(&c, RADIO, crate::vistas::borde::panel(a.ambiente()));
                 d.canto(&c, RADIO, 1.0, &[(0.0, paleta.borde), (1.0, paleta.borde)]);
             }
             let mut p = Pluma::nueva(d, paleta, self.sobre, e);

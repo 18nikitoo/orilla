@@ -1,4 +1,5 @@
 //! La configuración de Orilla, tal como la guarda la versión anterior.
+use super::paisaje::PAISAJES;
 use serde_json::Value;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -15,6 +16,10 @@ impl Color {
     }
     pub const fn con(self, a: f32) -> Color {
         Color { a, ..self }
+    }
+    /// El mismo, un poco más oscuro.
+    pub const fn hondo(self) -> Color {
+        Color { r: self.r * 0.86, g: self.g * 0.86, b: self.b * 0.86, a: self.a }
     }
     pub const BLANCO: Color = Color::rgb(0xFFFFFF);
     pub const TINTA: Color = Color::rgb(0x141413);
@@ -46,7 +51,10 @@ pub enum Modo {
 pub struct Config {
     pub escala: f32,
     pub tema: Tema,
-    pub acento: Color,
+    /// El aspecto: cuál de `PAISAJES`.
+    pub paisaje: usize,
+    /// El que eligió la persona. None: el del aspecto.
+    pub acento: Option<Color>,
     pub vidrio: bool,
     /// Suenan las acciones, no solo los avisos.
     pub sonidos: bool,
@@ -124,11 +132,12 @@ impl Config {
         Config {
             escala: match en("tamano") { "pequeno" => 0.85, "grande" => 1.15, _ => 1.0 },
             tema: match en("tema") { "oscuro" => Tema::Oscuro, "claro" => Tema::Claro, _ => Tema::Sistema },
+            paisaje: PAISAJES.iter().position(|p| p.clave == en("aspecto")).unwrap_or(0),
             acento: match en("acento") {
-                "#C96442" => Color::rgb(0xC96442),
-                "#8BA888" => Color::rgb(0x8BA888),
-                "#9C8FD9" => Color::rgb(0x9C8FD9),
-                _ => Color::rgb(0xD97757),
+                "#C96442" => Some(Color::rgb(0xC96442)),
+                "#8BA888" => Some(Color::rgb(0x8BA888)),
+                "#9C8FD9" => Some(Color::rgb(0x9C8FD9)),
+                _ => None,
             },
             vidrio: v["vidrio"].as_bool().unwrap_or(true),
             sonidos: !matches!(en("sonidos"), "avisos" | "no"),
@@ -172,7 +181,9 @@ mod pruebas {
     fn lee_lo_elegido() {
         let c = Config::leer(r##"{"tamano":"grande","tema":"claro","acento":"#8BA888","vidrio":false,"sonidos":"avisos","sonidoEstilo":"cristal","sonidoVolumen":"alto"}"##);
         assert_eq!((c.escala, c.tema, c.vidrio, c.sonidos, c.estilo, c.fuerza), (1.15, Tema::Claro, false, false, Estilo::Cristal, 0.34));
-        assert_eq!(c.acento, Color::rgb(0x8BA888));
+        assert_eq!((c.acento, c.paisaje), (Some(Color::rgb(0x8BA888)), 0));
+        let c = Config::leer(r##"{"aspecto":"marea","acento":"#D97757"}"##);
+        assert_eq!((c.acento, c.paisaje), (None, 3));
         assert!(c.sonidos_aviso && c.piezas.isla && c.atajos[0].1 == "Alt+Q");
     }
 }

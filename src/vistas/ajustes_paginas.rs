@@ -8,9 +8,13 @@ use crate::modelos::ajustes::{Cambia, EnAjustes, Grupo, NOMBRES};
 use crate::modelos::config::Color;
 use crate::modelos::isla::{Cuadro, Toca};
 use crate::modelos::medidas::Caja;
+use crate::modelos::paisaje::{Ambiente, PAISAJES};
 
 pub fn apariencia(p: &mut Pluma, d: &Datos, x: f32, y0: f32, w: f32) -> f32 {
-    let mut y = encabezado(p, "Tamaño", "Cambia el tamaño de la barra, el menú y los controles laterales.", x, y0, w);
+    let texto = if d.config.fondo_orilla { "Cambia de una vez el fondo, el color y el vidrio." } else { "Cambia de una vez el color y el vidrio. Tu fondo de pantalla sigue igual." };
+    let mut y = encabezado(p, "Aspecto", texto, x, y0, w);
+    y += aspectos(p, d, x, y, w) + ENTRE_GRUPOS;
+    y = encabezado(p, "Tamaño", "Cambia el tamaño de la barra, el menú y los controles laterales.", x, y, w);
     y += segmentado(p, d, Grupo::Tamano, x, y, w) + ENTRE_GRUPOS;
     y = encabezado(p, "Tema", "", x, y, w);
     y += segmentado(p, d, Grupo::Tema, x, y, w) + ENTRE_GRUPOS;
@@ -27,12 +31,40 @@ pub fn apariencia(p: &mut Pluma, d: &Datos, x: f32, y0: f32, w: f32) -> f32 {
     y + 70.0 - y0
 }
 
+/// Una tarjeta por aspecto, con su fondo como se ve ahora: de noche o de día.
+fn aspectos(p: &mut Pluma, d: &Datos, x: f32, y: f32, w: f32) -> f32 {
+    const JUNTO: f32 = 10.0;
+    const PIE: f32 = 34.0;
+    let ancho = (w - 2.0 * JUNTO) / 3.0;
+    let foto = (ancho * 9.0 / 16.0).round();
+    for (i, paisaje) in PAISAJES.iter().enumerate() {
+        let lugar = Caja { x: x + (ancho + JUNTO) * (i % 3) as f32, y: y + (foto + PIE + JUNTO) * (i / 3) as f32, w: ancho, h: foto + PIE };
+        let c = p.calza(&lugar);
+        let (elegido, t) = (d.elegida(Grupo::Aspecto) == i, en(EnAjustes::Elige(Grupo::Aspecto, i)));
+        p.fondo(&c, 14.0, if p.encima(&t) { p.a.gota_fuerte } else { p.a.gota });
+        if !p.mide {
+            if let Some((noche, dia)) = d.fondos.get(i) {
+                let q = Caja { h: foto, ..c };
+                let forma = format!("M{} {}h{}a14 14 0 0 1 14 14v{}h{}v{}a14 14 0 0 1 14 -14Z", q.x + 14.0, q.y, q.w - 28.0, q.h - 14.0, -q.w, 14.0 - q.h);
+                p.d.con_forma(&forma, 1.0, || p.d.imagen_pixelada(if p.a.oscuro { noche } else { dia }, &q));
+            }
+            let (grosor, color) = if elegido { (2.0, p.a.acento) } else { (p.fino(), p.a.borde) };
+            p.d.canto(&c, 14.0, grosor, &[(0.0, color), (1.0, color)]);
+            p.d.redondeado(&Caja { x: c.x + 12.0, y: c.y + foto + (PIE - 12.0) / 2.0, w: 12.0, h: 12.0 }, 6.0, Ambiente::nuevo(i, p.a.oscuro).acento());
+        }
+        p.texto(paisaje.nombre, Letra::nueva(12, if elegido { 600 } else { 500 }), &Caja { x: c.x + 32.0, y: c.y + foto, w: c.w - 40.0, h: PIE }, p.a.texto);
+        p.contorno_de_foco(t, &c, 14.0);
+        p.zona(c, t);
+    }
+    2.0 * (foto + PIE) + JUNTO
+}
+
 fn fondo(p: &mut Pluma, d: &Datos, x: f32, y: f32, w: f32) -> f32 {
     let puesto = d.config.fondo_orilla;
     let texto = if puesto { "De noche con el tema oscuro, de día con el claro." } else { "De noche con el tema oscuro, de día con el claro. Guardamos tu fondo actual." };
     p.gota(&Caja { x, y, w, h: 114.0 }, 14.0, false);
     let c = p.calza(&Caja { x: x + 12.0, y: y + 12.0, w: 160.0, h: 90.0 });
-    if let Some((noche, dia)) = d.fondos.as_ref().filter(|_| !p.mide) {
+    if let Some((noche, dia)) = d.fondos.get(d.config.paisaje).filter(|_| !p.mide) {
         let forma = format!("M{} {}h142a9 9 0 0 1 9 9v72a9 9 0 0 1-9 9h-142a9 9 0 0 1-9-9v-72a9 9 0 0 1 9-9Z", c.x + 9.0, c.y);
         p.d.con_forma(&forma, 1.0, || {
             // Llenan su mitad, y se ve sobre todo el lado izquierdo, donde está la mascota.
@@ -48,7 +80,7 @@ fn fondo(p: &mut Pluma, d: &Datos, x: f32, y: f32, w: f32) -> f32 {
     let linea = 12.0 * 1.4;
     let alto = p.alto(FUERTE) + 3.0 + p.d.alto_parrafo(texto, CHICA, tw, linea, 9);
     let ty = y + (114.0 - alto) / 2.0;
-    let h = p.linea("La mascota en la orilla", FUERTE, tx, ty, tw, p.a.texto);
+    let h = p.linea(PAISAJES[d.config.paisaje].lugar, FUERTE, tx, ty, tw, p.a.texto);
     p.parrafo(texto, CHICA, tx, ty + h + 3.0, tw, linea, 9, p.a.suave);
     boton(p, EnAjustes::Fondo, nombre, Caja { x: x + w - 12.0 - bw, y: y + 40.0, w: bw, h: 34.0 });
     114.0
@@ -66,9 +98,10 @@ fn acentos(p: &mut Pluma, d: &Datos, x: f32, y: f32, w: f32) {
         if !p.mide {
             let (grosor, color) = if elegido { (2.0, p.a.acento) } else { (p.fino(), p.a.borde) };
             p.d.canto(&c, 14.0, grosor, &[(0.0, color), (1.0, color)]);
-            let color = Color::rgb(u32::from_str_radix(&valor[1..], 16).unwrap_or(0));
+            let color = if i == 0 { p.a.ambiente.acento() } else { Color::rgb(u32::from_str_radix(&valor[1..], 16).unwrap_or(0)) };
             p.d.redondeado(&Caja { x: c.x + (c.w - 22.0) / 2.0, y: arriba, w: 22.0, h: 22.0 }, 11.0, color);
         }
+        let nombre = if i == 0 { PAISAJES[d.config.paisaje].color } else { nombre };
         p.linea(nombre, l.al(Hacia::Centro), c.x, arriba + 30.0, c.w, p.a.texto);
         p.contorno_de_foco(t, &c, 14.0);
         p.zona(c, t);

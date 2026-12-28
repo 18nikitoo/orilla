@@ -1,11 +1,14 @@
-//! Fondo de pantalla de Orilla: de noche con el tema oscuro, de día con el claro.
+//! Fondo de pantalla de Orilla: el del aspecto elegido, de noche con el tema oscuro y de día
+//! con el claro.
 //! Antes de ponerlo se guarda el de la persona (la ruta y una copia de la imagen) para
 //! devolverlo igual. Si después lo cambia por su cuenta, Orilla ya no lo toca.
 use super::aplicaciones;
 use super::novedades::{Buzon, Novedad, aparte};
+use crate::modelos::paisaje::PAISAJES;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 use std::{fs, io};
 use windows::Win32::System::Com::{CLSCTX_ALL, COINIT_APARTMENTTHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree};
@@ -14,8 +17,21 @@ use windows::Win32::UI::Shell::{DESKTOP_WALLPAPER_POSITION, DesktopWallpaper, ID
 use windows::core::{HSTRING, PCWSTR, PWSTR, Result, w};
 
 const RELLENAR: i64 = 4;
-const NOCHE: (&str, &[u8]) = ("orilla-noche.png", include_bytes!("../../recursos/orilla-noche.png"));
-const DIA: (&str, &[u8]) = ("orilla-dia.png", include_bytes!("../../recursos/orilla-dia.png"));
+/// De noche y de día. Las chicas son la muestra de Configuración.
+pub struct Imagenes {
+    grandes: [&'static [u8]; 2],
+    pub chicas: [&'static [u8]; 2],
+}
+macro_rules! imagenes {
+    ($($clave:literal),*) => {
+        [$(Imagenes {
+            grandes: [include_bytes!(concat!("../../recursos/", $clave, "-noche.png")), include_bytes!(concat!("../../recursos/", $clave, "-dia.png"))],
+            chicas: [include_bytes!(concat!("../../recursos/", $clave, "-noche-chico.png")), include_bytes!(concat!("../../recursos/", $clave, "-dia-chico.png"))],
+        }),*]
+    };
+}
+/// En el orden de `PAISAJES`.
+pub const IMAGENES: [Imagenes; PAISAJES.len()] = imagenes!["orilla", "bosque", "aurora", "marea", "cerezo", "ciudad"];
 const NO_CONFIRMO: &str = "Windows no confirmó el cambio de fondo";
 
 /// Lo que se le pide a Windows.
@@ -92,6 +108,22 @@ impl Escritorio for Windows {
     }
 }
 
+/// Qué imagen: la de ese aspecto, de noche o de día.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct Cual {
+    pub paisaje: usize,
+    pub oscuro: bool,
+}
+impl Cual {
+    /// Todas empiezan con "orilla-": así se reconocen, también desde otra versión.
+    fn archivo(self) -> (String, &'static [u8]) {
+        let clave = PAISAJES[self.paisaje].clave;
+        let hora = if self.oscuro { "noche" } else { "dia" };
+        let nombre = if self.paisaje == 0 { format!("orilla-{hora}.png") } else { format!("orilla-{clave}-{hora}.png") };
+        (nombre, IMAGENES[self.paisaje].grandes[if self.oscuro { 0 } else { 1 }])
+    }
+}
+
 struct Fondo<'a> {
     windows: &'a dyn Escritorio,
     /// Donde quedan las imágenes.
@@ -126,8 +158,8 @@ impl Fondo<'_> {
         Err(NO_CONFIRMO.into())
     }
 
-    fn imagen(&self, oscuro: bool) -> io::Result<PathBuf> {
-        let (nombre, datos) = if oscuro { NOCHE } else { DIA };
+    fn imagen(&self, cual: Cual) -> io::Result<PathBuf> {
+        let (nombre, datos) = cual.archivo();
         let destino = self.carpeta.join(nombre);
         fs::create_dir_all(&self.carpeta)?;
         if !fs::read(&destino).is_ok_and(|b| b == datos) {
@@ -155,12 +187,12 @@ impl Fondo<'_> {
         fs::write(self.anotado(), json!({ "posicion": posicion, "monitores": l }).to_string())
     }
 
-    fn poner(&self, oscuro: bool) -> std::result::Result<(), String> {
+    fn poner(&self, cual: Cual) -> std::result::Result<(), String> {
         let (posicion, monitores) = self.windows.leer().map_err(|e| e.message())?;
         if !monitores.iter().any(|m| self.es_nuestro(&m.1)) {
             self.guardar(posicion, &monitores).map_err(|e| e.to_string())?;
         }
-        let nueva = self.imagen(oscuro).map_err(|e| e.to_string())?;
+        let nueva = self.imagen(cual).map_err(|e| e.to_string())?;
         self.windows.poner(&nueva, None).and_then(|_| self.windows.posicion(RELLENAR)).map_err(|e| e.message())?;
         self.confirmar(|m| igual(&m.1, &nueva))
     }
@@ -192,14 +224,14 @@ impl Fondo<'_> {
         Ok(())
     }
 
-    /// Al cambiar el tema pasa de noche a día, o al revés. false: la persona puso otro.
-    fn actualizar(&self, oscuro: bool) -> std::result::Result<bool, String> {
+    /// Al cambiar el tema o el aspecto cambia la imagen. false: la persona puso otro.
+    fn actualizar(&self, cual: Cual) -> std::result::Result<bool, String> {
         let (_, monitores) = self.windows.leer().map_err(|e| e.message())?;
         let suyos: Vec<_> = monitores.iter().filter(|m| self.es_nuestro(&m.1)).collect();
         if suyos.is_empty() {
             return Ok(false);
         }
-        let nueva = self.imagen(oscuro).map_err(|e| e.to_string())?;
+        let nueva = self.imagen(cual).map_err(|e| e.to_string())?;
         for (id, _) in suyos.iter().filter(|m| !igual(&m.1, &nueva)) {
             self.windows.poner(&nueva, Some(id)).map_err(|e| e.message())?;
         }
@@ -209,28 +241,38 @@ impl Fondo<'_> {
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Que {
-    Poner { oscuro: bool },
+    Poner(Cual),
     Quitar,
-    Actualizar { oscuro: bool },
+    Actualizar(Cual),
 }
+
+/// Un cambio a la vez.
+static COLA: Mutex<()> = Mutex::new(());
 
 /// Si quedó puesto el de Orilla, o por qué no se pudo.
 pub fn hacer(que: Que, de_antes: Value) -> std::result::Result<bool, String> {
-    static TURNO: Mutex<()> = Mutex::new(()); // un cambio a la vez
-    let _turno = TURNO.lock();
     let en_uso = PathBuf::from(std::env::var_os("APPDATA").unwrap_or_default()).join(r"Microsoft\Windows\Themes\TranscodedWallpaper");
     let windows = Windows::nuevo().map_err(|e| e.message())?;
     let f = Fondo { windows: &windows, carpeta: aplicaciones::carpeta().join("fondos"), en_uso, de_antes };
     match que {
-        Que::Poner { oscuro } => f.poner(oscuro).map(|_| true),
+        Que::Poner(c) => f.poner(c).map(|_| true),
         Que::Quitar => f.quitar().map(|_| false),
-        Que::Actualizar { oscuro } => f.actualizar(oscuro),
+        Que::Actualizar(c) => f.actualizar(c),
     }
 }
 /// Llega después una Novedad::FondoPuesto.
 pub fn pedir(que: Que, de_antes: Value, buzon: &Buzon) {
+    static PEDIDOS: AtomicU32 = AtomicU32::new(0);
+    let numero = PEDIDOS.fetch_add(1, Ordering::AcqRel) + 1;
     let buzon = buzon.clone();
-    aparte(move || buzon.mandar(Novedad::FondoPuesto(que, hacer(que, de_antes))));
+    aparte(move || {
+        let _turno = COLA.lock();
+        // Al probar varios aspectos seguidos, solo importa el último.
+        if matches!(que, Que::Actualizar(_)) && PEDIDOS.load(Ordering::Acquire) != numero {
+            return;
+        }
+        buzon.mandar(Novedad::FondoPuesto(que, hacer(que, de_antes)));
+    });
 }
 
 #[cfg(test)]
@@ -269,19 +311,23 @@ mod pruebas {
         let ruta = |p: &Path| p.to_string_lossy().to_string();
         let w = DeMentira(RefCell::new((2, vec![("1".into(), ruta(&a)), ("2".into(), ruta(&b))])));
         let f = Fondo { windows: &w, carpeta: casa.join("fondos"), en_uso: uso, de_antes: Value::Null };
-        f.poner(true).unwrap();
-        f.poner(true).unwrap(); // dos veces no pierde el de la persona
+        let cual = |paisaje, oscuro| Cual { paisaje, oscuro };
+        f.poner(cual(0, true)).unwrap();
+        f.poner(cual(0, true)).unwrap(); // dos veces no pierde el de la persona
         assert!(w.0.borrow().0 == 4 && w.0.borrow().1.iter().all(|m| m.1.ends_with("orilla-noche.png")));
-        assert_eq!(f.actualizar(false), Ok(true));
+        assert_eq!(f.actualizar(cual(0, false)), Ok(true));
         assert!(w.0.borrow().1[1].1.ends_with("orilla-dia.png"));
+        assert_eq!(f.actualizar(cual(3, true)), Ok(true)); // otro aspecto
+        assert!(w.0.borrow().1.iter().all(|m| m.1.ends_with("orilla-marea-noche.png")));
+        f.poner(cual(4, true)).unwrap(); // sigue sin perder el de la persona
         fs::remove_file(&b).unwrap(); // ya no está: vuelve la copia
         f.quitar().unwrap();
         assert_eq!(*w.0.borrow(), (2, vec![("1".into(), ruta(&a)), ("2".into(), ruta(&casa.join("fondos").join("anterior-1.jpg")))]));
         // Si la persona puso otro, no se toca.
-        assert_eq!(f.actualizar(true), Ok(false));
+        assert_eq!(f.actualizar(cual(0, true)), Ok(false));
         // Un color vuelve a ser un color.
         w.apagar().unwrap();
-        f.poner(false).unwrap();
+        f.poner(cual(1, false)).unwrap();
         f.quitar().unwrap();
         assert!(w.0.borrow().1.iter().all(|m| m.1.is_empty()));
         fs::remove_dir_all(casa).unwrap();

@@ -20,9 +20,11 @@
 - **Alt + Tab propio:** tus ventanas en miniatura, desde el menú superior. Se puede apagar.
 - **Windows + Tab propio:** todas tus ventanas y escritorios en pantalla completa. Escribe para buscar una.
 - **Clic derecho propio** en el escritorio, con el menú completo de Windows a un toque. Se puede apagar.
-- **Fondo de pantalla** de píxeles que cambia entre noche y día según el tema.
-- **Tema claro y oscuro**, efecto vidrio y cuatro colores de acento.
-- **Liviana:** pesa 1 MB, instalada ocupa menos de 3 y usa unos 80 MB de memoria.
+- **Seis aspectos:** Orilla, Bosque, Aurora, Marea, Cerezo y Ciudad. Cada uno cambia juntos el fondo de píxeles, el color y el vidrio, y tiene su noche y su día. Si usas tu propia foto de fondo, no se toca.
+- **Tema claro y oscuro**, efecto vidrio y tres colores de acento más.
+- **Liviana:** pesa poco más de 1 MB, instalada ocupa unos 3 y usa unos 80 MB de memoria.
+
+![Los seis aspectos, de noche y de día](docs/aspectos.png)
 
 ![Controles, música y calendario](docs/isla.png)
 
@@ -42,7 +44,7 @@ Se cambian en Configuración, Atajos.
 
 ## Cómo instalarla
 
-1. Descarga `Orilla-Instalador-0.5.2.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
+1. Descarga `Orilla-Instalador-0.6.0.exe` desde [la página de descargas](https://github.com/18nikitoo/orilla/releases/latest).
 2. Ábrelo. Windows mostrará el aviso **"Windows protegió su PC"**.
 3. Toca **Más información** y luego **Ejecutar de todas formas**.
 
@@ -61,13 +63,13 @@ No tienes que confiar a ciegas:
 - **Comprueba que el archivo es el original.** En PowerShell, dentro de la carpeta Descargas:
 
   ```powershell
-  Get-FileHash .\Orilla-Instalador-0.5.2.exe
+  Get-FileHash .\Orilla-Instalador-0.6.0.exe
   ```
 
   El resultado debe ser:
 
   ```
-  853205D394DA52F1F4D25475C633607BBD79569E97A9A6CE9FBABA4EA83791D3
+  3F08BE53C6BFCEB10659F9B6B410657722A94C2888208D13445C1A8138F7AA10
   ```
 
 - Si tu antivirus dice que encontró una amenaza concreta, no lo desactives: [avísame aquí](https://github.com/18nikitoo/orilla/issues).

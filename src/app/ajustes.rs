@@ -7,7 +7,7 @@ use crate::modelos::config::Atajo;
 use crate::modelos::isla::Cuadro;
 use crate::modelos::paginas::corta;
 use crate::servicios::barra_windows::BarraWindows;
-use crate::servicios::fondo_orilla::{self, Que};
+use crate::servicios::fondo_orilla::{self, Cual, IMAGENES, Que};
 use crate::servicios::imagenes::{Icono, de_archivo};
 use crate::servicios::sesion::Sesion;
 use crate::servicios::{actualizacion, arranque, avisos, claude, ganchos, paginas};
@@ -23,8 +23,6 @@ const DE_WINDOWS: &str = "barraWindowsOriginal";
 const YA_USADA: &str = "Otra app o Windows ya usa esa combinación. Prueba con otra.";
 const BARRA_LLENA: &str = "La barra está llena. Quita una app o una página para agregar otra.";
 const GUARDADA_AFUERA: &str = "Quedó guardada en el menú de Inicio. La barra está llena.";
-const NOCHE: &[u8] = include_bytes!("../../recursos/orilla-noche-chico.png");
-const DIA: &[u8] = include_bytes!("../../recursos/orilla-dia-chico.png");
 
 pub(super) struct Configuracion {
     pub ventana: Option<VentanaAjustes>,
@@ -36,7 +34,8 @@ pub(super) struct Configuracion {
     /// Cuándo se vuelve a mirar si hay otra. None: esta copia no se actualiza.
     buscar: Option<Instant>,
     fondo_ocupado: bool,
-    oscuro: bool,
+    /// Con qué aspecto está el fondo de Orilla.
+    fondo: Cual,
     barra_windows: BarraWindows,
 }
 
@@ -48,9 +47,13 @@ impl Configuracion {
         }
         Configuracion {
             ventana: None, sesion: Sesion::default(), fase: Fase::Quieta, version: Version::Quieta, version_antes: Version::Quieta, buscar: instalada.then(|| Instant::now() + actualizacion::AL_ABRIR), fondo_ocupado: false,
-            oscuro: ajustes.oscuro, barra_windows: BarraWindows::nueva(&ajustes.carpeta()),
+            fondo: fondo_de(ajustes), barra_windows: BarraWindows::nueva(&ajustes.carpeta()),
         }
     }
+}
+
+fn fondo_de(a: &Ajustes) -> Cual {
+    Cual { paisaje: a.config.paisaje, oscuro: a.oscuro }
 }
 
 impl App {
@@ -93,13 +96,14 @@ impl App {
         self.aplicar_barra_windows(false);
     }
 
-    /// Cambió el tema: el fondo de Orilla también.
+    /// Cambió el tema o el aspecto: el fondo de Orilla también. Si justo se está poniendo o
+    /// quitando, espera a que termine.
     pub(super) fn aplicar_fondo(&mut self) {
-        let oscuro = self.ajustes.oscuro;
-        if oscuro != self.conf.oscuro && self.centro.presente {
-            self.conf.oscuro = oscuro;
-            if self.ajustes.config.fondo_orilla && !self.conf.fondo_ocupado {
-                self.pedir_fondo(Que::Actualizar { oscuro });
+        let cual = fondo_de(&self.ajustes);
+        if cual != self.conf.fondo && self.centro.presente && !self.conf.fondo_ocupado {
+            self.conf.fondo = cual;
+            if self.ajustes.config.fondo_orilla {
+                self.pedir_fondo(Que::Actualizar(cual));
             }
         }
     }
@@ -107,7 +111,7 @@ impl App {
         fondo_orilla::pedir(que, self.ajustes.valor("fondoAnterior").clone(), &self.centro.buzon);
     }
     pub(super) fn fondo_puesto(&mut self, que: Que, r: std::result::Result<bool, String>) {
-        let a_mano = !matches!(que, Que::Actualizar { .. });
+        let a_mano = !matches!(que, Que::Actualizar(_));
         if let Ok(si) = r
             && si != self.ajustes.config.fondo_orilla
         {
@@ -116,6 +120,7 @@ impl App {
         if a_mano {
             self.conf.fondo_ocupado = false;
             self.en_ventana(|d| d.fondo_error = r.is_err());
+            self.aplicar_fondo();
         }
         self.llenar_ajustes();
     }
@@ -138,7 +143,7 @@ impl App {
             poner_icono(h);
             let mut v = VentanaAjustes::nueva(h, donde.unwrap_or(Seccion::Apariencia), &self.ajustes, &self.monitor);
             let foto = |b| self.dibujante.foto(&de_archivo(b, 512)?);
-            v.datos.fondos = foto(NOCHE).zip(foto(DIA));
+            v.datos.fondos = IMAGENES.iter().filter_map(|i| foto(i.chicas[0]).zip(foto(i.chicas[1]))).collect();
             self.conf.ventana = Some(v);
             self.llenar_ajustes();
             self.llenar_paginas();
@@ -476,6 +481,9 @@ impl App {
             EnAjustes::Salir => self.salir(),
             EnAjustes::Elige(g, i) => {
                 self.ajustes.fijar(g.clave(), g.opciones()[i].0.into());
+                if g == Grupo::Aspecto {
+                    self.ajustes.fijar(Grupo::Acento.clave(), Grupo::Acento.opciones()[0].0.into()); // trae el suyo
+                }
                 self.aplicar_todo();
                 match g { Grupo::Suenan => self.sonar(Sonido::Pregunta), Grupo::Estilo | Grupo::Fuerza => self.sonar(Sonido::Hecha), _ => {} }
             }
@@ -483,8 +491,8 @@ impl App {
             EnAjustes::Fondo if !self.conf.fondo_ocupado => {
                 self.conf.fondo_ocupado = true;
                 self.en_ventana(|d| (d.fondo_ocupado, d.fondo_error) = (true, false));
-                let oscuro = self.ajustes.oscuro;
-                self.pedir_fondo(if self.ajustes.config.fondo_orilla { Que::Quitar } else { Que::Poner { oscuro } });
+                self.conf.fondo = fondo_de(&self.ajustes);
+                self.pedir_fondo(if self.ajustes.config.fondo_orilla { Que::Quitar } else { Que::Poner(self.conf.fondo) });
             }
             EnAjustes::Windows => {
                 self.ajustes_atras();

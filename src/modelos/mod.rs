@@ -14,6 +14,7 @@ pub mod escritorio;
 pub mod medidas;
 pub mod notificacion;
 pub mod paginas;
+pub mod paisaje;
 pub mod paneles;
 pub mod panorama;
 pub mod pendientes;

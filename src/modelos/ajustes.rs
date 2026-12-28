@@ -21,6 +21,7 @@ pub const SECCIONES: [(Seccion, &str); 7] = [
 /// Donde se elige una sola cosa.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Grupo {
+    Aspecto,
     Tamano,
     Tema,
     Acento,
@@ -31,13 +32,14 @@ pub enum Grupo {
     Fuerza,
 }
 
-pub const GRUPOS: [Grupo; 8] = [Grupo::Tamano, Grupo::Tema, Grupo::Acento, Grupo::Isla, Grupo::Barra, Grupo::Suenan, Grupo::Estilo, Grupo::Fuerza];
+pub const GRUPOS: [Grupo; 9] = [Grupo::Aspecto, Grupo::Tamano, Grupo::Tema, Grupo::Acento, Grupo::Isla, Grupo::Barra, Grupo::Suenan, Grupo::Estilo, Grupo::Fuerza];
 const MODOS: &[(&str, &str)] = &[("fija", "Siempre visible"), ("inteligente", "Inteligente"), ("oculta", "Escondida")];
 
 impl Grupo {
     /// Con qué nombre se guarda.
     pub fn clave(self) -> &'static str {
         match self {
+            Grupo::Aspecto => "aspecto",
             Grupo::Tamano => "tamano",
             Grupo::Tema => "tema",
             Grupo::Acento => "acento",
@@ -51,8 +53,10 @@ impl Grupo {
     /// (cómo se guarda, cómo se lee)
     pub fn opciones(self) -> &'static [(&'static str, &'static str)] {
         match self {
+            Grupo::Aspecto => &[("orilla", "Orilla"), ("bosque", "Bosque"), ("aurora", "Aurora"), ("marea", "Marea"), ("cerezo", "Cerezo"), ("ciudad", "Ciudad")],
             Grupo::Tamano => &[("pequeno", "Pequeño"), ("mediano", "Mediano"), ("grande", "Grande")],
             Grupo::Tema => &[("sistema", "Sistema"), ("oscuro", "Oscuro"), ("claro", "Claro")],
+            // El primero es el del aspecto.
             Grupo::Acento => &[("#D97757", "Terracota"), ("#C96442", "Arcilla"), ("#8BA888", "Salvia"), ("#9C8FD9", "Lavanda")],
             Grupo::Isla | Grupo::Barra => MODOS,
             Grupo::Suenan => &[("todos", "Siempre"), ("avisos", "Solo avisos"), ("no", "Nunca")],
@@ -295,5 +299,10 @@ mod pruebas {
     #[test]
     fn lo_desconocido_queda_como_de_fabrica() {
         assert_eq!((Grupo::Tamano.cual("enorme"), Grupo::Tema.cual(""), Grupo::Acento.cual("#8BA888"), Grupo::Isla.cual("x")), (1, 0, 2, 1));
+    }
+
+    #[test]
+    fn estan_todos_los_aspectos() {
+        assert!(Grupo::Aspecto.opciones().iter().map(|o| o.0).eq(crate::modelos::paisaje::PAISAJES.iter().map(|p| p.clave)));
     }
 }

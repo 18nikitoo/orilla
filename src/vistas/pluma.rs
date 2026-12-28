@@ -52,7 +52,7 @@ pub enum Tono {
 
 impl<'a> Pluma<'a> {
     pub fn nueva(d: &'a Dibujante, a: Paleta, sobre: Option<Toca>, escala: f32) -> Pluma<'a> {
-        let acento_texto = Color::rgb(if a.oscuro { 0xE8A58C } else { 0x9C4A2B });
+        let acento_texto = a.ambiente.acento_texto();
         Pluma { d, a, acento_texto, sobre_acento: Color::TINTA, sobre, escala, mide: false, zonas: vec![], listas: vec![], cuadros: vec![], recorte: None, enfocado: None, todas: vec![] }
     }
 

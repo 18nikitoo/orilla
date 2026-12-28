@@ -192,7 +192,7 @@ impl Selector {
         if self.detras.is_none()
             && let Some((img, zw, zh)) = &self.imagen
         {
-            self.detras = Some(vidrio::detras(img, (*zw, *zh), w, h, e, a.oscuro, true));
+            self.detras = Some(vidrio::detras(img, (*zw, *zh), w, h, e, a.ambiente(), true));
         }
         if let Some(v) = self.vidrio.as_ref().filter(|_| k == 1.0) {
             lienzo.pixeles().copy_from_slice(v);
@@ -206,11 +206,11 @@ impl Selector {
                 }
             }
         }
-        let paleta = Paleta::nueva(a.oscuro, self.detras.is_some(), a.config.acento);
+        let paleta = Paleta::nueva(a.ambiente(), self.detras.is_some(), a.acento());
         let c = Caja { x: (w as f32 / e - pw) / 2.0, y: 0.0, w: pw, h: ph };
         let hecho = d.pintar_encima(&mut lienzo, e, |d| {
             if self.detras.is_none() {
-                fondo_liso(d, &c, radio, panel(a.oscuro));
+                fondo_liso(d, &c, radio, panel(a.ambiente()));
             }
             dibujar(&Pluma::nueva(d, paleta, None, e), &self.datos, &c, self.sobre, adentro);
         });

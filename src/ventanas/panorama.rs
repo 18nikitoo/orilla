@@ -12,6 +12,7 @@ use crate::vistas::lienzo::{Dibujante, Foto, Lienzo};
 use crate::vistas::paleta::Paleta;
 use crate::vistas::panorama::{Datos, Momento, dibujar, letras};
 use crate::vistas::pluma::Pluma;
+use crate::modelos::paisaje::Ambiente;
 use crate::vistas::vidrio::telon;
 use crate::modelos::config::Color;
 use std::collections::HashMap;
@@ -77,6 +78,13 @@ fn se_va(t: f32) -> f32 {
 }
 fn parejo(t: f32) -> f32 {
     t
+}
+
+/// Lo que cubre la pantalla si no hay imagen del fondo.
+fn sin_fondo(a: &Ajustes) -> u32 {
+    let c = a.ambiente().tenir(Color::rgb(if a.oscuro { 0x181310 } else { 0xF7F1EA }));
+    let byte = |v: f32| (v * 255.0).round() as u32;
+    0xFF00_0000 | byte(c.r) << 16 | byte(c.g) << 8 | byte(c.b)
 }
 
 impl Panorama {
@@ -154,8 +162,8 @@ impl Panorama {
         let (w, h) = tamano(m);
         self.fondo = x.and_then(|x| Some((d.foto(&x.imagen)?, x.imagen.ancho as f32, x.imagen.alto as f32)));
         self.telon = Some(match x {
-            Some(x) => telon(&x.borrosa, w, h, SOBRA * m.escala, a.oscuro),
-            None => vec![if a.oscuro { 0xFF181310 } else { 0xFFF7F1EA }; w * h],
+            Some(x) => telon(&x.borrosa, w, h, SOBRA * m.escala, a.ambiente()),
+            None => vec![sin_fondo(a); w * h],
         });
         self.sucio = true;
     }
@@ -170,7 +178,7 @@ impl Panorama {
     fn medir(&mut self, d: &Dibujante, m: &Monitor) {
         let (w, h) = tamano(m);
         self.medida = (w as f32 / m.escala, h as f32 / m.escala);
-        self.letras = letras(&Pluma::nueva(d, Paleta::nueva(true, false, Color::TINTA), None, m.escala));
+        self.letras = letras(&Pluma::nueva(d, Paleta::nueva(Ambiente::nuevo(0, true), false, Color::TINTA), None, m.escala));
     }
 
     /// El alto más grande con que se verá alguna, en cualquier escritorio.
@@ -439,14 +447,14 @@ impl Panorama {
         let Some(mut lienzo) = self.lienzo.take() else { return false };
         match &self.telon {
             Some(t) if t.len() == w * h => lienzo.pixeles().copy_from_slice(t),
-            _ => lienzo.pixeles().fill(if a.oscuro { 0xFF181310 } else { 0xFFF7F1EA }),
+            _ => lienzo.pixeles().fill(sin_fondo(a)),
         }
         let curva = if self.visible { salida } else { se_va };
         let momento = Momento {
             panel: self.entra.valor(curva), crece: self.entra.valor(curva), buscar: self.busca.valor(salida), sobre: self.sobre, boton: self.boton(), foco: self.foco,
             cursor: self.escrito.elapsed().as_millis() / PESTANEO % 2 == 0, fondo: self.fondo.as_ref(),
         };
-        let mut paleta = Paleta::nueva(a.oscuro, false, a.config.acento);
+        let mut paleta = Paleta::nueva(a.ambiente(), false, a.acento());
         if a.config.vidrio {
             paleta.vidrio = true;
             let (gota, fuerte) = if a.oscuro { (0.10, 0.18) } else { (0.5, 0.8) };

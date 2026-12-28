@@ -615,7 +615,7 @@ impl Barra {
     }
 
     fn paleta(&self, a: &Ajustes) -> Paleta {
-        Paleta::nueva(a.oscuro, self.imagen.is_some(), a.config.acento)
+        Paleta::nueva(a.ambiente(), self.imagen.is_some(), a.acento())
     }
 
     /// Dibuja todo de nuevo. false: no se pudo.
@@ -645,7 +645,7 @@ impl Barra {
         if let Some((img, zw, zh)) = &self.imagen {
             let (dbw, dbh) = ((grande.w * e).ceil() as usize + 2, (grande.h.min(zh - FLOTA) * e).ceil() as usize + 1);
             if !self.detras.as_ref().is_some_and(|t| t.ancho >= dbw && t.alto >= dbh && t.alto <= dbh * 3) {
-                self.detras = Some(vidrio::detras(img, (*zw, *zh), dbw, dbh, e, a.oscuro, false));
+                self.detras = Some(vidrio::detras(img, (*zw, *zh), dbw, dbh, e, a.ambiente(), false));
             }
         }
         let Some(mut lienzo) = self.lienzo.take() else { return false };
@@ -699,7 +699,7 @@ impl Barra {
         let flota_t = salida(self.flota_desde.elapsed().as_secs_f32() / FLOTA_ENTRA.as_secs_f32());
         let hecho = d.pintar_encima(&mut lienzo, e, |d| {
             if self.detras.is_none() {
-                paleta.tarjeta(d, p, plano.radio, crate::vistas::borde::panel(a.oscuro));
+                paleta.tarjeta(d, p, plano.radio, crate::vistas::borde::panel(a.ambiente()));
             }
             if let Some(menu) = &con_menu {
                 let arriba = Caja { x: p.x, y: p.y + 1.0, w: p.w, h: (plano.piso() - p.y - 1.0).max(0.0) };

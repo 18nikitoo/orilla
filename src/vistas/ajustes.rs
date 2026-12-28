@@ -42,7 +42,8 @@ pub struct Datos {
     pub foco: Option<Cuadro>,
     pub cursor: bool,
     // Apariencia
-    pub fondos: Option<(Foto, Foto)>,
+    /// La muestra de cada aspecto, de noche y de día.
+    pub fondos: Vec<(Foto, Foto)>,
     pub fondo_ocupado: bool,
     pub fondo_error: bool,
     // Piezas. None: solo puede la versión instalada.
@@ -86,7 +87,7 @@ impl Datos {
     pub fn nuevos() -> Datos {
         let campos = [(Cuadro::Codigo, Campo::nuevo(2000)), (Cuadro::Pagina, Campo::nuevo(2000)), (Cuadro::NombrePagina, Campo::nuevo(40))].into();
         Datos {
-            seccion: Seccion::Apariencia, baja: 0.0, config: Config::default(), elegidas: [0; GRUPOS.len()], mueve: vec![], campos, foco: None, cursor: true, fondos: None, fondo_ocupado: false, fondo_error: false,
+            seccion: Seccion::Apariencia, baja: 0.0, config: Config::default(), elegidas: [0; GRUPOS.len()], mueve: vec![], campos, foco: None, cursor: true, fondos: vec![], fondo_ocupado: false, fondo_error: false,
             arranque: None, paginas: vec![], agregando: false, error_paginas: String::new(), nombrando: None, instalado: false, sesion: false, fase: Fase::Quieta, con_codigo: false, codigo_malo: false,
             avisos: false, responde: false, confirma_avisos: false, confirma_responder: false, archivo: String::new(), vista_avisos: String::new(), vista_responder: String::new(), baja_vista: [(0.0, 0.0); 2], tope_vista: Cell::default(),
             error_avisos: String::new(), atajos: vec![], grabando: None, error_atajos: String::new(), salta: false, ms: 0, version: Version::Quieta, se_actualiza: false,

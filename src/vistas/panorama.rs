@@ -75,10 +75,11 @@ pub fn letras(p: &Pluma) -> Letras {
 
 pub fn dibujar(p: &Pluma, x: &Datos, l: &Plano, m: &Momento) {
     let oscuro = p.a.oscuro;
+    let tenir = |c: u32| p.a.ambiente.tenir(Color::rgb(c));
     let tonos = if oscuro {
-        Tonos { ventana: Color::rgb(0x35322E), solido: Color::rgb(0x262421), borde_fuerte: Color::rgb(0xF4F3EE).con(0.35) }
+        Tonos { ventana: tenir(0x35322E), solido: tenir(0x262421), borde_fuerte: Color::rgb(0xF4F3EE).con(0.35) }
     } else {
-        Tonos { ventana: Color::rgb(0xDDD6CB), solido: Color::rgb(0xFAF9F5), borde_fuerte: Color::TINTA.con(0.3) }
+        Tonos { ventana: tenir(0xDDD6CB), solido: tenir(0xFAF9F5), borde_fuerte: Color::TINTA.con(0.3) }
     };
     p.d.recortado(&l.zona, || p.d.crecido(0.97 + 0.03 * m.crece, l.centro.0, l.centro.1, 0.0, || {
         for (i, k) in x.lista.iter().enumerate().take(l.ventanas.len()) {
@@ -145,7 +146,7 @@ fn panel(p: &Pluma, x: &Datos, l: &Plano, m: &Momento, tonos: &Tonos) {
     let (y0, y1) = (c.y, c.y + c.h);
     let forma = format!("M0 {}A{u} {u} 0 0 0 {u} {y0}H{}A{q} {q} 0 0 1 {r} {}V{}A{q} {q} 0 0 1 {} {y1}H{u}A{u} {u} 0 0 0 0 {}Z", y0 - u, r - q, y0 + q, y1 - q, r - q, y1 + u);
     if a.vidrio {
-        let (arriba, abajo) = if a.oscuro { (Color::rgb(0x3E3A35).con(0.74), Color::rgb(0x1E1C19).con(0.7)) } else { (Color::BLANCO.con(0.86), Color::BLANCO.con(0.6)) };
+        let (arriba, abajo) = if a.oscuro { (a.ambiente.tenir(Color::rgb(0x3E3A35).con(0.74)), a.ambiente.tenir(Color::rgb(0x1E1C19).con(0.7))) } else { (Color::BLANCO.con(0.86), Color::BLANCO.con(0.6)) };
         d.forma_degradada(&forma, &Caja { x: 0.0, y: y0 - u, w: r, h: c.h + 2.0 * u }, &[(0.0, arriba), (0.34, abajo)]);
     } else {
         d.forma(&forma, 0.0, 0.0, a.panel);

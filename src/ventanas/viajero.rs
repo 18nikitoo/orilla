@@ -86,8 +86,8 @@ impl Viajero {
         let (x, y) = ((m.zona.left + m.zona.right) as f32 / 2.0 + caja.x * e, m.zona.top as f32 + caja.y * e);
         let (px, py) = (x.floor(), y.floor());
         let vuelo = Vuelo { caja: Caja { x: (x - px) / e, y: (y - py) / e, ..caja }, arriba, abajo, t, baja: *baja, hora };
-        let paleta = Paleta::nueva(a.oscuro, false, a.config.acento);
-        if d.pintar(l, e, |d| dibujar(d, &paleta, a.oscuro, &vuelo)).is_err() {
+        let paleta = Paleta::nueva(a.ambiente(), false, a.acento());
+        if d.pintar(l, e, |d| dibujar(d, &paleta, &vuelo)).is_err() {
             return false;
         }
         l.mostrar(self.ventana, px as i32, py as i32, 0, w as i32);

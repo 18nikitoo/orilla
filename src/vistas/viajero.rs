@@ -22,11 +22,11 @@ fn entre(t: f32, a: f32, b: f32) -> f32 {
     ((t - a) / (b - a)).clamp(0.0, 1.0)
 }
 
-pub fn dibujar(d: &Dibujante, a: &Paleta, oscuro: bool, v: &Vuelo) {
+pub fn dibujar(d: &Dibujante, a: &Paleta, v: &Vuelo) {
     let Caja { x, y, w, h } = v.caja;
     let (r, s) = (v.arriba.max(0.01), v.abajo.min(h / 2.0));
     let silueta = format!("M{} {y}H{}A{r} {r} 0 0 1 {} {}V{}A{s} {s} 0 0 1 {} {}H{}A{s} {s} 0 0 1 {x} {}V{}A{r} {r} 0 0 1 {} {y}Z", x + r, x + w - r, x + w, y + r, y + h - s, x + w - s, y + h, x + s, y + h - s, y + r, x + r);
-    d.forma(&silueta, 0.0, 0.0, panel(oscuro));
+    d.forma(&silueta, 0.0, 0.0, panel(a.ambiente));
     let (se_va, llega) = (1.0 - entre(v.t, 0.2, 0.45), entre(v.t, 0.4, 0.7));
     let (de_isla, de_barra) = if v.baja { (se_va, llega) } else { (llega, se_va) };
     // Fecha y batería se van antes de que la píldora se achique y las corte.

@@ -259,7 +259,7 @@ impl Panel {
         if let Some((c, donde, elige)) = self.mide_en.take() {
             self.llevar_cursor(d, c, donde, elige);
         }
-        let paleta = Paleta::nueva(a.oscuro, self.imagen.is_some(), a.config.acento);
+        let paleta = Paleta::nueva(a.ambiente(), self.imagen.is_some(), a.acento());
         let (_, _, zw, zh) = self.trozo(m);
         self.alto = panel::alto(&mut Pluma::nueva(d, paleta, None, e), &self.datos, zh as f32 / e - 2.0 * UNION);
         let (w, h) = self.medidas(m);
@@ -275,7 +275,7 @@ impl Panel {
             let (zw, zh) = (zw as f32 / e, zh as f32 / e);
             let (cw, ch) = (w as f32 / e, h as f32 / e);
             let corte = if self.arriba() { Corte { x: (zw - cw) / 2.0, y: 0.0, ancla: (zw / 2.0, 0.0) } } else { Corte { x: zw - cw, y: (zh - ch) / 2.0, ancla: (zw, zh / 2.0) } };
-            let detras = vidrio::detras_en(img, (zw, zh), &corte, w, h, e, a.oscuro);
+            let detras = vidrio::detras_en(img, (zw, zh), &corte, w, h, e, a.ambiente());
             let mut v = vec![0; w * h];
             self.forma(m, (w, h), &c, a.oscuro).pintar(&detras, &mut v, w);
             self.vidrio = Some(v);
@@ -291,7 +291,7 @@ impl Panel {
         let mut anotado = None;
         let _ = d.pintar_encima(&mut lienzo, e, |d| {
             if self.vidrio.is_none() {
-                fondo_liso(d, self.arriba(), &c, crate::vistas::borde::panel(a.oscuro));
+                fondo_liso(d, self.arriba(), &c, crate::vistas::borde::panel(a.ambiente()));
             }
             let mut p = Pluma::nueva(d, paleta, self.sobre, e);
             panel::dibujar(&mut p, &self.datos, &c);

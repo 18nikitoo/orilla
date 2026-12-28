@@ -42,7 +42,7 @@ pub fn claude(p: &mut Pluma, x: &Datos, izq: f32, y: f32, w: f32) -> f32 {
     let (chip, lc) = (if conectado { "Conectado" } else { "Sin conectar" }, Letra::nueva(11, 600));
     let ch = p.alto(lc) + 6.0;
     let c = Caja { x: izq + 52.0 + p.ancho("Claude", l) + 12.0, y: y + 20.0 - ch / 2.0, w: p.ancho(chip, lc) + 16.0, h: ch };
-    p.fondo(&c, ch / 2.0, if conectado { Color::rgb(0xD97757).con(0.18) } else { p.a.gota });
+    p.fondo(&c, ch / 2.0, if conectado { p.a.ambiente.acento().con(0.18) } else { p.a.gota });
     p.texto(chip, lc.al(Hacia::Centro), &c, if conectado { p.acento_texto } else { p.a.suave });
     let mut der = izq + w;
     let ye = y + 20.0 - (p.alto(CHICA_FUERTE) + 12.0) / 2.0;
@@ -170,7 +170,7 @@ fn avisos(p: &mut Pluma, x: &Datos, izq: f32, y: f32, w: f32) -> f32 {
         p.zona(f, Toca::Aviso(a.id));
         let c = Caja { x: izq + 10.0, y: f.y + alto / 2.0 - 16.0, w: 32.0, h: 32.0 };
         let (fondo, color, icono, grosor) = match a.clase {
-            Clase::Listo => (Color::rgb(0xD97757).con(0.18), p.acento_texto, LISTO, 2.4),
+            Clase::Listo => (p.a.ambiente.acento().con(0.18), p.acento_texto, LISTO, 2.4),
             Clase::Permiso => (p.a.acento, p.sobre_acento, PERMISO, 2.2),
             Clase::Esperando => (p.a.gota_fuerte, p.a.texto, ESPERANDO, 2.2),
         };

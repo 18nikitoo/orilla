@@ -1,6 +1,7 @@
 //! Lo que se ve en volumen y brillo: número, pista e ícono.
 use super::lienzo::Dibujante;
 use crate::modelos::config::Color;
+use crate::modelos::paisaje::Ambiente;
 use crate::modelos::medidas::{Caja, Lado, RADIO_PISTA, partes};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -30,8 +31,8 @@ const SOL: &str = "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0";
 const RAYOS: &str = "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4";
 
 /// Fondo de la pieza cuando el vidrio está apagado o no se pudo leer la pantalla.
-pub fn panel(oscuro: bool) -> Color {
-    if oscuro { Color::rgb(0x1E1D1B).con(0.94) } else { Color::rgb(0xFAF9F5).con(0.95) }
+pub fn panel(a: Ambiente) -> Color {
+    a.tenir(if a.oscuro { Color::rgb(0x1E1D1B).con(0.94) } else { Color::rgb(0xFAF9F5).con(0.95) })
 }
 
 pub fn dibujar(d: &Dibujante, a: &Aspecto, ancho: f32) {

@@ -68,7 +68,7 @@ fn arriba(p: &mut Pluma, izq: f32, y: f32, tw: f32, titulo: &str, detalle: &str,
     });
     let textos = ht + 2.0 + hd;
     let h = textos.max(38.0);
-    p.fondo(&Caja { x: izq + 14.0, y: y + 6.0 + (h - 38.0) / 2.0, w: 38.0, h: 38.0 }, 12.0, Color::rgb(0xD97757).con(0.18));
+    p.fondo(&Caja { x: izq + 14.0, y: y + 6.0 + (h - 38.0) / 2.0, w: 38.0, h: 38.0 }, 12.0, p.a.ambiente.acento().con(0.18));
     let ty = y + 6.0 + (h - textos) / 2.0;
     p.parrafo(titulo, B, izq + 64.0, ty, tw, p.alto(B), 2, p.a.texto);
     p.parrafo(detalle, CHICA, izq + 64.0, ty + ht + 2.0, tw, 16.2, lineas, p.a.suave);

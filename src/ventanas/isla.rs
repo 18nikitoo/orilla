@@ -363,7 +363,7 @@ impl Isla {
     }
 
     fn paleta(&self, a: &Ajustes) -> Paleta {
-        Paleta::nueva(a.oscuro, self.imagen.is_some(), a.config.acento)
+        Paleta::nueva(a.ambiente(), self.imagen.is_some(), a.acento())
     }
 
     fn medir(&mut self, d: &Dibujante, a: &Ajustes, e: f32) {
@@ -454,7 +454,7 @@ impl Isla {
         if let Some((img, zw, zh)) = &self.imagen {
             let (dw, dh) = (((grande.0 + 2.0 * UNION) * e).ceil() as usize + 4, (grande.1.min(*zh) * e).ceil() as usize + 1);
             if !self.detras.as_ref().is_some_and(|t| t.ancho >= dw && t.alto >= dh && t.alto <= dh * 3) {
-                self.detras = Some(vidrio::detras(img, (*zw, *zh), dw, dh, e, a.oscuro, true));
+                self.detras = Some(vidrio::detras(img, (*zw, *zh), dw, dh, e, a.ambiente(), true));
             }
         }
         let Some(mut lienzo) = self.lienzo.take() else { return false };
@@ -472,7 +472,7 @@ impl Isla {
         let mut anotado = None;
         let hecho = d.pintar_encima(&mut lienzo, e, |d| {
             if self.detras.is_none() {
-                isla::fondo_liso(d, &forma, crate::vistas::borde::panel(a.oscuro));
+                isla::fondo_liso(d, &forma, crate::vistas::borde::panel(a.ambiente()));
             }
             let mut p = Pluma::nueva(d, paleta, self.sobre, e);
             isla::dibujar(&mut p, &self.datos, &forma, (&trabaja, &saluda));

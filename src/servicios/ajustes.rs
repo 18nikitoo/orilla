@@ -2,7 +2,8 @@
 //!
 //! Es el mismo archivo que usaba la versión anterior, con las mismas claves: al pasarse a
 //! esta no se pierde nada, y tampoco al volver.
-use crate::modelos::config::{Config, Tema};
+use crate::modelos::config::{Color, Config, Tema};
+use crate::modelos::paisaje::Ambiente;
 use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
 use std::{fs, time::SystemTime};
@@ -52,6 +53,14 @@ impl Ajustes {
         antes != (self.config.clone(), self.oscuro)
     }
 
+    /// El aspecto elegido, de noche o de día.
+    pub fn ambiente(&self) -> Ambiente {
+        Ambiente::nuevo(self.config.paisaje, self.oscuro)
+    }
+    pub fn acento(&self) -> Color {
+        self.config.acento.unwrap_or(self.ambiente().acento())
+    }
+
     /// Donde Orilla guarda lo suyo.
     pub fn carpeta(&self) -> PathBuf {
         self.archivo.parent().map(PathBuf::from).unwrap_or_default()
@@ -65,7 +74,7 @@ impl Ajustes {
     /// Vuelve al diseño original. La cuenta, las apps fijadas y los atajos se conservan.
     pub fn restablecer(&mut self) {
         for (clave, valor) in [
-            ("tamano", json!("mediano")), ("tema", json!("sistema")), ("acento", json!("#D97757")), ("islaModo", json!("inteligente")), ("barraModo", json!("fija")), ("horaViaja", json!(true)),
+            ("aspecto", json!("orilla")), ("tamano", json!("mediano")), ("tema", json!("sistema")), ("acento", json!("#D97757")), ("islaModo", json!("inteligente")), ("barraModo", json!("fija")), ("horaViaja", json!(true)),
             ("limiteBarra", json!(true)), ("vidrio", json!(true)), ("mostrarTrabajando", json!(true)), ("sonidos", json!("todos")), ("sonidoEstilo", json!("burbujas")), ("sonidoVolumen", json!("medio")),
         ] {
             self.fijar(clave, valor);

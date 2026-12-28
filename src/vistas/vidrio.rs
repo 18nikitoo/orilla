@@ -2,6 +2,7 @@
 //! agrandado en los bordes como una lente, con un tinte y una luz encima.
 use crate::modelos::config::Color;
 use crate::modelos::medidas::{AIRE, ESQUINA, Lado, PANEL_W, PIEZA_H, UNION, ZONA_H, ZONA_W};
+use crate::modelos::paisaje::Ambiente;
 use crate::servicios::pantalla::Imagen;
 
 const FUNDIDO: f32 = 11.0; // del centro hacia la lente
@@ -56,10 +57,15 @@ pub fn desenfocada(img: &Imagen, sigma: f32) -> Imagen {
     desenfocar(img, sigma.max(0.1))
 }
 
+fn punto(c: Color) -> Punto {
+    [c.r * 255.0, c.g * 255.0, c.b * 255.0]
+}
+
 /// El fondo de pantalla desenfocado, cubriendo w x h píxeles, con un velo encima para que lo
 /// de adelante se lea. sobra: cuánto se pasa la imagen por cada lado, en píxeles.
-pub fn telon(img: &Imagen, w: usize, h: usize, sobra: f32, oscuro: bool) -> Vec<u32> {
-    let (velo, cuanto) = if oscuro { ([20.0, 14.0, 12.0], 0.5) } else { ([250.0, 245.0, 238.0], 0.72) };
+pub fn telon(img: &Imagen, w: usize, h: usize, sobra: f32, a: Ambiente) -> Vec<u32> {
+    let (velo, cuanto) = if a.oscuro { (0x140E0C, 0.5) } else { (0xFAF5EE, 0.72) };
+    let velo = punto(a.tenir(Color::rgb(velo)));
     let puntos: Vec<Punto> = img.puntos.iter().map(|p| mezclar(avivar(*p, 1.2, 1.0), velo, cuanto)).collect();
     let (tw, th) = (w as f32 + 2.0 * sobra, h as f32 + 2.0 * sobra);
     let k = (tw / img.ancho as f32).max(th / img.alto as f32); // la cubre entera, centrada
@@ -121,14 +127,15 @@ fn luz(t: f32, oscuro: bool) -> f32 {
     va + (vb - va) * entre(t, a, b)
 }
 
-pub fn pintar(img: &Imagen, molde: &Molde, oscuro: bool) -> Vec<u32> {
+pub fn pintar(img: &Imagen, molde: &Molde, a: Ambiente) -> Vec<u32> {
+    let oscuro = a.oscuro;
     let e = molde.escala;
     let por_px = img.ancho as f32 / ZONA_W; // puntos de la imagen por px de diseño
     let lente = desenfocar(img, 3.0 * por_px);
     let centro = desenfocar(img, 9.0 * por_px);
     // Más tinte cuanto más se parece el fondo al texto, para que siempre se lea.
     let (oscuros, claros) = img.tonos();
-    let (tinte, cuanto) = if oscuro { ([25.0, 24.0, 22.0], 0.46 + 0.34 * claros) } else { ([251.0, 250.0, 246.0], 0.82 - 0.36 * oscuros) };
+    let (tinte, cuanto) = (punto(a.tinte()), if oscuro { 0.46 + 0.34 * claros } else { 0.82 - 0.36 * oscuros });
     let izquierda = molde.lado == Lado::Izquierda;
     let ancho = molde.ancho as f32 / e;
     let (corrido, ancla) = if izquierda { (0.0, 0.0) } else { (ZONA_W - ancho, ZONA_W) };
@@ -214,17 +221,18 @@ pub struct Corte {
 /// img: la zona leída, que toca el borde de la pantalla (el de abajo, o el de arriba si es
 /// la isla) y tiene la pieza al centro. ancho y alto: lo más grande que va a ser la pieza,
 /// en píxeles.
-pub fn detras(img: &Imagen, zona: (f32, f32), ancho: usize, alto: usize, escala: f32, oscuro: bool, arriba: bool) -> Detras {
+pub fn detras(img: &Imagen, zona: (f32, f32), ancho: usize, alto: usize, escala: f32, a: Ambiente, arriba: bool) -> Detras {
     let medio = zona.0 / 2.0;
     let y = if arriba { 0.0 } else { zona.1 - 8.0 - alto as f32 / escala };
     let ancla = (medio, if arriba { 0.0 } else { zona.1 - 37.0 }); // el centro de la barra cerrada
-    detras_en(img, zona, &Corte { x: medio - ancho as f32 / escala / 2.0, y, ancla }, ancho, alto, escala, oscuro)
+    detras_en(img, zona, &Corte { x: medio - ancho as f32 / escala / 2.0, y, ancla }, ancho, alto, escala, a)
 }
 
-pub fn detras_en(img: &Imagen, (zona_w, zona_h): (f32, f32), c: &Corte, ancho: usize, alto: usize, escala: f32, oscuro: bool) -> Detras {
+pub fn detras_en(img: &Imagen, (zona_w, zona_h): (f32, f32), c: &Corte, ancho: usize, alto: usize, escala: f32, a: Ambiente) -> Detras {
+    let oscuro = a.oscuro;
     let (px, py) = (img.ancho as f32 / zona_w, img.alto as f32 / zona_h);
     let (oscuros, claros) = img.tonos();
-    let (tinte, cuanto) = if oscuro { ([25.0, 24.0, 22.0], 0.46 + 0.34 * claros) } else { ([251.0, 250.0, 246.0], 0.82 - 0.36 * oscuros) };
+    let (tinte, cuanto) = (punto(a.tinte()), if oscuro { 0.46 + 0.34 * claros } else { 0.82 - 0.36 * oscuros });
     // Solo las columnas que se van a ver, y un poco más para desenfocar.
     let margen = (27.0 * px).ceil() + 2.0;
     let desde = ((c.x * px - margen).max(0.0) as usize).min(img.ancho - 1);
@@ -509,15 +517,15 @@ mod pruebas {
         let (ancho, alto) = (LIENZO_W as usize, 256);
         let molde = Molde { cubre: vec![1.0; ancho * alto], ancho, lado: Lado::Izquierda, escala: 1.0 };
         let medio = |v: Vec<u32>| v[128 * ancho + 28] & 255;
-        assert!(medio(pintar(&lisa([255.0; 3]), &molde, true)) < 90);
-        assert!(medio(pintar(&lisa([0.0; 3]), &molde, false)) > 160);
+        assert!(medio(pintar(&lisa([255.0; 3]), &molde, Ambiente::nuevo(0, true))) < 90);
+        assert!(medio(pintar(&lisa([0.0; 3]), &molde, Ambiente::nuevo(0, false))) > 160);
     }
 
     #[test]
     fn la_pildora_es_opaca_adentro_y_nada_afuera() {
         let img = Imagen { ancho: 550, alto: 42, puntos: vec![[120.0, 90.0, 60.0]; 550 * 42] };
         let t = std::time::Instant::now();
-        let d = detras(&img, (1100.0, 84.0), 900, 90, 1.5, true, false);
+        let d = detras(&img, (1100.0, 84.0), 900, 90, 1.5, Ambiente::nuevo(0, true), false);
         println!("detrás: {:?}", t.elapsed());
         let p = Pildora { x: 50.0, y: 20.0, w: 900.0, h: 90.0, radio: 43.5, escala: 1.5, oscuro: true };
         let mut s = vec![0; 1000 * 130];
@@ -530,7 +538,7 @@ mod pruebas {
     #[test]
     fn la_isla_cuelga_del_borde_con_sus_curvas() {
         let img = Imagen { ancho: 260, alto: 24, puntos: vec![[120.0, 90.0, 60.0]; 260 * 24] };
-        let d = detras(&img, (520.0, 48.0), 420, 54, 1.5, true, true);
+        let d = detras(&img, (520.0, 48.0), 420, 54, 1.5, Ambiente::nuevo(0, true), true);
         let c = Colgante { borde: Borde::Arriba, medio: 250.0, w: 366.0, h: 54.0, radio: 27.0, union: 27.0, escala: 1.5, oscuro: true, limpia: true };
         let mut s = vec![0; 500 * 70];
         c.pintar(&d, &mut s, 500);
@@ -543,7 +551,7 @@ mod pruebas {
     #[test]
     fn el_panel_cuelga_del_borde_derecho() {
         let img = Imagen { ancho: 188, alto: 150, puntos: vec![[120.0, 90.0, 60.0]; 188 * 150] };
-        let d = detras_en(&img, (376.0, 300.0), &Corte { x: 0.0, y: 0.0, ancla: (376.0, 150.0) }, 376, 300, 1.0, true);
+        let d = detras_en(&img, (376.0, 300.0), &Corte { x: 0.0, y: 0.0, ancla: (376.0, 150.0) }, 376, 300, 1.0, Ambiente::nuevo(0, true));
         let c = Colgante { borde: Borde::Derecha(376.0), medio: 150.0, w: 200.0, h: 372.0, radio: 18.0, union: 14.0, escala: 1.0, oscuro: true, limpia: false };
         let mut s = vec![0; 376 * 300];
         c.pintar(&d, &mut s, 376);

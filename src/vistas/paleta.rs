@@ -2,9 +2,11 @@
 use super::lienzo::Dibujante;
 use crate::modelos::config::Color;
 use crate::modelos::medidas::Caja;
+use crate::modelos::paisaje::Ambiente;
 
 #[derive(Clone, Copy)]
 pub struct Paleta {
+    pub ambiente: Ambiente,
     pub oscuro: bool,
     pub vidrio: bool,
     pub texto: Color,
@@ -21,7 +23,8 @@ pub struct Paleta {
 pub const FLOR: [f32; 6] = [0.0, 60.0, 120.0, 180.0, 240.0, 300.0];
 
 impl Paleta {
-    pub fn nueva(oscuro: bool, vidrio: bool, acento: Color) -> Paleta {
+    pub fn nueva(ambiente: Ambiente, vidrio: bool, acento: Color) -> Paleta {
+        let oscuro = ambiente.oscuro;
         let (blanco, tinta, crema) = (Color::BLANCO, Color::TINTA, Color::rgb(0xF4F3EE));
         let texto = if oscuro { crema } else { tinta };
         let (suave, gota, gota_fuerte, borde, panel) = match (vidrio, oscuro) {
@@ -31,8 +34,8 @@ impl Paleta {
             (false, false) => (0x57554F, tinta.con(0.05), tinta.con(0.09), tinta.con(0.10), Color::rgb(0xFAF9F5).con(0.95)),
         };
         let fuertes = [(0xD97757, 0xC96442), (0xC96442, 0xA9502F), (0x8BA888, 0x6F8C6C), (0x9C8FD9, 0x7F72BF)];
-        let acento_fuerte = fuertes.iter().find(|f| Color::rgb(f.0) == acento).map_or(acento, |f| Color::rgb(f.1));
-        Paleta { oscuro, vidrio, texto, suave: Color::rgb(suave), gota, gota_fuerte, borde, panel, acento, acento_fuerte }
+        let acento_fuerte = fuertes.iter().find(|f| Color::rgb(f.0) == acento).map_or(acento.hondo(), |f| Color::rgb(f.1));
+        Paleta { ambiente, oscuro, vidrio, texto, suave: Color::rgb(suave), gota, gota_fuerte, borde, panel: ambiente.tenir(panel), acento, acento_fuerte }
     }
 
     /// Fondo con un borde fino, como los menús que flotan.

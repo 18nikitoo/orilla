@@ -274,12 +274,12 @@ impl Abierto {
                 let (x, y, w, h) = ((c.x * e).round(), (c.y * e).round(), (c.w * e).round(), (c.h * e).round());
                 let v = self.vidrios[*n].get_or_insert_with(|| {
                     let corte = Corte { x: x / e - zona.x, y: y / e - zona.y, ancla: (c.x - zona.x + c.w / 2.0, c.y - zona.y + c.h / 2.0) };
-                    vidrio::detras_en(img, (zona.w, zona.h), &corte, w as usize, h as usize, e, aj.oscuro)
+                    vidrio::detras_en(img, (zona.w, zona.h), &corte, w as usize, h as usize, e, aj.ambiente())
                 });
                 Pildora { x, y, w, h, radio: RADIO * e, escala: e, oscuro: aj.oscuro }.pintar(v, lienzo.pixeles(), self.marco.2);
             }
         }
-        let paleta = Paleta::nueva(aj.oscuro, con_vidrio, aj.config.acento);
+        let paleta = Paleta::nueva(aj.ambiente(), con_vidrio, aj.acento());
         let hecho = d.pintar_encima(&mut lienzo, e, |d| {
             for (n, c, items) in &partes {
                 let sobre = self.sobre.filter(|l| l.al_lado == (*n > 0)).map(|l| l.i);

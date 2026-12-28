@@ -19,6 +19,9 @@ use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetP
 use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, FindWindowW, GetWindowThreadProcessId, PostMessageW};
 use windows::core::{Result, w};
 
+/// La de pruebas puede estar abierta al lado de la de verdad.
+const TURNO: windows::core::PCWSTR = if cfg!(feature = "pruebas") { w!("OrillaRustTurnoPruebas") } else { w!("OrillaRustTurno") };
+
 fn main() -> Result<()> {
     // Este mismo programa, con otro nombre, es el que Claude Code abre en cada aviso.
     if servicios::avisador::soy() {
@@ -89,7 +92,7 @@ fn main() -> Result<()> {
         return fotos::ajustes();
     }
     // Una sola a la vez. Abrirla de nuevo muestra su Configuración.
-    let mut turno = unsafe { CreateMutexW(None, true, w!("OrillaRustTurno"))? };
+    let mut turno = unsafe { CreateMutexW(None, true, TURNO)? };
     let mut ocupado = unsafe { GetLastError() } == ERROR_ALREADY_EXISTS;
     // Al reiniciar, la anterior alcanza a cerrarse.
     let otra_vez = std::env::args().nth(1).as_deref() == Some(app::OTRA_VEZ);
@@ -100,7 +103,7 @@ fn main() -> Result<()> {
         std::thread::sleep(std::time::Duration::from_millis(100));
         unsafe {
             let _ = CloseHandle(turno);
-            turno = CreateMutexW(None, true, w!("OrillaRustTurno"))?;
+            turno = CreateMutexW(None, true, TURNO)?;
             ocupado = GetLastError() == ERROR_ALREADY_EXISTS;
         }
     }

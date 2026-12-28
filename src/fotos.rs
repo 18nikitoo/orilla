@@ -20,6 +20,14 @@ use crate::vistas::lienzo::Dibujante;
 use windows::Win32::Foundation::RECT;
 use windows::core::Result;
 
+/// Con el aspecto que diga ORILLA_ASPECTO, o el de siempre.
+fn de_prueba() -> Ajustes {
+    let mut a = Ajustes::nuevos();
+    let cual = std::env::var("ORILLA_ASPECTO").unwrap_or_default();
+    a.config.paisaje = crate::modelos::paisaje::PAISAJES.iter().position(|p| p.clave == cual).unwrap_or(0);
+    a
+}
+
 /// --fotos-barra <imagen BGRA> <ancho> <alto> <escala> <carpeta>: la barra con apps de
 /// ejemplo, en cada estado.
 pub fn barra() -> Result<()> {
@@ -27,8 +35,8 @@ pub fn barra() -> Result<()> {
     let datos = std::fs::read(&a[0]).expect("imagen");
     let (ancho, alto, escala): (usize, usize, f32) = (a[1].parse().unwrap(), a[2].parse().unwrap(), a[3].parse().unwrap());
     let d = Dibujante::nuevo()?;
-    let mut ajustes = Ajustes::nuevos();
-    ajustes.config.acento = Color::rgb(0xD97757);
+    let mut ajustes = de_prueba();
+    ajustes.config.acento = None;
     let monitor = Monitor { zona: RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, trabajo: RECT::default(), escala };
     for estado in ["barra", "menu", "app", "limite", "energia", "confirmar", "buscar", "muchas"] {
         for oscuro in [true, false] {
@@ -91,13 +99,13 @@ pub fn sacar() -> Result<()> {
     let (ancho, alto, escala): (usize, usize, f32) = (a[1].parse().unwrap(), a[2].parse().unwrap(), a[3].parse().unwrap());
     let img = Imagen::achicada(&datos, ancho, alto, ancho * 4);
     let d = Dibujante::nuevo()?;
-    let mut ajustes = Ajustes::nuevos();
+    let mut ajustes = de_prueba();
     for (lado, tipo) in [(Lado::Izquierda, Tipo::Volumen), (Lado::Derecha, Tipo::Brillo)] {
         for oscuro in [true, false] {
             for con_vidrio in [true, false] {
                 for (valor, silencio) in [(64, false), (30, tipo == Tipo::Volumen)] {
                     ajustes.oscuro = oscuro;
-                    let aspecto = Aspecto { lado, tipo, nivel: valor as f32, valor, silencio, sobre_boton: false, oscuro, con_vidrio, acento: Color::rgb(0xD97757) };
+                    let aspecto = Aspecto { lado, tipo, nivel: valor as f32, valor, silencio, sobre_boton: false, oscuro, con_vidrio, acento: ajustes.acento() };
                     let (w, p) = foto(&d, con_vidrio.then_some(&img), &ajustes, aspecto, escala)?;
                     let nombre = format!("{tipo:?}-{}-{}-{valor}-{w}.raw", if oscuro { "oscuro" } else { "claro" }, if con_vidrio { "vidrio" } else { "liso" }).to_lowercase();
                     let bytes: Vec<u8> = p.iter().flat_map(|v| v.to_le_bytes()).collect();
@@ -120,8 +128,8 @@ pub fn isla() -> Result<()> {
     let (ancho, alto, escala): (usize, usize, f32) = (a[1].parse().unwrap(), a[2].parse().unwrap(), a[3].parse().unwrap());
     let caratula = crate::servicios::imagenes::de_archivo(&std::fs::read(&a[5]).expect("carátula"), 184).expect("carátula");
     let d = Dibujante::nuevo()?;
-    let mut ajustes = Ajustes::nuevos();
-    ajustes.config.acento = Color::rgb(0xD97757);
+    let mut ajustes = de_prueba();
+    ajustes.config.acento = None;
     let monitor = Monitor { zona: RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, trabajo: RECT::default(), escala };
     let nombres = ["mini", "suena", "trabajando", "toast", "anotar", "recordar", "controles", "reinicio", "fondo", "nada", "corre", "musica", "volumen", "salidas", "calendario", "proyectos", "claude", "vacio", "chats", "respuesta", "copiado", "permiso", "pregunta", "version", "baja"];
     for nombre in nombres {
@@ -256,8 +264,8 @@ pub fn paneles() -> Result<()> {
         Notificacion { id: v["id"].as_u64().unwrap() as u32, app: t(&v["app"]), nombre: t(&v["nombre"]), llego, fecha: equipo::a_local(llego), titulo: t(&v["titulo"]), texto: t(&v["texto"]) }
     }).collect();
     let d = Dibujante::nuevo()?;
-    let mut ajustes = Ajustes::nuevos();
-    ajustes.config.acento = Color::rgb(0xD97757);
+    let mut ajustes = de_prueba();
+    ajustes.config.acento = None;
     let monitor = Monitor { zona: RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, trabajo: RECT::default(), escala };
     let ahora = equipo::ahora();
     let hoy = ahora.div_euclid(DIA);
@@ -333,8 +341,8 @@ pub fn selector() -> Result<()> {
     let pantalla = std::fs::read(&a[0]).expect("imagen");
     let escala: f32 = a[1].parse().unwrap();
     let d = Dibujante::nuevo()?;
-    let mut ajustes = Ajustes::nuevos();
-    ajustes.config.acento = Color::rgb(0xD97757);
+    let mut ajustes = de_prueba();
+    ajustes.config.acento = None;
     let monitor = Monitor { zona: RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, trabajo: RECT::default(), escala };
     let abrir = |nombre: String| de_archivo(&std::fs::read(std::path::Path::new(&a[3]).join(nombre)).expect("ejemplo"), 4000).expect("imagen");
     let fotos: Vec<_> = (0..5).map(|i| abrir(format!("m{i}.png"))).map(|i| (d.foto(&i).unwrap(), i.ancho as f32, i.alto as f32)).collect();
@@ -383,8 +391,8 @@ pub fn panorama() -> Result<()> {
     let escala: f32 = a[0].parse().unwrap();
     let carpeta = std::path::Path::new(&a[2]);
     let d = Dibujante::nuevo()?;
-    let mut ajustes = Ajustes::nuevos();
-    ajustes.config.acento = Color::rgb(0xD97757);
+    let mut ajustes = de_prueba();
+    ajustes.config.acento = None;
     let monitor = Monitor { zona: RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, trabajo: RECT::default(), escala };
     let abrir = |nombre: String| de_archivo(&std::fs::read(carpeta.join(nombre)).expect("ejemplo"), 4000).expect("imagen");
     let fotos: Vec<_> = (0..5).map(|i| abrir(format!("m{i}.png"))).map(|i| (d.foto(&i).unwrap(), i.ancho as f32, i.alto as f32)).collect();
@@ -454,10 +462,10 @@ pub fn ajustes() -> Result<()> {
     let carpeta = std::path::Path::new(&a[3]);
     let (ancho, alto) = ((760.0 * escala) as usize, (540.0 * escala) as usize);
     let d = Dibujante::nuevo()?;
-    let mut ajustes = Ajustes::nuevos();
+    let mut ajustes = de_prueba();
     let monitor = Monitor { zona: RECT { left: 0, top: 0, right: 1920, bottom: 1080 }, trabajo: RECT::default(), escala };
     let foto = |b: &[u8]| { let i = de_archivo(b, 4000).expect("imagen"); (d.foto(&i).unwrap(), i.placa) };
-    let fondos = (foto(include_bytes!("../recursos/orilla-noche-chico.png")).0, foto(include_bytes!("../recursos/orilla-dia-chico.png")).0);
+    let fondos: Vec<_> = crate::servicios::fondo_orilla::IMAGENES.iter().map(|i| (foto(i.chicas[0]).0, foto(i.chicas[1]).0)).collect();
     let nombres = [("YouTube", "youtube.com"), ("Correo", "mail.google.com/mail/u/0"), ("Sin ícono", "ejemplo.cl"), ("Una página con un nombre muy largo de ver", "ejemplo.com/una/direccion/bien/larga/que/no/cabe/entera")];
     let estados = [
         "apariencia", "apariencia2", "fondo", "piezas", "piezas2", "piezas9", "paginas", "paginas0", "paginasmal", "sonidos", "claude", "claude9", "falta", "esperando", "codigo", "malo", "conectada", "avisos", "avisos9", "responder9", "atajos", "atajos9", "graba",
@@ -468,7 +476,7 @@ pub fn ajustes() -> Result<()> {
             for con_vidrio in [true, false] {
                 (ajustes.oscuro, ajustes.config.vidrio) = (oscuro, true);
                 ajustes.config.piezas.volumen = false;
-                ajustes.config.acento = Color::rgb(if e == "sonidos" { 0x8BA888 } else { 0xD97757 });
+                ajustes.config.acento = (e == "sonidos").then_some(Color::rgb(0x8BA888));
                 let seccion = match e.trim_end_matches(|c: char| c.is_ascii_digit()) {
                     "apariencia" | "fondo" => Seccion::Apariencia, "piezas" => Seccion::Piezas, "paginas" | "paginasmal" => Seccion::Paginas, "sonidos" => Seccion::Sonidos, "atajos" | "graba" | "ocupado" => Seccion::Atajos,
                     "acerca" | "bajando" => Seccion::Acerca, _ => Seccion::Claude,
@@ -478,8 +486,8 @@ pub fn ajustes() -> Result<()> {
                 x.config = ajustes.config.clone();
                 x.config.vidrio = con_vidrio;
                 x.config.fondo_orilla = e == "fondo";
-                x.elegidas = GRUPOS.map(|g| match g { Grupo::Tamano => 1, Grupo::Tema => if oscuro { 1 } else { 2 }, Grupo::Isla => 1, Grupo::Barra => 2, Grupo::Fuerza => 2, Grupo::Acento if e == "sonidos" => 2, _ => 0 });
-                x.fondos = Some(fondos.clone());
+                x.elegidas = GRUPOS.map(|g| match g { Grupo::Aspecto => ajustes.config.paisaje, Grupo::Tamano => 1, Grupo::Tema => if oscuro { 1 } else { 2 }, Grupo::Isla => 1, Grupo::Barra => 2, Grupo::Fuerza => 2, Grupo::Acento if e == "sonidos" => 2, _ => 0 });
+                x.fondos = fondos.clone();
                 x.arranque = Some(true);
                 x.cursor = false;
                 x.instalado = e != "falta";
@@ -535,7 +543,7 @@ pub fn escritorio() -> Result<()> {
     let pantalla = std::fs::read(&a[0]).expect("imagen");
     let (ancho, alto, escala): (usize, i32, f32) = (a[1].parse().unwrap(), a[2].parse().unwrap(), a[3].parse().unwrap());
     let d = Dibujante::nuevo()?;
-    let mut ajustes = Ajustes::nuevos();
+    let mut ajustes = de_prueba();
     let zona = RECT { left: 0, top: 0, right: ancho as i32, bottom: alto };
     let e = Estado { iconos: 48, organiza: false, alinea: true, muestra: true, orden: Some(Orden::Nombre), pega: false };
     for (nombre, p, sub, al_lado, i) in [("menu", (300, 200), None, false, 2), ("ver", (300, 200), Some(Sub::Ver), true, 4), ("ordenar", (300, 200), Some(Sub::Ordenar), true, 1), ("esquina", (ancho as i32 - 5, alto - 5), Some(Sub::Nuevo), true, 0)] {
