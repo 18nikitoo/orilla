@@ -53,7 +53,7 @@ impl App {
             return self.volver_del_panel();
         }
         // Con la versión anterior abierta, las tareas son suyas.
-        if v != Vista::Notificaciones && !self.centro.son_mios() {
+        if !matches!(v, Vista::Notificaciones | Vista::Agentes) && !self.centro.son_mios() {
             return self.toast_nota("Las tareas las tiene la otra Orilla", "Cierra la versión 0.4.0 para verlas aquí.");
         }
         let antes = self.donde_estaba();
@@ -79,6 +79,11 @@ impl App {
         if v == Vista::Notificaciones {
             self.paneles.leer = Instant::now() + CADA_NOTIFICACIONES;
             notificaciones::leer(&self.centro.buzon); // sale cuando llegan
+        } else if v == Vista::Agentes {
+            self.preparar_agentes();
+            if let Some(p) = self.paneles.abierto() {
+                p.salir();
+            }
         } else {
             self.leer_tareas();
             self.poner_renovaciones();
@@ -144,10 +149,16 @@ impl App {
         if cambia && v == Vista::Calendario {
             self.poner_renovaciones();
         }
+        if cambia && v == Vista::Agentes {
+            self.poner_agentes(); // los minutos que lleva cada uno
+        }
         if ahora >= self.paneles.leer {
             if v == Vista::Notificaciones {
                 self.paneles.leer = ahora + CADA_NOTIFICACIONES;
                 notificaciones::leer(&self.centro.buzon);
+            } else if v == Vista::Agentes {
+                self.paneles.leer = ahora + CADA_ARCHIVO;
+                self.mirar_otros_chats();
             } else {
                 self.paneles.leer = ahora + CADA_ARCHIVO;
                 let quieto = self.paneles.abierto().is_some_and(|p| p.apretado.is_none());
@@ -323,6 +334,8 @@ impl App {
                     p.nota_sucia = luego;
                 }
             }
+            Cuadro::Encargo => self.escribio_encargo(),
+            Cuadro::NombreAgente | Cuadro::Prompt => self.escribio_perfil(c),
             _ => {}
         }
     }
@@ -383,6 +396,12 @@ impl App {
                     Accion::Entro(Cuadro::Editar) => {
                         if let Some(p) = self.paneles.abierto() {
                             p.guardar_edicion();
+                        }
+                    }
+                    Accion::Entro(Cuadro::Encargo) => self.lanzar_agente(false),
+                    Accion::Entro(Cuadro::NombreAgente) => {
+                        if let Some(p) = self.paneles.abierto() {
+                            p.escribir_en(Cuadro::Prompt);
                         }
                     }
                     Accion::Entro(_) => self.anotar_en_panel(),
@@ -469,7 +488,7 @@ impl App {
             EnPanel::VolverANotas => self.cerrar_nota(false),
             EnPanel::QuitarNota => self.cerrar_nota(true),
             EnPanel::SinFecha => self.alternar_panel(Vista::Pendientes),
-            _ => {} // las resuelve el mismo panel
+            _ => self.toca_agentes(e),
         }
     }
 
@@ -534,6 +553,8 @@ impl App {
                 }
             }
             WM_KEYDOWN => p.tecla(&self.dibujante, VIRTUAL_KEY(a.0 as u16), abajo(VK_CONTROL), abajo(VK_SHIFT)),
+            // Está eligiendo el archivo de un prompt: vuelve acá.
+            WM_ACTIVATE if self.centro.taller.en_archivo => {}
             // La persona se fue a otra ventana.
             WM_ACTIVATE => self.cerrar_panel(),
             _ => {}
@@ -547,7 +568,7 @@ impl App {
         let hecha = |i: usize| p.datos.tareas.get(i).is_some_and(|t| t.hecha.is_some());
         Some(match p.sobre {
             _ if p.datos.arrastre.is_some() => IDC_SIZEALL,
-            Some(Toca::Cuadro(_)) => IDC_IBEAM,
+            Some(Toca::Cuadro(_) | Toca::Panel(EnPanel::Dicho(_))) => IDC_IBEAM,
             None | Some(Toca::Panel(EnPanel::Fila(_))) => IDC_ARROW,
             Some(Toca::Panel(EnPanel::Texto(i))) if hecha(i) => IDC_ARROW,
             _ => IDC_HAND,

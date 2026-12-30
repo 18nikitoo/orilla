@@ -49,7 +49,8 @@ pub fn claude(p: &mut Pluma, x: &Datos, izq: f32, y: f32, w: f32) -> f32 {
     if x.hay_avisos && !x.rapido {
         der = p.enlace(Toca::Limpiar, "Limpiar", der, ye) - 12.0;
     }
-    p.enlace(Toca::Proyectos, "Proyectos", der, ye);
+    der = p.enlace(Toca::Proyectos, "Proyectos", der, ye) - 12.0;
+    p.enlace(Toca::Agentes, "Agentes", der, ye);
     let mut y = y + 40.0;
 
     if let Some((titulo, vista)) = &x.contexto {

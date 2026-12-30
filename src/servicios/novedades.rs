@@ -7,6 +7,7 @@ use super::musica::Suena;
 use super::proyectos::Proyecto;
 use super::radios::Radios;
 use super::avisos::Llega;
+use crate::modelos::agentes::Suceso;
 use crate::modelos::ajustes::{Fase, Version};
 use crate::modelos::dock::Ventana;
 use crate::modelos::escritorio::Estado;
@@ -36,6 +37,10 @@ pub enum Novedad {
     Fase(Fase),
     Respuesta(u32, Avance),
     Claude(Llega),
+    /// De qué agente, de cuál de sus vueltas, y qué pasó.
+    Agente(u64, u32, Suceso),
+    /// El archivo que se eligió como prompt. None: se arrepintió.
+    Prompt(Option<Result<String, &'static str>>),
     /// Alt + Tab o Windows + Tab.
     Tecla(Paso),
     Miniatura(isize, Icono),

@@ -1,11 +1,14 @@
-//! Los paneles que salen de un borde: notificaciones y pendientes de la derecha, el
+//! Los paneles que salen de un borde: notificaciones, pendientes y agentes de la derecha, el
 //! calendario de arriba. Qué se puede tocar en ellos.
+
+use super::perfiles::Esfuerzo;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Vista {
     Notificaciones,
     Pendientes,
     Calendario,
+    Agentes,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -69,4 +72,51 @@ pub enum EnPanel {
     Mes(i64),
     IrAHoy,
     SinFecha,
+    // Agentes: los de permisos llevan el número de lo que se pide; los otros, el del agente
+    Lanzar,
+    LanzarIgual,
+    ElegirProyecto,
+    Proyecto(usize),
+    /// La carpeta propia de ese agente, no un proyecto.
+    SuCarpeta,
+    Permitir(u64),
+    Negar(u64),
+    TodosLosCambios(u64),
+    Revisar(u64),
+    PreguntarCambios(u64),
+    DetenerAgente(u64),
+    /// Abre su conversación.
+    VerAgente(u64),
+    CopiarRespuesta(u64),
+    /// Un mensaje de la conversación: su texto se elige con el mouse.
+    Dicho(usize),
+    CopiarDicho(usize),
+    /// Lo que se abre desde un mensaje: cuál mensaje y cuál de sus enlaces.
+    Enlace(usize, usize),
+    /// Donde trabaja quien está a la vista, en el Explorador.
+    AbrirCarpeta,
+    EnTerminal(u64),
+    QuitarAgente(u64),
+    LimpiarAgentes,
+    ChatDeClaude(usize),
+    /// De una conversación a la lista.
+    VolverAAgentes,
+    // Los agentes que arma la persona
+    AbrirPerfil(u64),
+    OtraConversacion,
+    NuevoPerfil,
+    EditarPerfil(u64),
+    Esfuerzo(Esfuerzo),
+    BuscarSolo,
+    GuardarSolo,
+    /// Si trabaja con los demás.
+    Acompanado,
+    /// De vuelta a la carpeta que comparten.
+    ConEquipo,
+    /// Que haga lo que le pidieron los otros agentes.
+    AtenderPedidos,
+    ElegirArchivo,
+    GuardarPerfil,
+    EliminarPerfil,
+    DejarPerfil,
 }

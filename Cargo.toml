@@ -1,6 +1,6 @@
 [package]
 name = "orilla"
-version = "0.6.0"
+version = "0.8.1"
 edition = "2024"
 publish = false
 
@@ -47,6 +47,7 @@ features = [
   "Win32_System_Diagnostics_Debug",
   "Win32_System_Diagnostics_ToolHelp",
   "Win32_System_IO",
+  "Win32_System_JobObjects",
   "Win32_System_LibraryLoader",
   "Win32_System_Memory",
   "Win32_System_Ole",

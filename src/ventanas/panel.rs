@@ -1,20 +1,23 @@
-//! Un panel que sale de un borde: notificaciones y pendientes de la derecha, el calendario
+//! Un panel que sale de un borde: notificaciones, pendientes y agentes de la derecha, el calendario
 //! de arriba. Su ventana existe solo mientras está abierto.
 //! Aquí está cómo se ve y se mueve; qué hace cada clic está en panel_toques.rs.
 use super::panel_toques::Accion;
 use super::pieza::{Monitor, lupa};
+use crate::modelos::charlas::Haciendo;
 use crate::modelos::config::Color;
 use crate::modelos::curva::{Paso, salida};
 use crate::modelos::isla::{Cuadro, Lista, Toca};
 use crate::modelos::medidas::{Caja, UNION};
-use crate::modelos::paneles::Vista;
+use crate::modelos::paneles::{EnPanel, Vista};
 use crate::servicios::ajustes::Ajustes;
+use crate::servicios::equipo;
 use crate::servicios::pantalla::{Imagen, Lector, Lectura};
 use crate::vistas::lienzo::{Dibujante, Lienzo};
 use crate::vistas::paleta::Paleta;
+use crate::vistas::panel_agentes::{RENGLON, aro_en};
 use crate::vistas::panel::{self, Datos};
 use crate::vistas::panel_pendientes::{AIRE_NOTA, LINEA_NOTA};
-use crate::vistas::pluma::{LETRA_CUADRO, Pluma, letra_en};
+use crate::vistas::pluma::{CHICA, LETRA_CUADRO, Pluma, letra_en};
 use crate::vistas::vidrio::{self, Borde, Colgante, Corte};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{HWND, POINT};
@@ -27,6 +30,8 @@ const RAPIDO: Duration = ms(160);
 const LENTO: Duration = ms(1100);
 const CURSOR: u128 = 530;
 const SUAVE: Duration = ms(50); // la mascota dormida no necesita más cuadros
+const GIRA: Duration = ms(80); // ni el aro de los agentes
+const ENTERO: Duration = Duration::from_secs(5);
 /// Cuánto se espera lo que hay que mostrar antes de salir igual.
 const PACIENCIA: Duration = ms(600);
 const AIRE: f32 = 4.0;
@@ -53,6 +58,9 @@ pub struct Panel {
     pub mide_en: Option<(Cuadro, (f32, f32), bool)>,
     /// La nota se desliza para que el cursor se vea.
     pub sigue_cursor: bool,
+    /// Los mensajes que se ven, y lo que falta por elegir en uno.
+    textos: Vec<(usize, Caja)>,
+    pub mide_marca: Option<(usize, (f32, f32), Marca)>,
     /// Id de la nota abierta, y desde cuándo le falta guardarse.
     pub nota: Option<String>,
     pub nota_sucia: Option<Instant>,
@@ -71,7 +79,18 @@ pub struct Panel {
     huella: Option<u64>,
     leer: Instant,
     espera: Duration,
+    /// Los que giran, hasta dónde se ven y lo que hay debajo.
+    aros: Vec<(Caja, Option<Caja>, Vec<u32>)>,
+    pintado: Instant,
     fallos: u32,
+}
+
+/// Cómo se elige lo que dice un mensaje.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Marca {
+    Empieza,
+    Sigue,
+    Palabra,
 }
 
 impl Panel {
@@ -79,8 +98,8 @@ impl Panel {
         let ahora = Instant::now();
         Panel {
             ventana, datos: Datos::nuevos(vista), acciones: vec![], antes, cerrando: false, sobre: None, apretado: None, desde: (0.0, 0.0), sucio: true, zonas: vec![], listas: vec![], cuadros: vec![],
-            tecleo: ahora, mide_en: None, sigue_cursor: false, nota: None, nota_sucia: None, aviso_hasta: None, esperando: Some(ahora + PACIENCIA), lugar: Paso::quieto(0.0), en_pantalla: false, nacio: ahora,
-            proximo: ahora, alto: 0.0, lienzo: None, imagen: None, vidrio: None, huella: None, leer: ahora, espera: RAPIDO, fallos: 0,
+            tecleo: ahora, mide_en: None, sigue_cursor: false, textos: vec![], mide_marca: None, nota: None, nota_sucia: None, aviso_hasta: None, esperando: Some(ahora + PACIENCIA), lugar: Paso::quieto(0.0), en_pantalla: false, nacio: ahora,
+            proximo: ahora, alto: 0.0, lienzo: None, imagen: None, vidrio: None, huella: None, leer: ahora, espera: RAPIDO, aros: vec![], pintado: ahora, fallos: 0,
         }
     }
 
@@ -181,6 +200,9 @@ impl Panel {
         let (x, y) = self.adentro(p, m);
         let sobre = if self.apretado.is_some() && self.datos.arrastre.is_none() { self.apretado } else { self.que_hay(x, y) };
         if sobre != self.sobre {
+            if mensaje_de(sobre) != self.datos.copiado {
+                self.datos.copiado = None;
+            }
             self.sobre = sobre;
             self.sucio = true;
         }
@@ -200,8 +222,18 @@ impl Panel {
 
     // --- Dibujar ---
 
+    /// Algo se mueve solo: la mascota dormida, o los agentes que trabajan.
     fn duerme(&self) -> bool {
-        self.vista() == Vista::Notificaciones && self.datos.grupos.is_empty()
+        let x = &self.datos;
+        match self.vista() {
+            Vista::Notificaciones => x.grupos.is_empty(),
+            Vista::Agentes => !x.eligiendo && x.edita.is_none() && (x.otros.iter().any(|o| o.estado == Haciendo::Trabajando) || x.agentes.iter().any(|a| a.trabaja() && a.pide.first().is_none_or(|p| !p.armada(x.t)))),
+            _ => false,
+        }
+    }
+    /// Donde se escriben varias líneas.
+    fn largo(&self) -> Cuadro {
+        match self.vista() { Vista::Agentes if self.datos.edita.is_some() => Cuadro::Prompt, Vista::Agentes => Cuadro::Encargo, _ => Cuadro::Nota }
     }
 
     /// None: quieto. Si no, cuánto falta para el próximo cuadro.
@@ -218,12 +250,36 @@ impl Panel {
     pub fn cuadro(&mut self, d: &Dibujante, a: &Ajustes, m: &Monitor) {
         let sucio = self.sucio || (self.duerme() && Instant::now() >= self.proximo);
         if sucio && !self.cerrando {
-            self.proximo = Instant::now() + SUAVE;
+            // Lo que cambia solo es la hora de cada uno, y lo que está por poder tocarse.
+            let gira = !self.sucio && !self.aros.is_empty() && self.pintado.elapsed() < ENTERO && !self.datos.agentes.iter().any(|a| a.pide.first().is_some_and(|p| !p.armada(self.datos.t)));
+            if gira {
+                self.proximo = Instant::now() + GIRA;
+                self.girar(d, a, m);
+                return self.poner_en_pantalla(m);
+            }
+            self.proximo = Instant::now() + if self.vista() == Vista::Agentes { GIRA } else { SUAVE };
+            self.datos.t = equipo::ms();
             self.pintar(d, a, m);
         } else if !self.lugar.anda() && !self.cerrando {
             return;
         }
         self.poner_en_pantalla(m);
+    }
+
+    /// Los aros, sin dibujar lo demás de nuevo.
+    fn girar(&mut self, d: &Dibujante, a: &Ajustes, m: &Monitor) {
+        let Some(l) = &mut self.lienzo else { return };
+        let paleta = Paleta::nueva(a.ambiente(), self.imagen.is_some(), a.acento());
+        let grados = (self.nacio.elapsed().as_millis() % 1000) as f32 * 0.36;
+        for (c, _, antes) in &self.aros {
+            l.repone(c, m.escala, antes);
+        }
+        let _ = d.pintar_encima(l, m.escala, |d| {
+            for (c, hasta, _) in &self.aros {
+                let pinta = || aro_en(d, c, paleta.suave.con(0.35), paleta.acento, grados);
+                match hasta { Some(h) => d.recortado(h, pinta), None => pinta() }
+            }
+        });
     }
 
     fn poner_en_pantalla(&mut self, m: &Monitor) {
@@ -258,6 +314,9 @@ impl Panel {
         self.datos.ms = self.nacio.elapsed().as_millis();
         if let Some((c, donde, elige)) = self.mide_en.take() {
             self.llevar_cursor(d, c, donde, elige);
+        }
+        if let Some((n, donde, como)) = self.mide_marca.take() {
+            self.marcar(d, n, donde, como);
         }
         let paleta = Paleta::nueva(a.ambiente(), self.imagen.is_some(), a.acento());
         let (_, _, zw, zh) = self.trozo(m);
@@ -295,12 +354,15 @@ impl Panel {
             }
             let mut p = Pluma::nueva(d, paleta, self.sobre, e);
             panel::dibujar(&mut p, &self.datos, &c);
-            anotado = Some((p.zonas, p.listas, p.cuadros));
+            anotado = Some(((p.zonas, p.listas, p.cuadros, p.textos), p.aros));
         });
-        self.lienzo = Some(lienzo);
-        if let Some(a) = anotado {
-            (self.zonas, self.listas, self.cuadros) = a;
+        if let Some((a, aros)) = anotado {
+            (self.zonas, self.listas, self.cuadros, self.textos) = a;
+            self.aros = aros.into_iter().map(|(c, hasta)| (c, hasta, lienzo.recuerda(&c, e))).collect();
         }
+        self.lienzo = Some(lienzo);
+        self.pintado = Instant::now();
+        self.girar(d, a, m);
     }
 
     fn forma(&self, m: &Monitor, (w, h): (usize, usize), c: &Caja, oscuro: bool) -> Colgante {
@@ -317,7 +379,7 @@ impl Panel {
     fn llevar_cursor(&mut self, d: &Dibujante, cual: Cuadro, (x, y): (f32, f32), elige: bool) {
         let Some((c, _, corre)) = self.cuadros.iter().find(|c| c.1 == cual) else { return };
         let campo = self.datos.campos.get_mut(&cual).unwrap();
-        let i = if cual == Cuadro::Nota {
+        let i = if cual.varias() {
             let Some(t) = d.tendido_largo(&campo.texto(), LETRA_CUADRO, c.w, LINEA_NOTA) else { return };
             campo.de_u16(t.lugar(x - c.x, y - c.y - AIRE_NOTA.1 + corre))
         } else {
@@ -326,10 +388,29 @@ impl Panel {
         campo.ir(i, elige);
     }
 
+    fn marcar(&mut self, d: &Dibujante, n: usize, (x, y): (f32, f32), como: Marca) {
+        let Some((_, c)) = self.textos.iter().find(|t| t.0 == n) else { return };
+        let Some(texto) = self.datos.dicho(n) else { return };
+        let Some(t) = d.tendido_largo(texto, CHICA, c.w, RENGLON) else { return };
+        let letras: Vec<u16> = texto.encode_utf16().collect();
+        let i = t.lugar(x - c.x, y - c.y).min(letras.len() as u32);
+        self.datos.marca = Some(match (como, self.datos.marca) {
+            (Marca::Sigue, Some((m, a, _))) if m == n => (n, a, i),
+            (Marca::Palabra, _) => {
+                let es = |u: &u16| char::from_u32(*u as u32).is_none_or(|c| c.is_alphanumeric() || c == '_');
+                let i = i as usize;
+                let antes = letras[..i].iter().rev().take_while(|u| es(u)).count();
+                (n, (i - antes) as u32, (i + letras[i..].iter().take_while(|u| es(u)).count()) as u32)
+            }
+            _ => (n, i, i),
+        });
+    }
+
     /// Una línea arriba o abajo (sube: en líneas), o a un canto de la línea.
     pub fn mover_en_nota(&mut self, d: &Dibujante, baja: f32, canto: Option<bool>, elige: bool) {
-        let Some((c, ..)) = self.cuadros.iter().find(|c| c.1 == Cuadro::Nota) else { return };
-        let campo = self.datos.campos.get_mut(&Cuadro::Nota).unwrap();
+        let cual = self.largo();
+        let Some((c, ..)) = self.cuadros.iter().find(|c| c.1 == cual) else { return };
+        let campo = self.datos.campos.get_mut(&cual).unwrap();
         let Some(t) = d.tendido_largo(&campo.texto(), LETRA_CUADRO, c.w, LINEA_NOTA) else { return };
         let (x, y) = t.punto(campo.a_u16(campo.cursor()));
         let medio = y + LINEA_NOTA * (0.5 + baja);
@@ -345,8 +426,9 @@ impl Panel {
     }
 
     fn mostrar_cursor(&mut self, d: &Dibujante) {
-        let Some((c, ..)) = self.cuadros.iter().find(|c| c.1 == Cuadro::Nota) else { return };
-        let campo = &self.datos.campos[&Cuadro::Nota];
+        let cual = self.largo();
+        let Some((c, ..)) = self.cuadros.iter().find(|c| c.1 == cual) else { return };
+        let campo = &self.datos.campos[&cual];
         let Some(t) = d.tendido_largo(&campo.texto(), LETRA_CUADRO, c.w, LINEA_NOTA) else { return };
         let y = t.punto(campo.a_u16(campo.cursor())).1;
         let baja = &mut self.datos.baja_nota;
@@ -409,6 +491,14 @@ impl Drop for Panel {
     }
 }
 
+/// De qué mensaje es lo que hay bajo el mouse.
+pub fn mensaje_de(t: Option<Toca>) -> Option<usize> {
+    match t {
+        Some(Toca::Panel(EnPanel::Dicho(n) | EnPanel::CopiarDicho(n) | EnPanel::Enlace(n, _))) => Some(n),
+        _ => None,
+    }
+}
+
 /// Sin vidrio: la misma forma, de un solo color.
 fn fondo_liso(d: &Dibujante, arriba: bool, c: &Caja, color: Color) {
     let (l, t, r, b) = (c.x, c.y, c.x + c.w, c.y + c.h);
@@ -420,4 +510,112 @@ fn fondo_liso(d: &Dibujante, arriba: bool, c: &Caja, color: Color) {
         format!("M{r} {}A{u} {u} 0 0 1 {} {t}H{}A{q} {q} 0 0 0 {l} {}V{}A{q} {q} 0 0 0 {} {b}H{}A{u} {u} 0 0 1 {r} {}Z", t - u, r - u, l + q, t + q, b - q, l + q, r - u, b + u)
     };
     d.forma(&trazo, 0.0, 0.0, color);
+}
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+    use crate::modelos::agentes::{Agentes, Suceso};
+    use crate::modelos::rutas::{Destino, Enlace};
+    use windows::Win32::Foundation::RECT;
+
+    /// Con una conversación a la vista, ya dibujada.
+    struct Prueba(Panel, Dibujante, Ajustes, Monitor);
+    impl Prueba {
+        fn nueva(dice: &str) -> Prueba {
+            let mut p = Panel::nuevo(HWND::default(), Vista::Agentes, 0);
+            let mut a = Agentes::default();
+            let id = a.nuevo("Ana", r"C:\x", "Hola", 0);
+            a.suceso(id, Suceso::Fin { bien: true, texto: dice.into() }, 1);
+            (p.datos.agentes, p.datos.charla) = (a.todos, Some(id));
+            let mut ajustes = Ajustes::nuevos();
+            ajustes.config.vidrio = false;
+            let zona = RECT { left: 0, top: 0, right: 1920, bottom: 1080 };
+            let mut x = Prueba(p, Dibujante::nuevo().unwrap(), ajustes, Monitor { zona, trabajo: zona, escala: 1.0 });
+            x.pinta();
+            x
+        }
+        fn pinta(&mut self) {
+            self.0.pintar(&self.1, &self.2, &self.3);
+        }
+        fn encima(&mut self, x: f32, y: f32) -> Option<Toca> {
+            self.0.sobre = self.0.que_hay(x, y);
+            self.pinta();
+            self.0.sobre
+        }
+        fn arrastra(&mut self, a: (f32, f32), b: (f32, f32)) -> Vec<Accion> {
+            self.0.acciones.clear();
+            self.0.aprieta(a.0, a.1, false, false);
+            self.pinta();
+            self.0.mueve(b.0, b.1);
+            self.pinta();
+            self.0.suelta(b.0, b.1);
+            self.pinta();
+            std::mem::take(&mut self.0.acciones)
+        }
+        fn ctrl_c(&mut self) -> String {
+            let mut t = String::new();
+            self.0.escribe('\u{3}', || None, |c| t = c.into());
+            t
+        }
+        fn texto(&self, n: usize) -> Caja {
+            self.0.textos.iter().find(|t| t.0 == n).unwrap().1
+        }
+    }
+
+    #[test]
+    fn se_copia_cualquier_mensaje() {
+        let mut v = Prueba::nueva("Primera línea\nSegunda 🙂 línea");
+        for n in [0, 1] {
+            let c = v.texto(n);
+            let boton = |v: &Prueba| v.0.zonas.iter().find(|z| z.1 == Toca::Panel(EnPanel::CopiarDicho(n))).map(|z| z.0);
+            assert_eq!(boton(&v), None);
+            assert_eq!(mensaje_de(v.encima(c.x + 5.0, c.y + 5.0)), Some(n));
+            // Aparece, y sigue ahí mientras se va hacia él.
+            let b = boton(&v).unwrap();
+            for i in 0..=10 {
+                let x = c.x + 5.0 + (b.x + 13.0 - c.x - 5.0) * i as f32 / 10.0;
+                assert_eq!(mensaje_de(v.encima(x, b.y + 13.0)), Some(n), "se perdió al ir al botón de {n}");
+            }
+            let a = v.arrastra((b.x + 13.0, b.y + 13.0), (b.x + 13.0, b.y + 13.0));
+            assert_eq!(a, [Accion::Toca(EnPanel::CopiarDicho(n))]);
+            v.encima(0.0, 0.0);
+        }
+        assert_eq!(v.0.datos.dicho(1), Some("Primera línea\nSegunda 🙂 línea"));
+    }
+
+    #[test]
+    fn se_elige_un_trozo_con_el_mouse() {
+        let mut v = Prueba::nueva("Primera línea\nSegunda 🙂 línea");
+        v.0.escribir_en(Cuadro::Encargo);
+        let c = v.texto(1);
+        // Desde el comienzo de la segunda línea hasta más allá del final, y al revés.
+        for (a, b) in [((c.x + 0.5, c.y + 25.0), (c.x + 300.0, c.y + 25.0)), ((c.x + 300.0, c.y + 25.0), (c.x - 5.0, c.y + 25.0))] {
+            assert!(v.arrastra(a, b).is_empty());
+            assert_eq!(v.ctrl_c(), "Segunda 🙂 línea");
+        }
+        v.arrastra((c.x + 0.5, c.y + 5.0), (c.x + 300.0, c.y + 25.0));
+        assert_eq!(v.ctrl_c(), "Primera línea\nSegunda 🙂 línea");
+        v.0.aprieta(c.x + 10.0, c.y + 5.0, false, true);
+        v.pinta();
+        assert_eq!(v.ctrl_c(), "Primera");
+        // Un clic lo suelta, y Ctrl + C vuelve a ser del cuadro donde se escribe.
+        v.arrastra((c.x + 10.0, c.y + 5.0), (c.x + 11.0, c.y + 5.0));
+        assert_eq!(v.ctrl_c(), "");
+    }
+
+    #[test]
+    fn los_enlaces_se_tocan() {
+        let mut v = Prueba::nueva("Está en Documentos, míralo");
+        v.0.datos.enlaces = vec![vec![], vec![Enlace { desde: 8, largo: 10, destino: Destino::Lugar(r"C:\x\Documentos".into()) }]];
+        v.pinta();
+        let t = Toca::Panel(EnPanel::Enlace(1, 0));
+        let c = v.0.zonas.iter().find(|z| z.1 == t).unwrap().0;
+        let medio = (c.x + c.w / 2.0, c.y + c.h / 2.0);
+        assert_eq!(v.encima(medio.0, medio.1), Some(t));
+        assert_eq!(v.arrastra(medio, (medio.0 + 1.0, medio.1)), [Accion::Toca(EnPanel::Enlace(1, 0))]);
+        // Si se arrastra para copiarlo, no se abre.
+        assert!(v.arrastra((c.x + 0.5, medio.1), (c.x + c.w - 0.5, medio.1)).is_empty());
+        assert_eq!(v.ctrl_c(), "Documentos");
+    }
 }

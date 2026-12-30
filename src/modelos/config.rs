@@ -104,11 +104,13 @@ pub enum Atajo {
     Anotar,
     Pendientes,
     Calendario,
+    Agentes,
 }
 
-pub const ATAJOS: [(Atajo, &str, &str); 7] = [
+pub const ATAJOS: [(Atajo, &str, &str); 8] = [
     (Atajo::Preguntar, "preguntar", "Alt+Q"), (Atajo::Copiado, "copiado", "Alt+C"), (Atajo::Proyecto, "proyecto", "Alt+J"), (Atajo::Notificaciones, "notificaciones", "Alt+N"),
     (Atajo::Anotar, "anotar", "Alt+T"), (Atajo::Pendientes, "pendientes", "Alt+P"), (Atajo::Calendario, "calendario", "Alt+K"),
+    (Atajo::Agentes, "agentes", "Alt+A"),
 ];
 
 fn modo(v: &Value, si_no: Modo) -> Modo {

@@ -1,4 +1,5 @@
 pub mod actualizacion;
+pub mod agentes;
 pub mod ajustes;
 pub mod alt_tab;
 pub mod aplicaciones;
@@ -11,6 +12,7 @@ pub mod avisos;
 pub mod barra_windows;
 pub mod brillo;
 pub mod claude;
+pub mod companeros;
 pub mod energia;
 pub mod equipo;
 pub mod escritorio;

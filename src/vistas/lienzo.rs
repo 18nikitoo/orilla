@@ -5,6 +5,7 @@ use crate::modelos::medidas::Caja;
 use crate::servicios::imagenes::Icono;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::hash::{Hash, Hasher};
 use windows::Win32::Foundation::{HWND, POINT, RECT, SIZE};
 use windows::Win32::Graphics::Direct2D::Common::*;
 use windows::Win32::Graphics::Direct2D::*;
@@ -77,6 +78,26 @@ impl Lienzo {
         self.poner(ventana, x, y, (0, 0), (self.ancho as i32, self.alto as i32), opacidad);
     }
 
+    /// Lo que hay en esa caja, en px de diseño: así algo que se mueve no obliga a dibujar todo.
+    pub fn recuerda(&mut self, c: &Caja, e: f32) -> Vec<u32> {
+        let (ancho, (x, y)) = (self.ancho, self.tramo(c, e));
+        let puntos = self.pixeles();
+        y.flat_map(|y| puntos[y * ancho + x.start..y * ancho + x.end].to_vec()).collect()
+    }
+    /// Lo deja como estaba.
+    pub fn repone(&mut self, c: &Caja, e: f32, antes: &[u32]) {
+        let (ancho, (x, y)) = (self.ancho, self.tramo(c, e));
+        let puntos = self.pixeles();
+        for (fila, y) in antes.chunks_exact(x.len().max(1)).zip(y) {
+            puntos[y * ancho + x.start..y * ancho + x.end].copy_from_slice(fila);
+        }
+    }
+    fn tramo(&self, c: &Caja, e: f32) -> (std::ops::Range<usize>, std::ops::Range<usize>) {
+        let c = c.crecida(2.0);
+        let en = |v: f32, tope: usize| ((v * e) as usize).min(tope);
+        (en(c.x, self.ancho)..en(c.x + c.w, self.ancho), en(c.y, self.alto)..en(c.y + c.h, self.alto))
+    }
+
     /// Para que Windows dibuje adentro.
     pub fn dc(&self) -> HDC {
         self.dc
@@ -107,6 +128,8 @@ pub struct Dibujante {
     letras: IDWriteFactory,
     familia: PCWSTR,
     formatos: RefCell<HashMap<Letra, IDWriteTextFormat>>,
+    /// Cuántas líneas ocupa cada párrafo ya medido: una conversación larga se mide una vez.
+    medidos: RefCell<HashMap<u64, usize>>,
     base: Cell<Base>,
 }
 
@@ -246,7 +269,7 @@ impl Dibujante {
             let numeros = letras.CreateTextFormat(familia, None, DWRITE_FONT_WEIGHT_BOLD, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, 12.0, w!("es"))?;
             numeros.SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER)?;
             numeros.SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP)?;
-            Ok(Dibujante { fabrica, destino, redondo, numeros, letras, familia, formatos: RefCell::default(), base: Cell::new(Base { e: 1.0, x: 0.0, y: 0.0, giro: None }) })
+            Ok(Dibujante { fabrica, destino, redondo, numeros, letras, familia, formatos: RefCell::default(), medidos: RefCell::default(), base: Cell::new(Base { e: 1.0, x: 0.0, y: 0.0, giro: None }) })
         }
     }
 
@@ -366,11 +389,23 @@ impl Dibujante {
 
     /// Cuánto ocupa un texto de varias líneas, hasta ese tope de líneas.
     pub fn alto_parrafo(&self, texto: &str, l: Letra, ancho: f32, linea: f32, lineas: usize) -> f32 {
-        let mut m = DWRITE_TEXT_METRICS::default();
-        if let Some(t) = self.parrafo_armado(texto, l, ancho, linea, 5000) {
-            let _ = unsafe { t.GetMetrics(&mut m) };
-        }
-        (m.lineCount as usize).min(lineas) as f32 * linea
+        let mut clave = std::hash::DefaultHasher::new();
+        (texto, l, ancho.to_bits()).hash(&mut clave);
+        let clave = clave.finish();
+        let ya = self.medidos.borrow().get(&clave).copied();
+        let caben = ya.unwrap_or_else(|| {
+            let mut m = DWRITE_TEXT_METRICS::default();
+            if let Some(t) = self.parrafo_armado(texto, l, ancho, linea, 5000) {
+                let _ = unsafe { t.GetMetrics(&mut m) };
+            }
+            let mut medidos = self.medidos.borrow_mut();
+            if medidos.len() >= 1000 {
+                medidos.clear();
+            }
+            medidos.insert(clave, m.lineCount as usize);
+            m.lineCount as usize
+        });
+        caben.min(lineas) as f32 * linea
     }
 
     /// Texto de varias líneas que parte en (x, y). Lo que no cabe termina en puntos.
@@ -407,6 +442,14 @@ impl Dibujante {
     /// Un texto largo que se edita: se sabe dónde queda cada letra.
     pub fn tendido_largo(&self, texto: &str, l: Letra, ancho: f32, linea: f32) -> Option<Tendido> {
         self.parrafo_armado(texto, l, ancho, linea, 1_000_000).map(|t| Tendido { t, linea })
+    }
+    /// Un trozo en otro color. No cambia lo que ocupa.
+    pub fn marcar(&self, t: &Tendido, desde: u32, largo: u32, color: Color, raya: bool) {
+        let r = DWRITE_TEXT_RANGE { startPosition: desde, length: largo };
+        if let Some(p) = self.pincel(color) {
+            let _ = unsafe { t.t.SetDrawingEffect(&p, r) };
+        }
+        let _ = unsafe { t.t.SetUnderline(raya, r) };
     }
     pub fn poner(&self, t: &Tendido, x: f32, y: f32, color: Color) {
         if let Some(p) = self.pincel(color) {

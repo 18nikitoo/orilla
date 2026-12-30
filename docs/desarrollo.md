@@ -9,7 +9,7 @@ Orilla está escrita en Rust, sin navegador adentro. Hasta la 0.4.0 usaba Electr
 
 | Carpeta | Qué hay |
 |---|---|
-| `src/app` | Lo que une la isla y los paneles con el resto: controles, chats de Claude, avisos, tareas, el viaje de la hora y Configuración |
+| `src/app` | Lo que une la isla y los paneles con el resto: controles, chats de Claude, avisos, tareas, agentes, el viaje de la hora y Configuración |
 | `src/modelos` | Configuración, medidas, curvas de movimiento, apps de la barra, páginas, versiones y límite de Claude |
 | `src/servicios` | Windows: audio, brillo, energía, lectura de pantalla, sonidos, ventanas abiertas, escritorios, apps e íconos; además la red, los avisos de Claude Code, el inicio de sesión y las actualizaciones |
 | `src/vistas` | Dibujo: Direct2D por software y el efecto vidrio |
@@ -18,6 +18,10 @@ Orilla está escrita en Rust, sin navegador adentro. Hasta la 0.4.0 usaba Electr
 Los ajustes, tareas, notas y páginas están en `~/.orilla`, en los mismos archivos que usaba la versión de Electron
 (`config.json`, `tareas.json`...). Lo que un archivo traiga de más se conserva.
 Mientras la versión de Electron esté abierta, esta espera sin mostrar nada y toma su lugar al cerrarla.
+Los agentes de la persona van en `mis-agentes.json` y sus conversaciones en `agentes.json`, con los últimos 40 mensajes.
+Cada uno es un Claude Code sin ventana (`src/servicios/agentes.rs`): sus permisos llegan a la isla y al panel, y ninguno
+se aprueba solo salvo lo que la persona encienda. Desde que hay dos, `src/modelos/companeros.rs` decide qué carpeta tiene
+cada uno y escribe el acuerdo que todos leen; aprovecha lo que ya existe y crea solo lo que falta.
 Las miniaturas de las ventanas solo viven en memoria. Windows no ofrece una forma oficial de cambiar, crear o quitar
 escritorios: se usan sus propios atajos de teclado.
 

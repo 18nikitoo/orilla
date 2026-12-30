@@ -1,6 +1,7 @@
 //! Lo que se ve en la píldora: Inicio, buscar, apps, hora, límite de Claude y mascota.
 use super::lienzo::{Dibujante, Foto, Hacia, Letra};
 use super::paleta::Paleta;
+use super::panel_agentes::{AMBAR, signo_en};
 use crate::modelos::config::Color;
 use crate::modelos::limite::{Limite, Uso};
 use crate::modelos::medidas::Caja;
@@ -95,6 +96,8 @@ pub struct Pildora<'a> {
     /// La hora viene en camino: su lugar está vacío.
     pub sin_hora: bool,
     pub limite: Option<&'a Limite>,
+    /// Cuántos trabajan solos y cuántos esperan a la persona.
+    pub agentes: (usize, usize),
     pub corto: bool,
 }
 
@@ -117,6 +120,9 @@ pub fn dibujar(d: &Dibujante, a: &Paleta, p: &Pildora) {
     }
     for (c, cara) in pl.apps.iter().zip(p.apps) {
         d.con_opacidad(cara.opacidad, || d.crecido(cara.boton, c.x + c.w / 2.0, c.y + c.h / 2.0, 0.0, || app(d, a, c, cara)));
+    }
+    if pl.agentes.w > 1.0 {
+        d.recortado(&pl.agentes, || agentes(d, a, p.agentes, &pl.agentes, p.sobre == Some(Parte::Agentes)));
     }
     if pl.reloj.w > 1.0 {
         d.recortado(&pl.reloj, || {
@@ -221,6 +227,39 @@ fn capsula(d: &Dibujante, a: &Paleta, l: &Limite, c: &Caja, corto: bool, prendid
         via(d, a, u.usado, &Caja { x: x + 50.0, y: y + 5.0, w: 58.0, h: 5.0 });
         d.texto(&por_ciento(u), Letra::nueva(11, 900).al(Hacia::Derecha), &Caja { x: x + 112.0, y, w: 42.0, h: 15.0 }, a.texto);
         y += 18.0;
+    }
+}
+
+const CUENTA: Letra = Letra::nueva(14, 800).cifras();
+const SIGNO: f32 = 17.0;
+
+/// Con los 4 px de cada lado.
+pub fn ancho_agentes(d: &Dibujante, (trabajan, esperan): (usize, usize)) -> f32 {
+    let uno = |n: usize| if n > 0 { SIGNO + 6.0 + d.medir(&n.to_string(), CUENTA, 60.0).0 } else { 0.0 };
+    8.0 + 24.0 + uno(trabajan) + uno(esperan) + if trabajan > 0 && esperan > 0 { 12.0 } else { 0.0 }
+}
+
+/// Dónde gira el aro de los que trabajan. Va aparte, como la mascota: se mueve a cada rato.
+pub fn lugar_aro(c: &Caja) -> Caja {
+    Caja { x: c.x + 16.0, y: c.y + (c.h - SIGNO) / 2.0, w: SIGNO, h: SIGNO }
+}
+
+/// Un aro que gira por los que trabajan y un signo ámbar por los que esperan una respuesta.
+fn agentes(d: &Dibujante, a: &Paleta, (trabajan, esperan): (usize, usize), c: &Caja, prendido: bool) {
+    let w = ancho_agentes(d, (trabajan, esperan)) - 8.0;
+    d.redondeado(&Caja { x: c.x + 4.0, w, ..*c }, 21.0, if prendido { a.gota_fuerte } else { a.gota });
+    let mut s = lugar_aro(c);
+    for (n, espera) in [(trabajan, false), (esperan, true)] {
+        if n == 0 {
+            continue;
+        }
+        if espera {
+            signo_en(d, &s, AMBAR);
+        }
+        let (texto, x) = (n.to_string(), s.x + SIGNO + 6.0);
+        let wt = d.medir(&texto, CUENTA, 60.0).0;
+        d.texto(&texto, CUENTA, &Caja { x, y: c.y, w: wt + 2.0, h: c.h }, a.texto);
+        s.x = x + wt + 12.0;
     }
 }
 

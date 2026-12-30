@@ -139,7 +139,13 @@ pub fn solicitud(p: &mut Pluma, x: &Datos, izq: f32, y0: f32) -> f32 {
         hueco = 8.0;
     }
     if !s.puede && s.tipo != Tipo::Plan {
-        y += hueco + p.parrafo("No se puede mostrar completo aquí. Ábrelo en Claude para revisarlo.", CHICA, cx, y + hueco, cw, p.alto(CHICA), 3, p.a.suave);
+        let porque = match (q.agente, s.tipo == Tipo::Permiso, q.leida) {
+            (false, ..) => "No se puede mostrar completo aquí. Ábrelo en Claude para revisarlo.",
+            (_, true, false) => "Es muy largo para mostrarlo aquí. Ábrelo completo para revisarlo.",
+            (_, true, true) => "Se abrió completo en el Bloc de notas. Léelo y decide.",
+            _ => "No se puede mostrar aquí lo que pregunta. Si la omites, sigue por su cuenta.",
+        };
+        y += hueco + p.parrafo(porque, CHICA, cx, y + hueco, cw, p.alto(CHICA), 3, p.a.suave);
         hueco = 8.0;
     }
     let parte = s.preguntas.get(q.parte).filter(|_| s.tipo == Tipo::Pregunta && s.puede);
@@ -175,16 +181,23 @@ pub fn solicitud(p: &mut Pluma, x: &Datos, izq: f32, y0: f32) -> f32 {
     }
     let mut l = Vec::new();
     let permiso = s.tipo == Tipo::Permiso;
-    if permiso && s.puede {
+    if permiso && (s.puede || q.leida) {
         l.push((Toca::Decidir(Decide::Permitir), "Permitir", Tono::Acento));
+    } else if permiso && q.agente {
+        l.push((Toca::Decidir(Decide::Completo), "Ver completo", Tono::Acento));
+    }
+    if q.cambio {
+        l.push((Toca::Decidir(Decide::Cambios), "Todos los cambios", Tono::Suave));
     }
     if parte.is_some_and(|p| p.varias) {
         l.push((Toca::Decidir(Decide::Listo), "Listo", Tono::Acento));
     }
-    if permiso {
-        l.push((Toca::Decidir(Decide::Negar), "No permitir", Tono::Suave));
+    if permiso || q.agente {
+        l.push((Toca::Decidir(Decide::Negar), if permiso { "No permitir" } else { "Omitir" }, Tono::Suave));
     }
-    l.push((Toca::Decidir(Decide::Abrir), "Abrir chat", Tono::Suave));
+    if !q.agente {
+        l.push((Toca::Decidir(Decide::Abrir), "Abrir chat", Tono::Suave));
+    }
     let d = p.d;
     let mut hb = 0.0;
     d.con_opacidad(if q.armando && !p.mide { 0.45 } else { 1.0 }, || hb = botones(p, &l, izq, y));

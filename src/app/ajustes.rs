@@ -93,6 +93,7 @@ impl App {
 
     /// Antes de cerrarse, Windows queda como estaba.
     pub(super) fn despedirse(&mut self) {
+        self.centro.taller.guardar(); // los que trabajan se detienen con Orilla y quedan para seguirlos
         self.aplicar_barra_windows(false);
     }
 
@@ -374,6 +375,9 @@ impl App {
         actualizacion::buscar(a_mano, &self.centro.buzon);
     }
     pub(super) fn instalar_version(&mut self) {
+        if self.centro.taller.trabajan() {
+            return self.toast_nota("Hay agentes trabajando", "Orilla se cierra para actualizarse. Espera a que terminen, o detenlos.");
+        }
         if let Some(i) = self.conf.version.lista().cloned() {
             actualizacion::instalar(i, &self.centro.buzon);
         }

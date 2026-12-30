@@ -19,6 +19,7 @@ use crate::vistas::inicio;
 use crate::vistas::lienzo::{Dibujante, Lienzo};
 use crate::vistas::mascota::{self, Estado, Postura};
 use crate::vistas::paleta::Paleta;
+use crate::vistas::panel_agentes::aro_en;
 use crate::vistas::vidrio::{self, Detras};
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
@@ -53,6 +54,13 @@ struct Movido {
     crece: Paso,
     sube: Paso,
     nacio: Instant,
+}
+
+/// Lo que se redibuja solo, sin tocar el resto de la barra.
+#[derive(Clone, Copy)]
+enum Movil {
+    Mascota,
+    Aro,
 }
 
 pub struct Arrastre {
@@ -93,10 +101,12 @@ pub struct Barra {
     lugar: Paso,
     abre_hora: Paso,
     abre_limite: Paso,
+    abre_agentes: Paso,
     pub abre_menu: Paso,
     alto_menu: f32,
     hora: Hora,
     limite: Option<Limite>,
+    agentes: (usize, usize),
     /// La hora anda de viaje.
     pub sin_hora: bool,
     completa: bool,
@@ -109,6 +119,9 @@ pub struct Barra {
     persona: String,
     lienzo: Option<Lienzo>,
     bajo_mascota: Vec<u32>,
+    /// Por dónde va el aro de los agentes, y lo que hay debajo.
+    vuelta: u128,
+    bajo_aro: Vec<u32>,
     lector: Option<Lector>,
     imagen: Option<(Imagen, f32, f32)>, // y el ancho y alto de la zona
     detras: Option<Detras>,
@@ -129,9 +142,9 @@ impl Barra {
             paginas: vec![], todas: vec![], plano: None, plano_menu: None, flota: None, sucio: true, ancho_fijar: 46.0,
             iconos: HashMap::new(), movidos: HashMap::new(), rebota: None, sobre_desde: ahora, flota_desde: ahora,
             apagada: true, visible: false, en_pantalla: false, entro: false, cerca: false, esconder: None, lugar: Paso::quieto(0.0),
-            abre_hora: Paso::quieto(0.0), abre_limite: Paso::quieto(0.0), abre_menu: Paso::quieto(0.0), alto_menu: 0.0,
-            hora: Hora::default(), limite: None, sin_hora: false, completa: false, panorama: false, tapada: false, salta: None, nacio: ahora,
-            postura: Postura::de(Estado::Paseando, 0), persona: equipo::persona(), lienzo: None, bajo_mascota: vec![],
+            abre_hora: Paso::quieto(0.0), abre_limite: Paso::quieto(0.0), abre_agentes: Paso::quieto(0.0), abre_menu: Paso::quieto(0.0), alto_menu: 0.0,
+            hora: Hora::default(), limite: None, agentes: (0, 0), sin_hora: false, completa: false, panorama: false, tapada: false, salta: None, nacio: ahora,
+            postura: Postura::de(Estado::Paseando, 0), persona: equipo::persona(), lienzo: None, bajo_mascota: vec![], vuelta: 0, bajo_aro: vec![],
             lector: None, imagen: None, detras: None, zona: (1.0, 1.0), huella: None, leer: ahora, espera: RAPIDO, fallos: 0, escala: 1.0, ancho: 0.0,
         }
     }
@@ -213,6 +226,23 @@ impl Barra {
             self.limite = l; // al irse, se achica mostrando lo último
         }
         self.sucio = true;
+    }
+
+    /// Cuántos agentes trabajan y cuántos esperan a la persona.
+    pub fn poner_agentes(&mut self, n: (usize, usize)) {
+        let meta = (n != (0, 0)) as u8 as f32;
+        if meta != self.abre_agentes.meta() {
+            self.abre_agentes.ir(meta, if self.en_pantalla { ABRE } else { Duration::ZERO }, salida);
+            self.sucio = true;
+        }
+        if n != (0, 0) && n != self.agentes {
+            self.agentes = n; // al irse, se achica mostrando lo último
+            self.sucio = true;
+        }
+    }
+    /// El aro da ocho pasos por segundo. None: nadie trabaja.
+    fn vuelta_ahora(&self) -> u128 {
+        if self.agentes.0 > 0 && self.abre_agentes.meta() > 0.0 { self.nacio.elapsed().as_millis() / 125 } else { self.vuelta }
     }
 
     /// Lo que hay en la pantalla. hora: si le toca a la barra mostrarla.
@@ -439,7 +469,7 @@ impl Barra {
     // --- Dibujar ---
 
     fn anda_adentro(&self) -> bool {
-        self.abre_hora.anda() || self.abre_limite.anda() || self.abre_menu.anda()
+        self.abre_hora.anda() || self.abre_limite.anda() || self.abre_agentes.anda() || self.abre_menu.anda()
             || self.movidos.values().any(|m| m.crece.anda() || m.nacio.elapsed() < APARECE)
             || self.rebota.as_ref().is_some_and(|r| r.1.elapsed() < REBOTE)
             || (self.sobre == Some(Parte::Inicio) && self.sobre_desde.elapsed() < ms(1000))
@@ -462,7 +492,7 @@ impl Barra {
         if !self.visible && !self.en_pantalla {
             return false;
         }
-        self.sucio || self.lugar.anda() || !self.visible || self.anda_adentro() || self.postura != self.postura_ahora()
+        self.sucio || self.lugar.anda() || !self.visible || self.anda_adentro() || self.postura != self.postura_ahora() || self.vuelta != self.vuelta_ahora()
     }
 
     pub fn nombre_de(&self, p: Option<Parte>) -> Option<String> {
@@ -474,6 +504,7 @@ impl Barra {
             Parte::Buscar => "Buscar".into(),
             Parte::Mascota if self.modo == Modo::Oculta => "Dejar siempre visible".into(),
             Parte::Mascota => "Esconder al salir".into(),
+            Parte::Agentes => "Agentes".into(),
             Parte::App(i) => self.apps.get(i)?.ficha.nombre.clone(),
             _ => return None,
         })
@@ -485,7 +516,7 @@ impl Barra {
 
     /// Con muchas apps, el límite muestra solo la flor y la sesión.
     fn corto(&self, m: &Monitor) -> bool {
-        self.apps.len() as f32 * 50.0 + 560.0 > TOPE.min((m.zona.right - m.zona.left) as f32 / m.escala)
+        self.apps.len() as f32 * 50.0 + 560.0 + 110.0 * self.abre_agentes.meta() > TOPE.min((m.zona.right - m.zona.left) as f32 / m.escala)
     }
 
     /// Las medidas de ahora, y las de cuando todo termine de moverse.
@@ -497,11 +528,12 @@ impl Barra {
         let corto = self.corto(m);
         let hora = barra::ancho_reloj(d, &self.hora);
         let limite = self.limite.as_ref().map_or(0.0, |l| barra::ancho_limite(d, l, corto));
+        let agentes = barra::ancho_agentes(d, self.agentes);
         let base = Medidas { fijadas, sueltas: self.apps.len() - fijadas, ..Default::default() };
         let abierto = self.abre_menu.valor(salida);
-        let con = |h: f32, l: f32, menu: f32| Medidas { reloj: (hora, h), limite: (limite, l), menu_ancho: MENU_W, menu_alto: self.alto_menu * menu, ..base };
-        let mut ahora = con(self.abre_hora.valor(salida), self.abre_limite.valor(salida), abierto);
-        let mut despues = con(self.abre_hora.meta().max(ahora.reloj.1), self.abre_limite.meta().max(ahora.limite.1), self.abre_menu.meta().max(abierto));
+        let con = |h: f32, l: f32, g: f32, menu: f32| Medidas { reloj: (hora, h), limite: (limite, l), agentes: (agentes, g), menu_ancho: MENU_W, menu_alto: self.alto_menu * menu, ..base };
+        let mut ahora = con(self.abre_hora.valor(salida), self.abre_limite.valor(salida), self.abre_agentes.valor(salida), abierto);
+        let mut despues = con(self.abre_hora.meta().max(ahora.reloj.1), self.abre_limite.meta().max(ahora.limite.1), self.abre_agentes.meta().max(ahora.agentes.1), self.abre_menu.meta().max(abierto));
         // El ancho del menú también va de a poco, desde el de la barra.
         let cerrada = Plano::nuevo(&Medidas { menu_ancho: 0.0, ..ahora }, 0.0, 0.0).panel.w;
         ahora.menu_ancho = cerrada + (MENU_W - cerrada).max(0.0) * abierto;
@@ -587,8 +619,13 @@ impl Barra {
             if !self.pintar(d, a, m) {
                 return;
             }
-        } else if self.postura != self.postura_ahora() {
-            self.pintar_mascota(d, a);
+        } else {
+            if self.postura != self.postura_ahora() {
+                self.pintar_mascota(d, a);
+            }
+            if self.vuelta != self.vuelta_ahora() {
+                self.pintar_aro(d, a);
+            }
         }
         self.poner_en_pantalla(m, Barra::piso(m, a));
     }
@@ -664,7 +701,7 @@ impl Barra {
         let pestaneo = if sobre == Some(Parte::Inicio) { pestaneo(self.sobre_desde.elapsed()) } else { 1.0 };
         let pildora = Pildora {
             plano: &plano, apps: &caras, sobre, apretado: self.apretado, menu: self.menu.is_some(), detalle: matches!(self.flotante, Some(Flotante::Limite)),
-            pestaneo, hora: &self.hora, sin_hora: self.sin_hora, limite: self.limite.as_ref(), corto: self.corto(m),
+            pestaneo, hora: &self.hora, sin_hora: self.sin_hora, limite: self.limite.as_ref(), agentes: self.agentes, corto: self.corto(m),
         };
         let fijadas = self.cuantas_fijadas();
         let vacio = Menu::default();
@@ -722,8 +759,11 @@ impl Barra {
         if hecho.is_err() {
             return false;
         }
-        self.guardar_bajo_mascota(false);
+        for (c, bajo) in self.moviles() {
+            self.guardar_bajo(c, bajo, false);
+        }
         self.pintar_mascota(d, a);
+        self.pintar_aro(d, a);
         true
     }
 
@@ -749,35 +789,41 @@ impl Barra {
         }
     }
 
-    /// Lo que hay debajo de la mascota: así al moverse no hay que dibujar todo de nuevo.
-    fn guardar_bajo_mascota(&mut self, devolver: bool) {
-        let (Some(l), Some(p)) = (&mut self.lienzo, &self.plano) else { return };
-        let c = p.mascota.crecida(2.0);
-        let e = self.escala;
-        let ancho = l.ancho;
-        let (x0, x1) = (((c.x * e) as usize).min(ancho), (((c.x + c.w) * e) as usize).min(ancho));
-        let (y0, y1) = (((c.y * e) as usize).min(l.alto), (((c.y + c.h) * e) as usize).min(l.alto));
-        let largo = x1 - x0;
-        let puntos = l.pixeles();
-        if devolver {
-            for (fila, y) in self.bajo_mascota.chunks_exact(largo.max(1)).zip(y0..y1) {
-                puntos[y * ancho + x0..y * ancho + x1].copy_from_slice(fila);
-            }
-        } else {
-            self.bajo_mascota.clear();
-            for y in y0..y1 {
-                self.bajo_mascota.extend_from_slice(&puntos[y * ancho + x0..y * ancho + x1]);
-            }
-        }
+    /// Lo que se mueve a cada rato, y dónde se guarda lo que tiene debajo.
+    fn moviles(&self) -> Vec<(Caja, Movil)> {
+        self.plano.as_ref().map_or(vec![], |p| vec![(p.mascota, Movil::Mascota), (barra::lugar_aro(&p.agentes), Movil::Aro)])
+    }
+
+    /// Lo que hay debajo de algo que se mueve: así no hay que dibujar todo de nuevo.
+    fn guardar_bajo(&mut self, c: Caja, cual: Movil, devolver: bool) {
+        let Some(l) = &mut self.lienzo else { return };
+        let bajo = match cual { Movil::Mascota => &mut self.bajo_mascota, Movil::Aro => &mut self.bajo_aro };
+        if devolver { l.repone(&c, self.escala, bajo) } else { *bajo = l.recuerda(&c, self.escala) }
     }
 
     fn pintar_mascota(&mut self, d: &Dibujante, a: &Ajustes) {
-        self.guardar_bajo_mascota(true);
         self.postura = self.postura_ahora();
         let paleta = self.paleta(a);
+        if let Some(c) = self.plano.as_ref().map(|p| p.mascota) {
+            self.guardar_bajo(c, Movil::Mascota, true);
+        }
         let (Some(l), Some(p)) = (&mut self.lienzo, &self.plano) else { return };
         let c = Caja { x: p.mascota.x + (p.mascota.w - 32.0) / 2.0, y: p.mascota.y + 6.0, w: 32.0, h: 34.0 };
         let _ = d.pintar_encima(l, self.escala, |d| mascota::dibujar(d, &paleta, &self.postura, &c));
+    }
+
+    fn pintar_aro(&mut self, d: &Dibujante, a: &Ajustes) {
+        self.vuelta = self.vuelta_ahora();
+        let Some(agentes) = self.plano.as_ref().map(|p| p.agentes) else { return };
+        if self.agentes.0 == 0 || agentes.w < 1.0 {
+            return;
+        }
+        let c = barra::lugar_aro(&agentes);
+        self.guardar_bajo(c, Movil::Aro, true);
+        let paleta = self.paleta(a);
+        let grados = (self.vuelta % 8) as f32 * 45.0;
+        let Some(l) = &mut self.lienzo else { return };
+        let _ = d.pintar_encima(l, self.escala, |d| d.recortado(&agentes, || aro_en(d, &c, paleta.suave.con(0.35), paleta.acento, grados)));
     }
 
     /// Apps y páginas que se ven en el menú, según lo escrito.

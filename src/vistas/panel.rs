@@ -2,15 +2,21 @@
 //! que se repiten. Cada uno se dibuja en su propio archivo.
 use super::barra::Dibujo;
 use super::lienzo::{Hacia, Letra};
-use super::pluma::{CHICA_FUERTE, Escrito, FUERTE, Pluma, TITULO, al_medio};
-use super::{panel_calendario, panel_notificaciones, panel_pendientes};
+use super::pluma::{CHICA_FUERTE, Escrito, FUERTE, LETRA_CUADRO, Pluma, TITULO, al_medio};
+use super::{panel_agentes, panel_calendario, panel_notificaciones, panel_pendientes};
+use super::panel_pendientes::{AIRE_NOTA, LINEA_NOTA};
+use crate::modelos::agentes::{Agente, MAX_ENCARGO};
 use crate::modelos::campo::Campo;
 use crate::modelos::config::Color;
-use crate::modelos::isla::{Cuadro, Toca};
+use crate::modelos::charlas::Haciendo;
+use crate::modelos::isla::{Cuadro, Lista, Toca};
 use crate::modelos::medidas::Caja;
 use crate::modelos::notificacion::Grupo;
 use crate::modelos::paneles::{EnPanel, Pestana, Vista};
+use crate::modelos::perfiles::{Esfuerzo, MAX_NOMBRE, MAX_PROMPT, Perfil};
 use crate::modelos::pendientes::{Nota, Tarea};
+use crate::modelos::rutas::Enlace;
+use crate::servicios::proyectos::Proyecto;
 use crate::servicios::tareas::{MAX_NOTA, MAX_TAREA};
 use std::collections::{HashMap, HashSet};
 
@@ -64,22 +70,94 @@ pub struct Datos {
     /// Cuándo se renueva cada límite de Claude, y cuál es.
     pub renuevan: Vec<(i64, &'static str)>,
     pub arrastre: Option<Arrastre>,
+    // Agentes
+    /// En milisegundos desde 1970.
+    pub t: i64,
+    pub agentes: Vec<Agente>,
+    /// Cuántos encargos se hicieron hoy.
+    pub hoy: usize,
+    pub proyectos: Vec<Proyecto>,
+    pub proyecto: Option<Proyecto>,
+    pub eligiendo: bool,
+    /// Los agentes que armó la persona, sin sus prompts.
+    pub perfiles: Vec<Perfil>,
+    /// La carpeta que comparten los que trabajan juntos.
+    pub equipo: Option<String>,
+    /// Cuántos pedidos de los demás tiene cada uno por hacer.
+    pub pedidos: HashMap<u64, usize>,
+    /// Con cuál de ellos se está, y en qué conversación.
+    pub con: Option<u64>,
+    pub charla: Option<u64>,
+    /// Lo que se puede abrir de cada mensaje de esa conversación.
+    pub enlaces: Vec<Vec<Enlace>>,
+    /// Lo elegido con el mouse: qué mensaje, y desde y hasta dónde, de a 16 bits.
+    pub marca: Option<(usize, u32, u32)>,
+    /// El mensaje que se acaba de copiar.
+    pub copiado: Option<usize>,
+    /// Se está creando o cambiando uno.
+    pub edita: Option<Edita>,
+    /// Lo que queda de la sesión de Claude, en %.
+    pub queda: Option<u32>,
+    /// Por qué no se lanzó, y si se puede igual.
+    pub freno: String,
+    pub insiste: bool,
+    pub otros: Vec<Otro>,
+}
+
+/// Lo que se elige de un agente; su nombre y su prompt se escriben.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Edita {
+    /// None: es nuevo.
+    pub id: Option<u64>,
+    pub esfuerzo: Esfuerzo,
+    pub busca: bool,
+    pub guarda: bool,
+    pub solo: bool,
+    /// El nombre salió del prompt: la persona todavía no lo escribe.
+    pub nombre_solo: bool,
+    /// Ya tocó Eliminar una vez.
+    pub borra: bool,
+    /// Por qué no se guardó.
+    pub falta: String,
+}
+
+/// Un chat de Claude que Orilla no lanzó y que no está quieto.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Otro {
+    pub sesion: String,
+    pub nombre: String,
+    pub donde: &'static str,
+    pub estado: Haciendo,
 }
 
 impl Datos {
     pub fn nuevos(vista: Vista) -> Datos {
-        let campos = [(Cuadro::Tarea, Campo::nuevo(MAX_TAREA)), (Cuadro::Editar, Campo::nuevo(MAX_TAREA)), (Cuadro::Nota, Campo::de_varias_lineas(MAX_NOTA))].into();
+        let campos = [(Cuadro::Tarea, Campo::nuevo(MAX_TAREA)), (Cuadro::Editar, Campo::nuevo(MAX_TAREA)), (Cuadro::Nota, Campo::de_varias_lineas(MAX_NOTA)), (Cuadro::Encargo, Campo::de_varias_lineas(MAX_ENCARGO)), (Cuadro::NombreAgente, Campo::nuevo(MAX_NOMBRE)), (Cuadro::Prompt, Campo::de_varias_lineas(MAX_PROMPT))].into();
         Datos {
             vista, ahora: 0, campos, foco: None, cursor: true, baja: 0.0, baja_nota: 0.0, aviso: None, permiso: true, grupos: vec![], iconos: HashMap::new(), desplegados: HashSet::new(), ms: 0,
             pestana: Pestana::Tareas, tareas: vec![], notas: vec![], pista: String::new(), editando: None, todas_las_hechas: false, chats: vec![], a_claude: false, en_nota: false,
             mes: (1970, 1), elegido: 0, renuevan: vec![], arrastre: None,
+            t: 0, agentes: vec![], hoy: 0, proyectos: vec![], proyecto: None, eligiendo: false, perfiles: vec![], equipo: None, pedidos: HashMap::new(), con: None, charla: None, enlaces: vec![], marca: None, copiado: None, edita: None, queda: None, freno: String::new(), insiste: false, otros: vec![],
         }
     }
     pub fn ancho(&self) -> f32 {
         if self.vista == Vista::Calendario { panel_calendario::ANCHO } else { 372.0 }
     }
-    pub fn escrito(&self, cual: Cuadro, pista: &'static str) -> Escrito<'_> {
+    pub fn escrito<'a>(&'a self, cual: Cuadro, pista: &'a str) -> Escrito<'a> {
         Escrito { cual, campo: &self.campos[&cual], pista, foco: self.foco == Some(cual), cursor: self.cursor }
+    }
+    /// Un mensaje de la conversación que está a la vista.
+    pub fn dicho(&self, n: usize) -> Option<&str> {
+        let a = self.agentes.iter().find(|a| Some(a.id) == self.charla)?;
+        a.dichos.get(n).map(|d| d.texto.as_str())
+    }
+    /// Con quiénes trabaja, o trabajaría si no fuera solo.
+    pub fn companeros(&self, id: Option<u64>) -> Vec<&str> {
+        self.perfiles.iter().filter(|p| !p.solo && Some(p.id) != id).map(|p| p.nombre.as_str()).collect()
+    }
+    /// La carpeta que comparte con ellos. None: va solo.
+    pub fn junto(&self, q: &Perfil) -> Option<&str> {
+        self.equipo.as_deref().filter(|_| !q.solo)
     }
     pub fn edita(&self, t: &Tarea) -> bool {
         self.editando.as_ref() == Some(&t.id)
@@ -92,6 +170,7 @@ pub fn alto(p: &mut Pluma, x: &Datos, maximo: f32) -> f32 {
         Vista::Notificaciones => panel_notificaciones::alto(p, x).clamp(300.0, maximo.max(300.0)),
         Vista::Pendientes => panel_pendientes::alto(p, x).clamp(420.0, maximo.max(420.0)),
         Vista::Calendario => panel_calendario::ALTO,
+        Vista::Agentes => panel_agentes::alto(p, x).clamp(300.0, maximo.max(300.0)),
     }
 }
 
@@ -100,6 +179,7 @@ pub fn dibujar(p: &mut Pluma, x: &Datos, c: &Caja) {
         Vista::Notificaciones => panel_notificaciones::dibujar(p, x, c),
         Vista::Pendientes => panel_pendientes::dibujar(p, x, c),
         Vista::Calendario => panel_calendario::dibujar(p, x, c),
+        Vista::Agentes => panel_agentes::dibujar(p, x, c),
     }
 }
 
@@ -171,4 +251,57 @@ pub fn nada(p: &Pluma, titulo: &str, texto: &str, c: &Caja) -> f32 {
 /// El texto de una tarea, tachado si ya se hizo. (letra, color)
 pub fn letra_tarea(p: &Pluma, hecha: bool) -> (Letra, Color) {
     if hecha { (Letra::nueva(13, 500).tachada(), p.a.suave) } else { (FUERTE, p.a.texto) }
+}
+
+/// Lo que ocupa un texto de varias líneas.
+pub fn alto_escrito(p: &Pluma, texto: &str, ancho: f32) -> f32 {
+    p.d.tendido_largo(texto, LETRA_CUADRO, ancho, LINEA_NOTA).map_or(0.0, |t| t.alto()).max(LINEA_NOTA)
+}
+
+/// Varias líneas que se escriben dentro de `ver`, y su barra si no caben.
+pub fn hoja(p: &mut Pluma, x: &Datos, e: &Escrito, ver: &Caja) {
+    if p.mide {
+        return;
+    }
+    let (ax, ay) = AIRE_NOTA;
+    let texto = e.campo.texto();
+    let d = p.d;
+    // Con barra, el texto se angosta para dejarle su lugar.
+    let ancho = ver.w - 2.0 * ax;
+    let armar = |w: f32| d.tendido_largo(&texto, LETRA_CUADRO, w, LINEA_NOTA);
+    let Some(mut t) = armar(ancho) else { return };
+    let cabe = t.alto() + 2.0 * ay <= ver.h + 0.5;
+    let ancho = if cabe { ancho } else { ancho - 6.0 };
+    if !cabe {
+        let Some(otro) = armar(ancho) else { return };
+        t = otro;
+    }
+    let total = t.alto() + 2.0 * ay;
+    let tope = (total - ver.h).max(0.0);
+    let baja = x.baja_nota.clamp(0.0, tope);
+    let (x0, y0) = (ver.x + ax, ver.y + ay - baja);
+    d.recortado(ver, || {
+        let r = e.campo.elegido();
+        if e.foco && !r.is_empty() {
+            let (a, b) = (e.campo.a_u16(r.start), e.campo.a_u16(r.end));
+            for q in t.trozo(a, b - a) {
+                d.redondeado(&Caja { x: x0 + q.x, y: y0 + q.y, ..q }, 0.0, p.a.acento.con(0.45));
+            }
+        }
+        if texto.is_empty() {
+            d.parrafo(e.pista, LETRA_CUADRO, &Caja { x: x0, y: y0, w: ancho, h: LINEA_NOTA }, LINEA_NOTA, 1, p.a.suave);
+        } else {
+            d.poner(&t, x0, y0, p.a.texto);
+        }
+        if e.foco && e.cursor {
+            let (cx, cy) = t.punto(e.campo.a_u16(e.campo.cursor()));
+            d.redondeado(&Caja { x: x0 + cx, y: y0 + cy + (LINEA_NOTA - 17.0) / 2.0, w: 1.0, h: 17.0 }, 0.0, p.a.texto);
+        }
+    });
+    p.cuadros.push((Caja { x: ver.x + ax, y: ver.y, w: ancho, h: ver.h }, e.cual, baja));
+    if tope > 0.0 {
+        p.listas.push((*ver, Lista::Nota, tope));
+        let h = (ver.h * ver.h / total).max(18.0);
+        p.fondo(&Caja { x: ver.x + ver.w - 6.0, y: ver.y + (ver.h - h) * baja / tope, w: 6.0, h }, 3.0, p.a.gota_fuerte);
+    }
 }

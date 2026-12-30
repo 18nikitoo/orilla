@@ -27,6 +27,7 @@ pub enum Parte {
     Inicio,
     Buscar,
     App(usize),
+    Agentes,
     Reloj,
     Limite,
     Mascota,
@@ -48,6 +49,8 @@ pub struct Medidas {
     /// Ancho completo y cuánto está abierto, de 0 a 1.
     pub reloj: (f32, f32),
     pub limite: (f32, f32),
+    /// Con su propia raya, que solo está si hay agentes.
+    pub agentes: (f32, f32),
     pub menu_ancho: f32,
     pub menu_alto: f32,
 }
@@ -59,6 +62,7 @@ pub struct Plano {
     pub buscar: Caja,
     pub apps: Vec<Caja>,
     pub seps: Vec<f32>,
+    pub agentes: Caja,
     pub reloj: Caja,
     pub limite: Caja,
     pub mascota: Caja,
@@ -70,7 +74,8 @@ impl Plano {
         let n = m.fijadas + m.sueltas;
         let (reloj, limite) = (m.reloj.0 * m.reloj.1, m.limite.0 * m.limite.1);
         let grupos = (m.fijadas > 0) as usize + if m.sueltas > 0 { 2 } else { 0 };
-        let fijo = 2.0 * LADO + reloj + limite + SEP * 2.0 + if m.sueltas > 0 { SEP } else { 0.0 };
+        let abre = m.agentes.1;
+        let fijo = 2.0 * LADO + reloj + limite + (m.agentes.0 + SEP + 2.0 * ENTRE) * abre + SEP * 2.0 + if m.sueltas > 0 { SEP } else { 0.0 };
         // Entre hijos: Inicio, buscar, raya, grupos, raya, hora, límite y mascota.
         let huecos = ENTRE * (6 + grupos + m.fijadas.saturating_sub(1) + m.sueltas.saturating_sub(1)) as f32;
         let boton = ((TOPE - 2.0 * BORDE - fijo - huecos) / (n + 3) as f32).clamp(BOTON_MIN, BOTON);
@@ -80,11 +85,12 @@ impl Plano {
         let panel = Caja { x: (w - ancho) / 2.0, y: h - FLOTA - alto, w: ancho, h: alto };
         let piso = panel.y + panel.h - BORDE - BARRA_H;
         let mut x = (w - barra) / 2.0 + LADO;
-        let mut toma = |w: f32, h: f32| {
+        let mut toma_con = |w: f32, h: f32, entre: f32| {
             let c = Caja { x, y: piso + (BARRA_H - h) / 2.0, w, h };
-            x += w + ENTRE;
+            x += w + entre;
             c
         };
+        let mut toma = |w: f32, h: f32| toma_con(w, h, ENTRE);
         let inicio = toma(boton, BOTON);
         let buscar = toma(boton, BOTON);
         let mut seps = vec![toma(SEP, 28.0).x + 6.0];
@@ -94,10 +100,16 @@ impl Plano {
             apps.extend((0..m.sueltas).map(|_| toma(boton, BOTON)));
         }
         seps.push(toma(SEP, 28.0).x + 6.0);
+        let agentes = toma_con(m.agentes.0 * abre, LIMITE_H, ENTRE * abre);
+        let raya = toma_con(SEP * abre, 28.0, ENTRE * abre);
+        if abre > 0.5 {
+            seps.push(raya.x + 6.0 * abre);
+        }
+        let mut toma = |w: f32, h: f32| toma_con(w, h, ENTRE);
         let reloj = toma(reloj, LIMITE_H);
         let limite = toma(limite, LIMITE_H);
         let mascota = toma(boton, BOTON);
-        Plano { panel, radio: RADIO, inicio, buscar, apps, seps, reloj, limite, mascota }
+        Plano { panel, radio: RADIO, inicio, buscar, apps, seps, agentes, reloj, limite, mascota }
     }
 
     pub fn piso(&self) -> f32 {
@@ -105,7 +117,7 @@ impl Plano {
     }
 
     pub fn en(&self, x: f32, y: f32) -> Option<Parte> {
-        let fijas = [(Parte::Inicio, &self.inicio), (Parte::Buscar, &self.buscar), (Parte::Reloj, &self.reloj), (Parte::Limite, &self.limite), (Parte::Mascota, &self.mascota)];
+        let fijas = [(Parte::Inicio, &self.inicio), (Parte::Buscar, &self.buscar), (Parte::Agentes, &self.agentes), (Parte::Reloj, &self.reloj), (Parte::Limite, &self.limite), (Parte::Mascota, &self.mascota)];
         fijas.into_iter().find(|(_, c)| c.tiene(x, y)).map(|(p, _)| p)
             .or_else(|| self.apps.iter().position(|c| c.tiene(x, y)).map(Parte::App))
             .or_else(|| self.panel.tiene(x, y).then_some(Parte::Fondo))
@@ -116,6 +128,7 @@ impl Plano {
             Parte::Inicio => Some(self.inicio),
             Parte::Buscar => Some(self.buscar),
             Parte::App(i) => self.apps.get(i).copied(),
+            Parte::Agentes => Some(self.agentes),
             Parte::Reloj => Some(self.reloj),
             Parte::Limite => Some(self.limite),
             Parte::Mascota => Some(self.mascota),
@@ -264,6 +277,22 @@ mod pruebas {
         // La cuenta de la versión anterior con 7 apps, sin hora ni límite.
         let p = Plano::nuevo(&Medidas { fijadas: 7, ..Default::default() }, 1200.0, 200.0);
         assert_eq!(p.panel.w, 2.0 + 24.0 + 10.0 * 46.0 + 26.0 + 4.0 * 13.0);
+    }
+
+    #[test]
+    fn los_agentes_se_hacen_lugar() {
+        let sin = Plano::nuevo(&m(3, 1), 1200.0, 200.0);
+        assert_eq!((sin.agentes.w, sin.seps.len()), (0.0, 3));
+        for (abre, rayas) in [(0.0, 3), (0.3, 3), (1.0, 4)] {
+            let p = Plano::nuevo(&Medidas { agentes: (90.0, abre), ..m(3, 1) }, 1200.0, 200.0);
+            assert!((p.panel.w - sin.panel.w - (90.0 + 13.0 + 8.0) * abre).abs() < 0.01 && p.seps.len() == rayas, "{abre}");
+            assert!((p.panel.x + p.panel.w - p.mascota.x - p.mascota.w - 13.0).abs() < 0.01 && p.reloj.x >= p.agentes.x + p.agentes.w);
+        }
+        // Con 16 apps respeta el tope; con 23 sigue cabiendo en la pantalla.
+        let p = Plano::nuevo(&Medidas { agentes: (90.0, 1.0), limite: (100.0, 1.0), ..m(14, 9) }, 1200.0, 200.0);
+        assert!(p.panel.w <= 1180.0, "{}", p.panel.w);
+        let p = Plano::nuevo(&Medidas { agentes: (90.0, 1.0), limite: (100.0, 1.0), ..m(7, 9) }, 1200.0, 200.0);
+        assert!(p.panel.w <= TOPE + 0.01 && p.en(p.agentes.x + 5.0, p.agentes.y + 5.0) == Some(Parte::Agentes));
     }
 
     #[test]

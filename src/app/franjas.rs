@@ -26,6 +26,8 @@ struct Baja {
     sesion: String,
     clase: Option<Clase>,
     pagina: Option<Pagina>,
+    /// Lleva a su panel.
+    agente: Option<u64>,
     toast: Toast,
     dura: Duration,
 }
@@ -108,20 +110,24 @@ impl App {
         let detalle = [a.quien.nombre.as_str(), &a.detalle].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" · ");
         let listo = a.clase == Clase::Listo;
         let toast = Toast { titulo: titulo.into(), detalle, contento: listo, responder: listo && self.centro.charlas.puede(&a.quien.sesion) };
-        self.mostrar_toast(Baja { aviso: Some(a.id), sesion: a.quien.sesion.clone(), clase: Some(a.clase), pagina: Some(Pagina::Claude), toast, dura: TOAST_DURA });
+        self.mostrar_toast(Baja { aviso: Some(a.id), sesion: a.quien.sesion.clone(), clase: Some(a.clase), pagina: Some(Pagina::Claude), agente: None, toast, dura: TOAST_DURA });
+    }
+    pub(super) fn toast_agente(&mut self, id: u64, titulo: String, bien: bool, detalle: &str) {
+        let toast = Toast { titulo, detalle: seguido(detalle), contento: bien, responder: false };
+        self.mostrar_toast(Baja { aviso: None, sesion: format!("agente-{id}"), clase: Some(if bien { Clase::Listo } else { Clase::Esperando }), pagina: None, agente: Some(id), toast, dura: TIEMPO_DURA });
     }
     pub(super) fn toast_respuesta(&mut self, texto: &str) {
         let toast = Toast { titulo: "Claude terminó".into(), detalle: seguido(texto), contento: true, responder: false };
-        self.mostrar_toast(Baja { aviso: None, sesion: String::new(), clase: Some(Clase::Listo), pagina: Some(Pagina::Claude), toast, dura: TOAST_DURA });
+        self.mostrar_toast(Baja { aviso: None, sesion: String::new(), clase: Some(Clase::Listo), pagina: Some(Pagina::Claude), agente: None, toast, dura: TOAST_DURA });
     }
     pub(super) fn toast_tiempo(&mut self, texto: String, pagina: Pagina) {
         let toast = Toast { titulo: "Se acabó el tiempo".into(), detalle: texto, contento: true, responder: false };
-        self.mostrar_toast(Baja { aviso: None, sesion: "tiempo".into(), clase: None, pagina: Some(pagina), toast, dura: TIEMPO_DURA });
+        self.mostrar_toast(Baja { aviso: None, sesion: "tiempo".into(), clase: None, pagina: Some(pagina), agente: None, toast, dura: TIEMPO_DURA });
     }
     /// Algo que decir que no viene de Claude.
     pub(super) fn toast_nota(&mut self, titulo: &str, detalle: &str) {
         let toast = Toast { titulo: titulo.into(), detalle: detalle.into(), contento: false, responder: false };
-        self.mostrar_toast(Baja { aviso: None, sesion: "nota".into(), clase: None, pagina: None, toast, dura: TOAST_DURA });
+        self.mostrar_toast(Baja { aviso: None, sesion: "nota".into(), clase: None, pagina: None, agente: None, toast, dura: TOAST_DURA });
     }
 
     fn cerrar_toast(&mut self) -> Option<Baja> {
@@ -167,6 +173,9 @@ impl App {
         match t {
             Toca::Toast => {
                 let Some(b) = self.cerrar_toast() else { return };
+                if b.agente.is_some() {
+                    return self.abrir_agentes(b.agente);
+                }
                 // Lleva a la app donde corre Claude; si no se sabe cuál, muestra el panel.
                 match b.pagina {
                     Some(p) if !b.aviso.is_some_and(|id| self.ir_al_aviso(id)) => self.abrir_isla(p, false),

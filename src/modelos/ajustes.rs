@@ -149,7 +149,7 @@ pub enum EnAjustes {
 }
 
 /// Qué hace cada atajo.
-pub const NOMBRES: [(&str, &str); 7] = [
+pub const NOMBRES: [(&str, &str); 8] = [
     ("Preguntarle a Claude", "Abre el cuadro de pregunta desde cualquier app"),
     ("Preguntar sobre lo copiado", "Explicar, resumir, corregir o traducir el texto que copiaste"),
     ("Abrir Claude Code en un proyecto", "Elige entre tus proyectos recientes"),
@@ -157,6 +157,7 @@ pub const NOMBRES: [(&str, &str); 7] = [
     ("Anotar una tarea", "Escribes, Enter y listo. Entiende fechas como “mañana a las 18:00”"),
     ("Ver tus pendientes", "Abre el panel de tareas y notas; otra vez lo cierra"),
     ("Ver el calendario", "El mes con tus tareas; otra vez lo cierra"),
+    ("Ver tus agentes", "Dale un encargo a Claude y mira cómo va; otra vez lo cierra"),
 ];
 
 /// "Alt+Q" como se lee en el teclado.

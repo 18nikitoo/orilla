@@ -31,6 +31,8 @@ pub enum Accion {
     MirarLimite,
     /// Se tocó la hora.
     Calendario,
+    /// Se tocó el contador de agentes.
+    Agentes,
     /// Volver a mirar qué ventanas hay.
     Actualizar,
     /// Para escribir en el buscador hace falta el foco.
@@ -160,7 +162,7 @@ impl Barra {
     }
 
     fn toca(&mut self, parte: Parte) {
-        if !matches!(parte, Parte::Fondo | Parte::Inicio | Parte::Buscador | Parte::Reloj) {
+        if !matches!(parte, Parte::Fondo | Parte::Inicio | Parte::Buscador | Parte::Reloj | Parte::Agentes) {
             self.sonar(Sonido::Toque);
         }
         match parte {
@@ -180,6 +182,7 @@ impl Barra {
                 }
             }
             Parte::Reloj => self.acciones.push(Accion::Calendario),
+            Parte::Agentes => self.acciones.push(Accion::Agentes),
             Parte::Limite if self.menu.is_none() => {
                 if self.flotante == Some(Flotante::Limite) {
                     self.cerrar_flotante();

@@ -84,6 +84,28 @@ fn preguntas(datos: &Value) -> Option<Vec<Pregunta>> {
     (!repetida).then_some(lista)
 }
 
+/// (título, lo que va a pasar, nota), sin recortar.
+fn armar(herramienta: &str, datos: &Value) -> (String, String, String) {
+    let vacio = Map::new();
+    let d = datos.as_object().unwrap_or(&vacio);
+    match herramienta {
+        "Bash" | "PowerShell" => ("Quiere ejecutar este comando".into(), juntar(d, &[dato(d, "command")], &["command", "description", "timeout"]), dato(d, "description")),
+        "Write" => ("Quiere escribir este archivo".into(), juntar(d, &[dato(d, "file_path"), dato(d, "content")], &["file_path", "content"]), String::new()),
+        "Edit" => {
+            let cambio = format!("Antes:\n{}\n\nDespués:\n{}", dato(d, "old_string"), dato(d, "new_string"));
+            ("Quiere modificar este archivo".into(), juntar(d, &[dato(d, "file_path"), cambio], &["file_path", "old_string", "new_string"]), String::new())
+        }
+        "WebFetch" => ("Quiere leer esta página".into(), juntar(d, &[dato(d, "url")], &["url"]), String::new()),
+        otra => (format!("Quiere usar {}", visible(otra).chars().take(80).collect::<String>()), bonito(datos), String::new()),
+    }
+}
+
+/// Todo lo que pide, por largo que sea, para leerlo aparte.
+pub fn completo(herramienta: &str, datos: &Value) -> String {
+    let (titulo, crudo, _) = armar(herramienta, datos);
+    format!("{titulo}\n\n{}\n", visible(&crudo))
+}
+
 pub fn describir(herramienta: &str, datos: &Value) -> Solicitud {
     let de = |tipo, titulo: &str, puede, preguntas| Solicitud { tipo, titulo: titulo.into(), nota: String::new(), contenido: String::new(), puede, preguntas };
     match herramienta {
@@ -94,18 +116,7 @@ pub fn describir(herramienta: &str, datos: &Value) -> Solicitud {
         "ExitPlanMode" => return de(Tipo::Plan, "Tiene un plan para que lo revises", false, vec![]),
         _ => {}
     }
-    let vacio = Map::new();
-    let d = datos.as_object().unwrap_or(&vacio);
-    let (titulo, crudo, nota) = match herramienta {
-        "Bash" | "PowerShell" => ("Quiere ejecutar este comando".into(), juntar(d, &[dato(d, "command")], &["command", "description", "timeout"]), dato(d, "description")),
-        "Write" => ("Quiere escribir este archivo".into(), juntar(d, &[dato(d, "file_path"), dato(d, "content")], &["file_path", "content"]), String::new()),
-        "Edit" => {
-            let cambio = format!("Antes:\n{}\n\nDespués:\n{}", dato(d, "old_string"), dato(d, "new_string"));
-            ("Quiere modificar este archivo".into(), juntar(d, &[dato(d, "file_path"), cambio], &["file_path", "old_string", "new_string"]), String::new())
-        }
-        "WebFetch" => ("Quiere leer esta página".into(), juntar(d, &[dato(d, "url")], &["url"]), String::new()),
-        otra => (format!("Quiere usar {}", visible(otra).chars().take(80).collect::<String>()), bonito(datos), String::new()),
-    };
+    let (titulo, crudo, nota) = armar(herramienta, datos);
     let contenido = visible(&crudo);
     let cabe = !contenido.trim().is_empty() && contenido.chars().count() <= MAX;
     Solicitud { tipo: Tipo::Permiso, titulo, nota: visible(&nota).chars().take(200).collect(), contenido: if cabe { contenido } else { String::new() }, puede: cabe, preguntas: vec![] }
@@ -154,6 +165,12 @@ mod pruebas {
             assert!(responder("Bash", &d, &Decision::Permitir).is_none());
             assert!(responder("Bash", &d, &Decision::Negar).is_some());
         }
+    }
+
+    #[test]
+    fn lo_muy_largo_se_lee_completo_aparte() {
+        let t = completo("Write", &json!({ "file_path": "a.txt", "content": "w\u{202e}".repeat(MAX) }));
+        assert!(t.starts_with("Quiere escribir este archivo\n\na.txt\n\nw⟨U+202E⟩") && t.matches('w').count() == MAX);
     }
 
     #[test]

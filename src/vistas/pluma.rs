@@ -18,7 +18,11 @@ pub struct Pluma<'a> {
     pub zonas: Vec<(Caja, Toca)>,
     pub listas: Vec<(Caja, Lista, f32)>, // y cuánto se puede bajar
     pub cuadros: Vec<(Caja, Cuadro, f32)>, // y cuánto está corrido lo escrito
+    /// Los mensajes que se pueden copiar, y dónde quedó su texto.
+    pub textos: Vec<(usize, Caja)>,
     recorte: Option<Caja>,
+    /// Los aros que giran, y hasta dónde se ven: se dibujan aparte, encima de lo demás.
+    pub aros: Vec<(Caja, Option<Caja>)>,
     /// A dónde se llegó con la tecla Tab.
     pub enfocado: Option<Toca>,
     /// Todo lo que se puede tocar, aunque ahora no se vea, en el orden en que se lee.
@@ -53,7 +57,7 @@ pub enum Tono {
 impl<'a> Pluma<'a> {
     pub fn nueva(d: &'a Dibujante, a: Paleta, sobre: Option<Toca>, escala: f32) -> Pluma<'a> {
         let acento_texto = a.ambiente.acento_texto();
-        Pluma { d, a, acento_texto, sobre_acento: Color::TINTA, sobre, escala, mide: false, zonas: vec![], listas: vec![], cuadros: vec![], recorte: None, enfocado: None, todas: vec![] }
+        Pluma { d, a, acento_texto, sobre_acento: Color::TINTA, sobre, escala, mide: false, zonas: vec![], listas: vec![], cuadros: vec![], textos: vec![], recorte: None, aros: vec![], enfocado: None, todas: vec![] }
     }
 
     /// Cuánto ocupa algo, sin pintarlo.
@@ -112,14 +116,26 @@ impl<'a> Pluma<'a> {
             self.d.texto(t, l, c, color);
         }
     }
+    /// Desde y hasta dónde se ve, de arriba abajo. None: quedó afuera de su lista.
+    pub fn a_la_vista(&self, y: f32, h: f32) -> Option<(f32, f32)> {
+        let (a, b) = self.recorte.map_or((y, y + h), |c| (y.max(c.y), (y + h).min(c.y + c.h)));
+        (a < b).then_some((a, b))
+    }
     /// Varias líneas. Devuelve el alto.
     #[allow(clippy::too_many_arguments)]
     pub fn parrafo(&self, t: &str, l: Letra, x: f32, y: f32, w: f32, linea: f32, lineas: usize, color: Color) -> f32 {
         let h = self.d.alto_parrafo(t, l, w, linea, lineas);
-        if !self.mide {
+        // En una lista, lo que quedó afuera no se dibuja.
+        if !self.mide && self.a_la_vista(y, h).is_some() {
             self.d.parrafo(t, l, &Caja { x, y, w, h }, linea, lineas, color);
         }
         h
+    }
+
+    pub fn aro(&mut self, c: &Caja) {
+        if !self.mide {
+            self.aros.push((*c, self.recorte));
+        }
     }
 
     /// Un borde fino ocupa píxeles enteros.

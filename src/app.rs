@@ -1,4 +1,5 @@
 //! Une las piezas con el sistema: qué pasa con cada mensaje de Windows.
+mod agentes;
 mod ajustes;
 mod alt_tab;
 mod chats;
@@ -8,6 +9,7 @@ mod hora;
 mod isla;
 mod paneles;
 mod panorama;
+mod perfiles;
 
 use crate::modelos::catalogo::{self, Ficha};
 use crate::modelos::config::Modo;
@@ -250,8 +252,9 @@ impl App {
     /// Mira el mouse. Con el mouse quieto un rato, mira menos seguido.
     fn latido(&mut self) {
         let mut p = POINT::default();
-        if unsafe { GetCursorPos(&mut p) }.is_err() {
-            return; // pantalla bloqueada
+        // Pantalla bloqueada. Las pruebas corren en un escritorio que no se ve, sin mouse.
+        if unsafe { GetCursorPos(&mut p) }.is_err() && !cfg!(feature = "pruebas") {
+            return;
         }
         self.quieto = if p == self.mouse { self.quieto.saturating_add(1) } else { 0 };
         self.mouse = p;
@@ -262,7 +265,7 @@ impl App {
         }
         for i in 0..self.piezas.len() {
             // Bajo un panel, lo de ese borde espera. Con Windows + Tab abierto, todos.
-            let tapada = !self.con_pieza(self.piezas[i].tipo) || self.en_panorama() || self.piezas[i].lado == Lado::Derecha && matches!(self.paneles.vista(), Some(Vista::Notificaciones | Vista::Pendientes));
+            let tapada = !self.con_pieza(self.piezas[i].tipo) || self.en_panorama() || self.piezas[i].lado == Lado::Derecha && matches!(self.paneles.vista(), Some(Vista::Notificaciones | Vista::Pendientes | Vista::Agentes));
             if self.piezas[i].mirar(if tapada { LEJOS } else { p }, &self.monitor) {
                 self.mostrar(i, None);
             }
@@ -374,6 +377,7 @@ impl App {
                     self.isla.sucio = true;
                 }
                 Accion::Calendario => self.alternar_panel(Vista::Calendario),
+                Accion::Agentes => self.alternar_panel(Vista::Agentes),
                 Accion::Fijadas(l) => {
                     self.ajustes.fijar("fijadas", catalogo::guardar(&l));
                     self.actualizar_apps();
@@ -657,6 +661,7 @@ unsafe extern "system" fn al_control(h: HWND, m: u32, a: WPARAM, b: LPARAM) -> L
                 app.limites.llego();
                 app.poner_limite();
                 app.poner_renovaciones();
+                app.poner_agentes();
             });
         }
         // Estos llegan en cualquier momento: se atienden a la vuelta.

@@ -1,6 +1,6 @@
 //! Qué hace cada clic y cada tecla en un panel. Lo que es solo de la vista se resuelve acá;
 //! lo demás queda anotado en `acciones` y lo hace app/paneles.rs.
-use super::panel::Panel;
+use super::panel::{Marca, Panel, mensaje_de};
 use super::teclado::{self, Tecleo};
 use crate::modelos::campo::Campo;
 use crate::modelos::isla::{Cuadro, Lista, Toca};
@@ -51,7 +51,7 @@ impl Panel {
         self.tecleo = Instant::now();
         self.datos.cursor = true;
         self.sucio = true;
-        self.sigue_cursor |= c == Cuadro::Nota;
+        self.sigue_cursor |= c.varias();
         f(self.datos.campos.get_mut(&c).expect("todos los cuadros tienen su campo"))
     }
 
@@ -62,6 +62,8 @@ impl Panel {
             (Vista::Notificaciones, _) => self.datos.foco = None,
             (Vista::Pendientes, Pestana::Notas) if d.en_nota => self.escribir_en(Cuadro::Nota),
             (Vista::Pendientes, Pestana::Notas) => self.datos.foco = None,
+            (Vista::Agentes, _) if d.edita.is_some() => self.escribir_en(Cuadro::NombreAgente),
+            (Vista::Agentes, _) => self.escribir_en(Cuadro::Encargo),
             _ => self.escribir_en(Cuadro::Tarea),
         }
         self.sucio = true;
@@ -84,6 +86,16 @@ impl Panel {
         let que = self.que_hay(x, y);
         self.apretado = que;
         self.desde = (x, y);
+        // Lo que dice un mensaje se elige arrastrando, también desde un enlace.
+        match que {
+            Some(Toca::Panel(EnPanel::Dicho(n) | EnPanel::Enlace(n, _))) => {
+                self.mide_marca = Some((n, (x, y), if doble { Marca::Palabra } else if mayus { Marca::Sigue } else { Marca::Empieza }));
+                if doble {
+                    self.apretado = None;
+                }
+            }
+            _ => self.datos.marca = None,
+        }
         if let Some(Toca::Cuadro(c)) = que {
             self.escribir_en(c);
             if doble {
@@ -100,8 +112,15 @@ impl Panel {
         match self.apretado {
             Some(Toca::Cuadro(c)) => {
                 self.mide_en = Some((c, (x, y), true));
-                self.sigue_cursor = c == Cuadro::Nota;
+                self.sigue_cursor = c.varias();
                 self.sucio = true;
+            }
+            Some(Toca::Panel(EnPanel::Dicho(n) | EnPanel::Enlace(n, _))) => {
+                // Un clic que se corre un poco sigue siendo un clic.
+                if (x - self.desde.0).hypot(y - self.desde.1) >= HOLGURA / 2.0 || self.elegido().is_some() {
+                    self.mide_marca = Some((n, (x, y), Marca::Sigue));
+                    self.sucio = true;
+                }
             }
             Some(Toca::Panel(EnPanel::Texto(i))) if self.vista() == Vista::Calendario => {
                 if self.datos.arrastre.is_none() && (x - self.desde.0).hypot(y - self.desde.1) < HOLGURA {
@@ -128,9 +147,16 @@ impl Panel {
             }
         } else if let Toca::Panel(e) = que
             && self.que_hay(x, y) == Some(que)
+            && (mensaje_de(Some(que)).is_none() || self.elegido().is_none())
         {
             self.tocar(e);
         }
+    }
+    /// Lo elegido con el mouse en un mensaje.
+    fn elegido(&self) -> Option<String> {
+        let (n, a, b) = self.datos.marca.filter(|m| m.1 != m.2)?;
+        let letras: Vec<u16> = self.datos.dicho(n)?.encode_utf16().collect();
+        letras.get(a.min(b) as usize..a.max(b) as usize).map(String::from_utf16_lossy)
     }
     pub fn interrumpe(&mut self) {
         if self.apretado.take().is_some() {
@@ -157,7 +183,7 @@ impl Panel {
     fn tocar(&mut self, e: EnPanel) {
         let x = &mut self.datos;
         match e {
-            EnPanel::Fila(_) => {}
+            EnPanel::Fila(_) | EnPanel::Dicho(_) => {}
             EnPanel::Desplegar(i) => {
                 let Some(app) = x.grupos.get(i).map(|g| g.app.clone()) else { return };
                 if !x.desplegados.remove(&app) {
@@ -176,6 +202,10 @@ impl Panel {
                 self.escribir_en(Cuadro::Editar);
             }
             EnPanel::Dia(d) => self.elegir(d, true),
+            EnPanel::ElegirProyecto => {
+                (x.eligiendo, x.baja) = (!x.eligiendo, 0.0);
+                self.acciones.push(Accion::Toca(e)); // pueden haber cambiado
+            }
             EnPanel::IrAHoy => self.elegir(self.datos.ahora.div_euclid(DIA), true),
             EnPanel::Mes(n) => self.pasar_mes(n),
             _ => self.acciones.push(Accion::Toca(e)),
@@ -231,8 +261,14 @@ impl Panel {
         if letra == '\u{1b}' {
             return self.escapa();
         }
+        if letra == '\u{3}' && let Some(t) = self.elegido() {
+            copiar(&t);
+            return self.sonar(Sonido::Hecha);
+        }
         let Some(c) = self.datos.foco else { return };
-        if c == Cuadro::Nota && letra == '\r' {
+        // Enter lanza el encargo; con Mayús, otra línea.
+        let otra_linea = matches!(c, Cuadro::Nota | Cuadro::Prompt) || c == Cuadro::Encargo && unsafe { GetKeyState(VK_SHIFT.0 as i32) } < 0;
+        if otra_linea && letra == '\r' {
             self.campo(c, |f| f.escribir("\n"));
             return self.acciones.push(Accion::Escribio(c));
         }
@@ -252,6 +288,12 @@ impl Panel {
             self.datos.editando = None;
             self.datos.a_claude = false;
             self.datos.foco = None;
+        } else if self.vista() == Vista::Agentes && self.datos.eligiendo {
+            self.datos.eligiendo = false;
+        } else if self.vista() == Vista::Agentes && self.datos.edita.is_some() {
+            self.acciones.push(Accion::Toca(EnPanel::DejarPerfil));
+        } else if self.vista() == Vista::Agentes && (self.datos.con.is_some() || self.datos.charla.is_some()) {
+            self.acciones.push(Accion::Toca(EnPanel::VolverAAgentes));
         } else if self.datos.en_nota && self.datos.pestana == Pestana::Notas {
             self.acciones.push(Accion::Toca(EnPanel::VolverANotas));
         } else {
@@ -264,8 +306,13 @@ impl Panel {
             return;
         }
         let Some(c) = self.datos.foco else { return self.tecla_suelta(k) };
-        if c == Cuadro::Nota {
+        if c.varias() {
             match k {
+                VK_TAB if c != Cuadro::Nota => {
+                    self.datos.foco = None;
+                    self.sucio = true;
+                    return;
+                }
                 VK_UP => return self.mover_en_nota(d, -1.0, None, mayus),
                 VK_DOWN => return self.mover_en_nota(d, 1.0, None, mayus),
                 VK_PRIOR => return self.mover_en_nota(d, -12.0, None, mayus),
@@ -273,6 +320,8 @@ impl Panel {
                 VK_HOME | VK_END if !ctrl => return self.mover_en_nota(d, 0.0, Some(k == VK_END), mayus),
                 _ => {}
             }
+        } else if k == VK_TAB && c == Cuadro::NombreAgente {
+            return self.escribir_en(Cuadro::Prompt);
         } else if k == VK_TAB {
             self.datos.foco = None;
             self.sucio = true;

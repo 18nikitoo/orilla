@@ -1,7 +1,7 @@
 //! El panel de pendientes: las tareas por fecha y las notas.
 use super::lienzo::{Hacia, Letra};
 use super::panel::{Datos, MAS, ancho_enlace, aviso, boton, casilla, en, enlace, letra_tarea, nada, titulo};
-use super::pluma::{CHICA, CHICA_FUERTE, FUERTE, LETRA_CUADRO, MINI, Pluma, TITULO};
+use super::pluma::{CHICA, CHICA_FUERTE, FUERTE, MINI, Pluma, TITULO};
 use crate::modelos::isla::{Cuadro, Lista, Toca};
 use crate::modelos::medidas::Caja;
 use crate::modelos::paneles::{EnPanel, Ficha, Pestana};
@@ -255,46 +255,5 @@ fn editor(p: &mut Pluma, x: &Datos, c: &Caja) {
     let hoja = p.calza(&caja);
     p.d.canto(&hoja, 14.0, fino, &[(0.0, borde), (1.0, borde)]);
     p.zona(caja, Toca::Cuadro(Cuadro::Nota));
-    let ver = caja.crecida(-fino);
-    let (ax, ay) = AIRE_NOTA;
-    let texto = e.campo.texto();
-    let d = p.d;
-    // Con barra, el texto se angosta para dejarle su lugar.
-    let ancho = ver.w - 2.0 * ax;
-    let armar = |w: f32| d.tendido_largo(&texto, LETRA_CUADRO, w, LINEA_NOTA);
-    let Some(mut t) = armar(ancho) else { return };
-    let cabe = t.alto() + 2.0 * ay <= ver.h + 0.5;
-    let ancho = if cabe { ancho } else { ancho - 6.0 };
-    if !cabe {
-        let Some(otro) = armar(ancho) else { return };
-        t = otro;
-    }
-    let total = t.alto() + 2.0 * ay;
-    let tope = (total - ver.h).max(0.0);
-    let baja = x.baja_nota.clamp(0.0, tope);
-    let (x0, y0) = (ver.x + ax, ver.y + ay - baja);
-    d.recortado(&ver, || {
-        let r = e.campo.elegido();
-        if e.foco && !r.is_empty() {
-            let (a, b) = (e.campo.a_u16(r.start), e.campo.a_u16(r.end));
-            for q in t.trozo(a, b - a) {
-                d.redondeado(&Caja { x: x0 + q.x, y: y0 + q.y, ..q }, 0.0, p.a.acento.con(0.45));
-            }
-        }
-        if texto.is_empty() {
-            d.parrafo(e.pista, LETRA_CUADRO, &Caja { x: x0, y: y0, w: ancho, h: LINEA_NOTA }, LINEA_NOTA, 1, p.a.suave);
-        } else {
-            d.poner(&t, x0, y0, p.a.texto);
-        }
-        if e.foco && e.cursor {
-            let (cx, cy) = t.punto(e.campo.a_u16(e.campo.cursor()));
-            d.redondeado(&Caja { x: x0 + cx, y: y0 + cy + (LINEA_NOTA - 17.0) / 2.0, w: 1.0, h: 17.0 }, 0.0, p.a.texto);
-        }
-    });
-    p.cuadros.push((Caja { x: ver.x + ax, y: ver.y, w: ancho, h: ver.h }, Cuadro::Nota, baja));
-    if tope > 0.0 {
-        p.listas.push((ver, Lista::Nota, tope));
-        let h = (ver.h * ver.h / total).max(18.0);
-        p.fondo(&Caja { x: ver.x + ver.w - 6.0, y: ver.y + (ver.h - h) * baja / tope, w: 6.0, h }, 3.0, p.a.gota_fuerte);
-    }
+    super::panel::hoja(p, x, &e, &caja.crecida(-fino));
 }

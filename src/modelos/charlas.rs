@@ -11,6 +11,8 @@ const MAX_AVISOS: usize = 30;
 const MAX_CHATS: usize = 12;
 const MAX_MENSAJE: usize = 8000;
 const HORA: i64 = 3_600_000;
+pub const PERMITE: &str = r#"{"hookSpecificOutput":{"decision":{"behavior":"allow"}}}"#;
+const NIEGA: &str = r#"{"hookSpecificOutput":{"decision":{"behavior":"deny"}}}"#;
 const VENCE: i64 = 2 * HORA; // un mensaje en espera no se entrega horas después
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -64,6 +66,10 @@ pub struct Pedido {
     pub solicitud: Solicitud,
     /// Claude Code ya avisó que sigue esperando.
     pub sigue: bool,
+    /// Lo pide un agente de Orilla, no un chat.
+    pub agente: bool,
+    /// Era muy largo y se abrió completo aparte: ya se puede decidir.
+    pub leida: bool,
     herramienta: String,
     datos: Value,
 }
@@ -104,7 +110,7 @@ pub fn corto(t: &str, n: usize) -> String {
 }
 
 /// Quita las marcas de Markdown: el aviso muestra texto plano.
-fn sin_formato(t: &str) -> String {
+pub fn sin_formato(t: &str) -> String {
     static ENLACE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[([^\]]+)\]\([^)]*\)").expect("enlace"));
     let t = ENLACE.replace_all(t, "$1").replace("**", "").replace('`', "");
     t.lines().map(|l| l.trim_start_matches('#').trim_start()).collect::<Vec<_>>().join("\n")
@@ -266,8 +272,21 @@ impl Charlas {
         let datos = if d["tool_input"].is_null() { json!({}) } else { d["tool_input"].clone() };
         let solicitud = describir(&herramienta, &datos);
         self.anotar(&quien, Haciendo::Pide, solicitud.titulo.clone(), t);
-        self.pedidos.push(Pedido { id, quien, fecha: t, solicitud, sigue: false, herramienta, datos });
+        self.pedidos.push(Pedido { id, quien, fecha: t, solicitud, sigue: false, agente: false, leida: false, herramienta, datos });
         true
+    }
+
+    /// Lo que pide un agente de Orilla: se muestra aunque no se respondan los chats desde aquí.
+    pub fn pedir_agente(&mut self, id: u64, herramienta: &str, datos: &Value, quien: Quien, t: i64) {
+        let solicitud = describir(herramienta, datos);
+        self.pedidos.push(Pedido { id, quien, fecha: t, solicitud, sigue: true, agente: true, leida: false, herramienta: herramienta.into(), datos: datos.clone() });
+    }
+
+    /// Se abrió completo aparte, para leerlo.
+    pub fn leida(&mut self, id: u64) {
+        if let Some(p) = self.pedidos.iter_mut().find(|p| p.id == id && p.agente) {
+            p.leida = true;
+        }
     }
 
     fn sacar(&mut self, id: u64, t: i64) -> Option<Pedido> {
@@ -292,7 +311,12 @@ impl Charlas {
 
     pub fn decidir(&mut self, id: u64, decision: &Decision, t: i64) -> bool {
         let Some(p) = self.pedidos.iter().find(|p| p.id == id) else { return false };
-        let Some(salida) = responder(&p.herramienta, &p.datos, decision) else { return false };
+        let salida = match decision {
+            Decision::Permitir if p.leida => Some(PERMITE.to_string()),
+            Decision::Negar if p.agente => Some(NIEGA.to_string()),
+            _ => responder(&p.herramienta, &p.datos, decision),
+        };
+        let Some(salida) = salida else { return false };
         self.sacar(id, t);
         self.respuestas.push((id, Some(salida)));
         true
@@ -443,5 +467,17 @@ mod pruebas {
         assert_eq!(proyecto(r"C:\t\scratch-2026-12-21-abc"), "Claude Code");
         assert_eq!(proyecto(""), "Claude Code");
         assert_eq!(corto("a  b\nc", 4), "a b…");
+    }
+
+    #[test]
+    fn lo_que_pide_un_agente_no_depende_de_los_chats() {
+        let mut c = Charlas::default(); // sin "Responder desde Orilla"
+        let largo = json!({ "command": "x".repeat(9000) });
+        c.pedir_agente(7, "Bash", &largo, Quien::default(), 0);
+        assert!(!c.decidir(7, &Decision::Permitir, 0)); // no se alcanza a leer
+        c.leida(7);
+        assert!(c.decidir(7, &Decision::Permitir, 0) && c.respuestas[0].1.as_ref().unwrap().contains("allow") && c.lista().is_empty());
+        c.pedir_agente(8, "AskUserQuestion", &json!({}), Quien::default(), 0);
+        assert!(c.decidir(8, &Decision::Negar, 0) && c.respuestas[1].1.as_ref().unwrap().contains("deny"));
     }
 }

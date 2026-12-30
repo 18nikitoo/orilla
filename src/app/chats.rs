@@ -1,5 +1,6 @@
 //! Claude en la isla: preguntas rápidas, chats abiertos, permisos y preguntas que contestar.
 use super::*;
+use crate::modelos::agentes::es_pedido;
 use crate::modelos::ajustes::Seccion;
 use crate::modelos::calendario;
 use crate::modelos::charlas::{Envio, Haciendo, Quien};
@@ -16,6 +17,7 @@ use std::collections::HashSet;
 const NOTA: Duration = Duration::from_secs(4);
 const DURA: Duration = Duration::from_secs(45); // a la vista sin tocarla; después queda en la lista
 const ARMAR: Duration = Duration::from_millis(700); // que aparezca justo bajo el mouse no es un clic
+const LEYENDO: Duration = Duration::from_secs(300); // se abrió completo aparte
 const VIGILA: Duration = Duration::from_secs(2);
 const CADA_LISTA: Duration = Duration::from_secs(30); // los "hace 5 min"
 
@@ -31,6 +33,13 @@ pub(super) struct Charla {
     aptas: HashSet<u64>,  // pueden mostrarse solas
     renovar: Option<Instant>,
     cola: usize, // mensajes en espera ya guardados
+}
+
+impl Charla {
+    /// Lo que se está pidiendo en la isla.
+    pub fn id_pedido(&self) -> Option<u64> {
+        self.pide.as_ref().map(|p| p.id)
+    }
 }
 
 struct Pidiendo {
@@ -140,9 +149,13 @@ impl App {
     }
 
     /// Después de cualquier cambio en los chats: contesta a quien espera y lo muestra.
-    fn tras_charlas(&mut self) {
+    pub(super) fn tras_charlas(&mut self) {
         for (id, texto) in std::mem::take(&mut self.centro.charlas.respuestas) {
-            self.centro.avisos.contestar(id, texto);
+            match texto {
+                Some(d) if es_pedido(id) => self.contestar_agente(id, &d),
+                None if es_pedido(id) => {}
+                texto => self.centro.avisos.contestar(id, texto),
+            }
         }
         let cola = self.centro.charlas.guardar_cola();
         let n = cola.as_array().map_or(0, Vec::len);
@@ -387,7 +400,7 @@ impl App {
         self.nota(if si { "Se abrió tu navegador: entra ahí con tu cuenta de Claude." } else { "Para conectar tu cuenta necesitas tener Claude Code instalado en este equipo." });
     }
 
-    fn ir_al_chat(&mut self, sesion: &str) {
+    pub(super) fn ir_al_chat(&mut self, sesion: &str) {
         if self.centro.charlas.chat(sesion).is_some_and(|c| abrir_chat(&c.quien)) {
             self.isla.cerrar();
         }
@@ -398,7 +411,7 @@ impl App {
 
     // --- Permisos y preguntas ---
 
-    fn mostrar_solicitud(&mut self, id: u64, sola: bool) {
+    pub(super) fn mostrar_solicitud(&mut self, id: u64, sola: bool) {
         let ahora = Instant::now();
         let ch = &mut self.centro.charla;
         if ch.pide.as_ref().is_none_or(|p| p.id != id) {
@@ -427,6 +440,7 @@ impl App {
         partes.retain(|t| !t.is_empty());
         self.isla.datos.pide = Some(Pide {
             id: p.id, chat: q.quien.nombre.clone(), detalle: partes.join(" · "), solicitud: q.solicitud.clone(), parte: p.respuestas.len(), marcadas: p.marcadas.clone(), armando: Instant::now() < p.armada,
+            agente: q.agente, leida: q.leida, cambio: q.agente && self.centro.taller.todos.peticion(p.id).is_some_and(|x| x.1.es_cambio()),
         });
         self.isla.sucio = true;
     }
@@ -442,6 +456,10 @@ impl App {
     }
 
     pub(super) fn siguiente_solicitud(&mut self) {
+        // Con su panel abierto, lo que piden los agentes ya está a la vista.
+        if self.paneles.vista() == Some(Vista::Agentes) {
+            self.centro.charla.vistas.extend(self.centro.charlas.pedidos.iter().filter(|p| p.agente).map(|p| p.id));
+        }
         let ch = &self.centro.charla;
         if ch.pide.is_some() || self.isla.franja[ANOTAR] || !self.centro.presente {
             return;
@@ -462,7 +480,7 @@ impl App {
         if ahora >= p.vigila {
             p.vigila = ahora + VIGILA;
             // Si la persona pasa a Claude, va a responder ahí: se guarda.
-            let en_claude = origen_al_frente("claude-desktop");
+            let en_claude = !es_pedido(p.id) && origen_al_frente("claude-desktop");
             if en_claude && !std::mem::replace(&mut p.en_claude, en_claude) && !self.isla.cerca {
                 return self.guardar_solicitud();
             }
@@ -489,6 +507,21 @@ impl App {
         match d {
             Decide::Permitir => self.decidir(Decision::Permitir),
             Decide::Negar => self.decidir(Decision::Negar),
+            Decide::Cambios => {
+                if let Some(id) = self.centro.charla.id_pedido() {
+                    self.dejar_cambios(id);
+                    self.decidir(Decision::Permitir);
+                }
+            }
+            Decide::Completo => {
+                let Some(id) = self.centro.charla.id_pedido() else { return };
+                if self.ver_completo(id)
+                    && let Some(p) = &mut self.centro.charla.pide
+                {
+                    p.plegar = Instant::now() + LEYENDO;
+                }
+                self.pintar_solicitud();
+            }
             Decide::Listo => {
                 let elegidas = self.elegidas();
                 if !elegidas.is_empty() {

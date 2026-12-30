@@ -88,6 +88,10 @@ pub struct Pide {
     pub parte: usize,
     pub marcadas: Vec<usize>,
     pub armando: bool,
+    /// Lo pide un agente de Orilla; si quiere cambiar un archivo; si se abrió completo aparte.
+    pub agente: bool,
+    pub cambio: bool,
+    pub leida: bool,
 }
 
 #[derive(Clone, Default, PartialEq, Debug)]

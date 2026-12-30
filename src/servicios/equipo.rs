@@ -65,6 +65,10 @@ pub fn copiado_es_privado() -> bool {
 }
 
 pub fn copiar(texto: &str) {
+    #[cfg(feature = "pruebas")]
+    if desviado("ORILLA_COPIA", texto) {
+        return;
+    }
     let puntos: Vec<u16> = texto.encode_utf16().chain([0]).collect();
     unsafe {
         if OpenClipboard(None).is_err() {
@@ -124,8 +128,32 @@ pub fn sin_usar() -> std::time::Duration {
 
 /// Abre un enlace o la Configuración de Windows.
 pub fn abrir_enlace(que: &str) {
+    #[cfg(feature = "pruebas")]
+    if desviado("ORILLA_ABRE", que) {
+        return;
+    }
     let que = HSTRING::from(que);
     unsafe { ShellExecuteW(None, w!("open"), &que, None, None, SW_SHOWNORMAL) };
+}
+
+/// En las pruebas, lo que iría al equipo de la persona queda en un archivo.
+#[cfg(feature = "pruebas")]
+fn desviado(clave: &str, texto: &str) -> bool {
+    use std::io::Write;
+    std::env::var(clave).is_ok_and(|r| std::fs::OpenOptions::new().create(true).append(true).open(r).is_ok_and(|mut f| writeln!(f, "{texto}").is_ok()))
+}
+
+/// En el Explorador: una carpeta se abre, y un archivo se muestra en la suya, sin ejecutarlo.
+/// false: ya no está.
+pub fn mostrar_lugar(ruta: &std::path::Path) -> bool {
+    let explorador = std::path::Path::new(&std::env::var("SystemRoot").unwrap_or(r"C:\Windows".into())).join("explorer.exe");
+    #[cfg(feature = "pruebas")]
+    if desviado("ORILLA_ABRE", &ruta.to_string_lossy()) {
+        return ruta.exists();
+    }
+    let que = ruta.to_string_lossy();
+    let que = if ruta.is_dir() { format!("\"{}\"", que.trim_end_matches('\\')) } else { format!("/select,\"{que}\"") };
+    ruta.exists() && Command::new(explorador).raw_arg(que).spawn().is_ok()
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

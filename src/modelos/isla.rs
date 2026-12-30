@@ -46,10 +46,20 @@ pub enum Cuadro {
     Tarea,
     Editar,
     Nota,
+    Encargo,
+    NombreAgente,
+    Prompt,
     // En la Configuración
     Codigo,
     Pagina,
     NombrePagina,
+}
+
+impl Cuadro {
+    /// ¿Se escriben varias líneas?
+    pub fn varias(self) -> bool {
+        matches!(self, Cuadro::Nota | Cuadro::Encargo | Cuadro::Prompt)
+    }
 }
 
 /// Lo que se desliza con la rueda.
@@ -85,9 +95,13 @@ pub enum Nivel {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Decide {
     Permitir,
+    /// Este y los demás cambios de archivos de ese encargo.
+    Cambios,
     Listo,
     Negar,
     Abrir,
+    /// Era muy largo: se abre entero aparte.
+    Completo,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -137,6 +151,7 @@ pub enum Toca {
     Hoy,
     Mes(i64),
     CalendarioGrande,
+    Agentes,
     Tiempo,
     TiempoReiniciar,
     Minutos(i64),

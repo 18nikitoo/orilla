@@ -1,6 +1,7 @@
 //! La isla y lo que la alimenta: los controles, la música, el temporizador y los proyectos.
 //! Los chats de Claude, las tareas y los avisos están en chats.rs y franjas.rs.
 use super::chats::Charla;
+use super::agentes::Taller;
 use super::franjas::Franjas;
 use super::*;
 use crate::modelos::catalogo::llano;
@@ -53,9 +54,10 @@ pub(super) struct Centro {
     radio: [Option<(bool, Instant)>; 2], // lo que se pidió
     sono: Option<Instant>,
     fondo: Vec<Ficha>,
-    todos: Vec<Proyecto>,
+    pub todos: Vec<Proyecto>,
     pub copiado: String,
     pub charla: Charla,
+    pub taller: Taller,
     pub franjas: Franjas,
 }
 
@@ -88,6 +90,7 @@ impl Centro {
             copiado: String::new(),
             charla: Charla::default(),
             franjas: Franjas::default(),
+            taller: Taller::nuevo(carpeta),
             buzon,
             recibe,
         }
@@ -290,7 +293,7 @@ impl App {
         if a == Atajo::Anotar {
             return self.atajo_anotar();
         }
-        let vista = match a { Atajo::Notificaciones => Some(Vista::Notificaciones), Atajo::Pendientes => Some(Vista::Pendientes), Atajo::Calendario => Some(Vista::Calendario), _ => None };
+        let vista = match a { Atajo::Notificaciones => Some(Vista::Notificaciones), Atajo::Pendientes => Some(Vista::Pendientes), Atajo::Calendario => Some(Vista::Calendario), Atajo::Agentes => Some(Vista::Agentes), _ => None };
         if let Some(v) = vista {
             return self.alternar_panel(v);
         }
@@ -373,7 +376,7 @@ impl App {
     }
     fn abrir_proyecto(&mut self, i: usize) {
         if let Some(p) = self.isla.datos.proyectos.get(i) {
-            proyectos::abrir(p.ruta.clone(), &self.centro.buzon);
+            proyectos::abrir(p.ruta.clone(), "", &self.centro.buzon);
             self.isla.cerrar();
         }
     }
@@ -429,7 +432,7 @@ impl App {
                     Accion::Entro(Cuadro::Proyectos) => self.abrir_proyecto(self.isla.datos.elegido),
                     Accion::Entro(Cuadro::Anotar) => self.guardar_tarea(),
                     Accion::Entro(Cuadro::OtraRespuesta) => self.otra_respuesta(),
-                    Accion::Entro(Cuadro::Tarea | Cuadro::Editar | Cuadro::Nota | Cuadro::Codigo | Cuadro::Pagina | Cuadro::NombrePagina) => {} // viven en otras ventanas
+                    Accion::Entro(Cuadro::Tarea | Cuadro::Editar | Cuadro::Nota | Cuadro::Encargo | Cuadro::NombreAgente | Cuadro::Prompt | Cuadro::Codigo | Cuadro::Pagina | Cuadro::NombrePagina) => {} // viven en otras ventanas
                     Accion::Pagina(p) => self.entrar(p),
                     Accion::CerrarAnotar => {
                         self.cerrar_anotar();
@@ -525,6 +528,7 @@ impl App {
             Toca::Notificaciones => self.alternar_panel(Vista::Notificaciones),
             Toca::Pendientes | Toca::VerPendientes => self.alternar_panel(Vista::Pendientes),
             Toca::CalendarioGrande => self.alternar_panel(Vista::Calendario),
+            Toca::Agentes => self.alternar_panel(Vista::Agentes),
             Toca::Ajustes => self.abrir_ajustes(None),
             Toca::ReiniciarSi => self.otra_vez(),
             Toca::Restablecer => {
@@ -628,6 +632,7 @@ impl App {
                     let elegido = self.isla.datos.elegido;
                     self.filtrar_proyectos();
                     self.isla.datos.elegido = elegido.min(self.isla.datos.proyectos.len().saturating_sub(1));
+                    self.llegaron_proyectos();
                 }
                 Novedad::SinAbrir(t) => {
                     self.isla.datos.nota_proyectos = t.into();
@@ -658,6 +663,8 @@ impl App {
                     self.aplicar_alt_tab();
                 }
                 Novedad::Claude(l) => self.llega(l),
+                Novedad::Agente(id, vuelta, s) => self.llego_agente(id, vuelta, s),
+                Novedad::Prompt(r) => self.llego_prompt(r),
                 Novedad::Tecla(Paso::Panorama) => self.tecla_panorama(),
                 Novedad::Fondo(m) => self.llego_fondo(m),
                 Novedad::Escritorios => self.cambiaron_escritorios(),

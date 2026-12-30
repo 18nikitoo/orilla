@@ -79,9 +79,11 @@ fn recientes() -> Vec<Proyecto> {
     lista
 }
 
-/// En Windows Terminal si está, o en una consola normal.
-pub fn abrir(ruta: String, buzon: &Buzon) {
+/// En Windows Terminal si está, o en una consola normal. sesion: la conversación que sigue,
+/// o vacía para una nueva.
+pub fn abrir(ruta: String, sesion: &str, buzon: &Buzon) {
     let buzon = buzon.clone();
+    let sigue: Vec<String> = if sesion.is_empty() { vec![] } else { vec!["--resume".into(), sesion.into()] };
     aparte(move || {
         if !Path::new(&ruta).is_dir() {
             return buzon.mandar(Novedad::SinAbrir("Esa carpeta ya no existe."));
@@ -103,6 +105,7 @@ pub fn abrir(ruta: String, buzon: &Buzon) {
                 c
             }
         };
+        c.args(sigue);
         claude::entorno_persona(&mut c);
         if c.current_dir(&ruta).spawn().is_err() {
             buzon.mandar(Novedad::SinAbrir("No se pudo abrir la terminal."));
